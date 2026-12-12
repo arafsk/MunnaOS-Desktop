@@ -36,12 +36,6 @@ chmod 1777 "$ST/tmp"
 SUITE=$(. "$ST/etc/os-release" && echo "$VERSION_CODENAME")
 log "Ubuntu $UBUNTU_RELEASE ($SUITE), snapshot $UBUNTU_SNAPSHOT"
 
-cat > "$ST/etc/apt/sources.list" <<EOF
-deb http://snapshot.ubuntu.com/ubuntu/$UBUNTU_SNAPSHOT $SUITE main restricted universe multiverse
-deb http://snapshot.ubuntu.com/ubuntu/$UBUNTU_SNAPSHOT $SUITE-updates main restricted universe multiverse
-deb http://snapshot.ubuntu.com/ubuntu/$UBUNTU_SNAPSHOT $SUITE-security main restricted universe multiverse
-EOF
-
 if [ -d /src/guest/integration ]; then
     cp -a /src/guest/integration/. "$ST/"
     log "copied guest integration"
@@ -54,6 +48,18 @@ cp /etc/resolv.conf "$ST/etc/resolv.conf"
 mount -t proc proc "$ST/proc"
 mount --bind /dev "$ST/dev"
 trap 'umount "$ST/dev" 2>/dev/null || true; umount "$ST/proc" 2>/dev/null || true; rm -rf "$ST"' EXIT
+# Phase 1: the base tarball's live sources, only to get a CA bundle, then pin
+# apt to the Ubuntu snapshot for everything else (reproducible package set).
+chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin \
+    apt-get update
+chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin \
+    apt-get install -y --no-install-recommends ca-certificates
+rm -f "$ST/etc/apt/sources.list.d/"* "$ST/etc/apt/sources.list"
+cat > "$ST/etc/apt/sources.list" <<EOF
+deb http://snapshot.ubuntu.com/ubuntu/$UBUNTU_SNAPSHOT $SUITE main restricted universe multiverse
+deb http://snapshot.ubuntu.com/ubuntu/$UBUNTU_SNAPSHOT $SUITE-updates main restricted universe multiverse
+deb http://snapshot.ubuntu.com/ubuntu/$UBUNTU_SNAPSHOT $SUITE-security main restricted universe multiverse
+EOF
 chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin \
     apt-get update
 chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin \
