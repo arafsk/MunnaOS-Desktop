@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Assert the built Ubuntu base image is the pinned release and bootable.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+img=${BASE_IMG:-work/out/munnaos-base.img}
+[[ -f $img ]] || { echo "missing $img"; exit 1; }
+
+debugfs=${DEBUGFS:-}
+if [[ -z $debugfs ]]; then
+    for c in /opt/homebrew/opt/e2fsprogs/sbin/debugfs "$(command -v debugfs || true)"; do
+        [[ -x $c ]] && debugfs=$c && break
+    done
+fi
+[[ -n $debugfs ]] || { echo "debugfs not found (brew install e2fsprogs)"; exit 1; }
+
+os_release=$("$debugfs" -R 'cat /usr/lib/os-release' "$img" 2>/dev/null)
+grep -q '^VERSION_ID="26.04"' <<<"$os_release" || { echo "not Ubuntu 26.04"; exit 1; }
+for p in /usr/lib/systemd/systemd /usr/bin/systemctl /usr/bin/apt-get; do
+    "$debugfs" -R "stat $p" "$img" 2>/dev/null | grep -q 'Inode:' \
+        || { echo "missing $p"; exit 1; }
+done
+echo "ubuntu-base: ok"

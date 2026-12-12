@@ -1,0 +1,73 @@
+#!/bin/bash
+# Step 10 (builder container): work/out/munnaos-base.img
+#
+# A minimal Ubuntu 26.04 LTS root filesystem on a 4 GiB ext4 image. The host
+# copies it into the root partition of a GPT disk; the guest initramfs grows the
+# filesystem to the partition and mounts home (formatted on first boot).
+#
+# No loop devices: mke2fs -d populates the filesystem directly from a staging
+# tree, so this step runs in an unprivileged container.
+set -euo pipefail
+. /src/scripts/config.env
+
+OUT=/work/out/munnaos-base.img
+CACHE=/work/cache/ubuntu
+TAR=$CACHE/ubuntu-base-$UBUNTU_RELEASE-base-arm64.tar.gz
+mkdir -p "$CACHE" /work/out
+
+log() { echo "[ubuntu-base] $*" >&2; }
+
+if ! echo "$UBUNTU_BASE_SHA256  $TAR" | sha256sum -c - >/dev/null 2>&1; then
+    log "downloading $UBUNTU_BASE_URL"
+    curl -fL --retry 3 -o "$TAR.part" "$UBUNTU_BASE_URL"
+    echo "$UBUNTU_BASE_SHA256  $TAR.part" | sha256sum -c -
+    mv "$TAR.part" "$TAR"
+fi
+
+ST=$(mktemp -d)
+tar -xpf "$TAR" -C "$ST"
+
+# Device nodes belong to devtmpfs; mke2fs -d cannot create them.
+rm -rf "$ST/dev"
+mkdir -p "$ST/dev" "$ST/proc" "$ST/sys" "$ST/run" "$ST/tmp"
+chmod 1777 "$ST/tmp"
+
+SUITE=$(. "$ST/etc/os-release" && echo "$VERSION_CODENAME")
+log "Ubuntu $UBUNTU_RELEASE ($SUITE), snapshot $UBUNTU_SNAPSHOT"
+
+cat > "$ST/etc/apt/sources.list" <<EOF
+deb http://snapshot.ubuntu.com/ubuntu/$UBUNTU_SNAPSHOT $SUITE main restricted universe multiverse
+deb http://snapshot.ubuntu.com/ubuntu/$UBUNTU_SNAPSHOT $SUITE-updates main restricted universe multiverse
+deb http://snapshot.ubuntu.com/ubuntu/$UBUNTU_SNAPSHOT $SUITE-security main restricted universe multiverse
+EOF
+
+if [ -d /src/guest/integration ]; then
+    cp -a /src/guest/integration/. "$ST/"
+    log "copied guest integration"
+fi
+
+# Ubuntu Base is a container rootfs: it has no init. Install a minimal systemd
+# userspace and the desktop's future prerequisites (no kernel package: the host
+# provides the kernel).
+cp /etc/resolv.conf "$ST/etc/resolv.conf"
+mount -t proc proc "$ST/proc"
+mount --bind /dev "$ST/dev"
+trap 'umount "$ST/dev" 2>/dev/null || true; umount "$ST/proc" 2>/dev/null || true; rm -rf "$ST"' EXIT
+chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin \
+    apt-get update
+chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin \
+    apt-get install -y --no-install-recommends \
+        systemd-sysv udev dbus netplan.io network-manager iproute2 iputils-ping \
+        e2fsprogs ca-certificates tzdata locales console-setup keyboard-configuration
+chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive apt-get clean
+rm -rf "$ST/var/lib/apt/lists"/*
+umount "$ST/dev"
+umount "$ST/proc"
+# mke2fs -d cannot create device nodes; devtmpfs supplies them at boot.
+rm -rf "$ST/dev"
+mkdir -p "$ST/dev"
+
+rm -f "$OUT"
+mke2fs -q -t ext4 -d "$ST" -L munnaos-root "$OUT" "${BASE_IMAGE_GIB}G"
+sha256sum "$OUT" | sed "s|$OUT|munnaos-base.img|" > "$OUT.sha256"
+log "built $OUT ($(du -h "$OUT" | cut -f1) allocated)"

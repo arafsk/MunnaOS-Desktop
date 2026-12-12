@@ -23,7 +23,7 @@ on Apple silicon.
 
 - Apple silicon Mac, macOS 15 or newer.
 - Xcode 26+ (full installation; `actool` is required for the app bundle).
-- Homebrew, rustup, Docker/OrbStack with arm64 and privileged containers for the
+- `e2fsprogs` (for `debugfs`/`mke2fs` checks), Homebrew, rustup, Docker/OrbStack with arm64 and privileged containers for the
   guest image and kernel builds.
 - ~150 GB free for a full guest build; the boot disk is sparse.
 
