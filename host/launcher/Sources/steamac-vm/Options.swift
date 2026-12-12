@@ -109,8 +109,6 @@ struct Options {
     /// SteamOS drops its page cache under host memory pressure with no game running (MemoryReclaim).
     var memoryReclaim = true
     var sshPort = 2222
-    /// Steam client of this boot (kernel cmdline `steamac.steam_client=`).
-    var steamClient = LauncherSettings.SteamClient.deck
     /// Settings > General "Use the Mac's time zone and clock format": MacTime kernel parameters.
     var macTime = true
     /// Host Vulkan driver of this boot (virglrenderer opens it; VM.start).
@@ -140,33 +138,18 @@ struct Options {
     var fullscreen = false
     /// No main disk configured or found (app bundle launch): the first-run sheet asks for one.
     var needsDisk = false
-    /// This boot attaches the first-boot provisioning payload (Provision.attachPending).
-    var provisionPayload: String?
-    /// This boot attaches the disk's pending generated guest password (Provision.attachConfig).
-    var configPayload: Provision.ConfigPayload?
-    /// --create-disk PATH (no VM): build a new SteamOS disk without Docker (DiskCreator).
-    var createDisk: String?
     /// --grow-disk PATH --home-gib N (no VM): enlarge an existing disk, never shrink.
     var growDisk: String?
     /// --shrink-disk PATH --home-gib N (no VM): shrink home capacity (FS must already fit, or
     /// use Settings Shrink Disk… for the initramfs pass).
     var shrinkDisk: String?
-    var createBranch: String?
     var createHomeGiB = DiskLayout.defaultHomeGiB
     /// --create-ubuntu-disk PATH --base-image PATH (no VM): write a MunnaOS GPT disk.
     var createUbuntuDisk: String?
     var ubuntuBaseImage: String?
     var ubuntuRootGiB = 32
     var ubuntuHomeGiB = 64
-    var createPassword: String?
-    var keepCache = false
-    /// --accept-eula: accept Valve's SteamOS EULA + Steam Subscriber Agreement (SteamOSLicense).
-    var acceptLicense = false
-    var selftestProvision = false
     var selftestMetalCache = false
-    var referenceDisk: String?
-    /// --ssh-password DISK: print the disk's generated guest password (GuestPassword) and exit.
-    var showSSHPassword: String?
     /// --no-crash-reports / STEAMAC_SENTRY=0: no Sentry for this run (CrashReporting).
     var noCrashReports = false
     /// Hidden --sentry-test-event / --sentry-test-crash MODE (CrashReporting.runTests).
@@ -183,7 +166,7 @@ struct Options {
                       [--gpu-flags HEX] [--gvproxy PATH] [--frame-dump PNG]
                       [--mouse auto|tablet|capture] [--no-gamepad] [--pad auto|xbox360|dualsense|dualshock4|steamcontroller]
                       [--krun-log-level 0-5] [--perf-stats]
-                      [--no-crash-reports] [--steam-client frame|deck|deckbeta]
+                      [--no-crash-reports]
                       [--vulkan-driver moltenvk|kosmickrisp] [--lan-remote-play | --no-lan-remote-play]
                       [--wmtr-lib PATH | --no-wmtr] [--no-free-page-replace]
                       [--no-memory-reclaim]
@@ -198,9 +181,6 @@ struct Options {
            steamac-vm --selftest-stream
            steamac-vm --selftest-metal-cache
            steamac-vm --selftest-pointer
-           steamac-vm --create-disk PATH [--branch stable|rc] [--home-gib N]
-                      [--password PW] [--keep-cache] [--accept-eula]
-           steamac-vm --ssh-password DISK
 
     Without a flag, next-start values come from the Settings window (defaults domain com.arafsk.munnaos):
     vCPUs, RAM, SSH port, network, sound, virtual pad, refresh, window size, physical size (DPI),
@@ -279,13 +259,6 @@ struct Options {
                            its own controller's kind; Settings > Controller "Additional
                            controllers").
       --krun-log-level N   libkrun log level 0=off .. 5=trace (default 2=warn)
-      --steam-client C     Steam client SteamOS starts (kernel cmdline steamac.steam_client=C, added on
-                           every boot; default: Settings > Advanced "Steam client", deck unless changed):
-                           deck: public ARM64 Steam Deck client (steamdeck_stable);
-                           deckbeta: Steam Deck client beta (steamdeck_publicbeta);
-                           frame: Valve's Steam Frame client beta (stock; until an account is remembered
-                           the Steam Deck client is used for its on-screen sign-in QR code).
-                           Switching downloads the other client (~1 GB) when Steam starts.
       --vulkan-driver D    host Vulkan driver behind Venus (default: Settings > Advanced "Vulkan driver",
                            KosmicKrisp where available, else MoltenVK):
                            kosmickrisp: Mesa's KosmicKrisp on Metal 4 (macOS 26 or newer, builds that
@@ -302,34 +275,16 @@ struct Options {
                            and no game runs (also 15 s after the last game quits), it drops it and
                            compacts memory, so free page reporting gives that RAM back to the Mac
 
-    Creating a SteamOS disk (no Docker; the same code as Settings > Advanced "Create New Disk…"):
-      --create-disk PATH   download the signed SteamOS bundle of the branch (default: the saved setting,
-                           else stable), verify it against Valve's CA, rebuild the rootfs with desync
-                           (resumable; cache in ~/Library/Caches/com.arafsk.munnaos when PATH is on the home
-                           volume, else in PATH.cache), write a sparse GPT disk to PATH (never
-                           overwritten) plus PATH's .provision.img payload, which the first boot uses to
-                           format and fill the remaining partitions. One creation per cache at a time.
-      --home-gib N         size of the home partition (default 64; sparse)
       --create-ubuntu-disk PATH --base-image PATH
                            write a GPT disk (root 32 GiB + home) from the Ubuntu base
                            image and exit (no VM)
       --ubuntu-root-gib N  root partition size in GiB (default 32)
       --ubuntu-home-gib N  home partition size in GiB (default 64)
-      --password PW        password of the guest user steamos (default: steamos for this dev launcher,
-                           none in the release .app; "" = none)
-      --keep-cache         keep the bundle and chunk cache after success
-      --accept-eula        accept Valve's End User License Agreement for SteamOS and Steam Client Back-Up
-                           Image (https://store.steampowered.com/steamos/download/?ver=steamframe) and the
-                           Steam Subscriber Agreement; required unless they were already accepted (Create
-                           SteamOS Disk window or an earlier --accept-eula), remembered afterwards
       --grow-disk PATH     grow an existing disk's home capacity to --home-gib N (grow only).
-                           SteamOS must be stopped; partition and filesystem grow on its next boot.
+                           The VM must be stopped; partition and filesystem grow on its next boot.
       --shrink-disk PATH   shrink home capacity to --home-gib N (VM stopped). Refuses when used
                            data would not fit. Only rewrites GPT/truncates when ext4 is clean and
                            fits; use Shrink Disk… in Settings for the one-shot e2fsck/resize boot.
-
-    SSH: --ssh-password DISK prints user, generated password and state (pending / applied) of DISK
-    (the password Settings > Advanced shows; it exists once SSH was enabled for that disk).
 
     Crash reports (Settings > General "Send crash reports and diagnostics", on by default):
       --no-crash-reports   no crash reports or diagnostics for this run (also STEAMAC_SENTRY=0);
@@ -451,12 +406,6 @@ struct Options {
             case "--no-sound": o.sound = false
             case "--ssh-port": o.sshPort = try int(a)
             case "--no-ssh": o.sshPort = 0
-            case "--steam-client":
-                let v = try value(a)
-                guard let c = LauncherSettings.SteamClient(rawValue: v) else {
-                    throw OptionError("--steam-client: frame, deck or deckbeta")
-                }
-                o.steamClient = c
             case "--vulkan-driver":
                 let v = try value(a)
                 guard let d = LauncherSettings.VulkanDriver(rawValue: v) else {
@@ -511,12 +460,9 @@ struct Options {
             case "--selftest-ubuntu-disk": o.selftestUbuntuDisk = true
             case "--selftest-remote-play": o.selftestRemotePlay = true
             case "--selftest-stream": o.selftestStream = true
-            case "--selftest-provision": o.selftestProvision = true
             case "--selftest-metal-cache": o.selftestMetalCache = true
             case "--selftest-pointer": o.selftestPointer = true
             case "--selftest-game-layers": o.selftestGameLayers = true
-            case "--reference-disk": o.referenceDisk = try value(a)
-            case "--create-disk": o.createDisk = try value(a)
             case "--create-ubuntu-disk": o.createUbuntuDisk = try value(a)
             case "--base-image": o.ubuntuBaseImage = try value(a)
             case "--ubuntu-root-gib":
@@ -527,15 +473,7 @@ struct Options {
                 o.ubuntuHomeGiB = n
             case "--grow-disk": o.growDisk = try value(a)
             case "--shrink-disk": o.shrinkDisk = try value(a)
-            case "--branch":
-                let v = try value(a)
-                guard DiskCreator.branches.contains(v) else { throw OptionError("--branch: stable or rc") }
-                o.createBranch = v
             case "--home-gib": o.createHomeGiB = try int(a)
-            case "--password": o.createPassword = try value(a)
-            case "--keep-cache": o.keepCache = true
-            case "--accept-eula": o.acceptLicense = true
-            case "--ssh-password": o.showSSHPassword = try value(a)
             case "--resize-selftest":
                 let v = try value(a)
                 guard let d = Double(v), d >= 0 else { throw OptionError("--resize-selftest: seconds") }
@@ -564,11 +502,11 @@ struct Options {
     }
 
     var isSelftest: Bool {
-        selftestDisplay || selftestOverlay || overlayPreview || selftestStall || selftestPill || selftestSettings || selftestProvision || selftestRemotePlay
+        selftestDisplay || selftestOverlay || overlayPreview || selftestStall || selftestPill || selftestSettings || selftestRemotePlay
             || selftestMetalCache || selftestPointer || selftestGameLayers || selftestStream || selftestUbuntuDisk
             || createUbuntuDisk != nil
-            || createDisk != nil || growDisk != nil
-            || shrinkDisk != nil || showSSHPassword != nil
+            || growDisk != nil
+            || shrinkDisk != nil
     }
 
     /// Command line + saved settings (+ app bundle resources): what this boot runs with, and which
@@ -592,9 +530,6 @@ struct Options {
             AppBundle.fill(&o, settings: settings, overrides: &overrides)
             if Supervisor.isShrinkBoot {
                 try DiskShrinker.attachPending(&o)
-            } else {
-                Provision.attachPending(&o)
-                Provision.attachConfig(&o)
             }
             let words = o.cmdline.split(separator: " ")
             func add(_ key: String, _ value: @autoclosure () -> String?) {
@@ -602,7 +537,6 @@ struct Options {
                 o.cmdline += " \(key)=\(v)"
             }
             add("steamac.ssh", o.sshPort == 0 ? "0" : "1")
-            add("steamac.steam_client", o.steamClient.rawValue)
             add("steamac.gfx", o.wmtrLibrary == nil ? "vulkan" : "dxmt")
             add("steamac.gpu_mib", String(VMSizing.gpuBudgetMiB(memMiB: o.memMiB)))
             add("steamac.share", o.share == nil ? nil : o.shareMount)
@@ -658,7 +592,6 @@ struct Options {
             ov[.lanRemotePlay] = lanRemotePlay ? "--lan-remote-play" : "--no-lan-remote-play"
         } else { lanRemotePlay = s.lanRemotePlay }
         macTime = s.followMacTime
-        if given("--steam-client") { ov[.steamClient] = "--steam-client \(steamClient.rawValue)" } else { steamClient = s.steamClient }
         if given("--vulkan-driver") { ov[.vulkanDriver] = "--vulkan-driver \(vulkanDriver.rawValue)" } else { vulkanDriver = s.vulkanDriver }
         if given("--wmtr-lib") || given("--no-wmtr") {
             let flag = wmtrLibrary.map { "--wmtr-lib \($0)" } ?? "--no-wmtr"

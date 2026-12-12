@@ -3,69 +3,68 @@
 A macOS app that runs a full Ubuntu LTS desktop in a lightweight virtual machine
 on Apple silicon.
 
-> **Status: M0 — SteamOS engine preview.** The VM engine, window, input, audio,
-> clipboard and disk management come from the upstream fork. **This preview still
-> installs and boots SteamOS, not Ubuntu.** Ubuntu image installation and the
-> GNOME boot path arrive in M1, when the SteamOS installer and product surfaces
-> are removed. Do not treat the M0 build as a usable Ubuntu desktop.
+> **Status: M1 — Ubuntu boots.** The inheriting engine now boots a locally built
+> Ubuntu 26.04 root filesystem to a console and to GDM (software rendering). The
+> in-app installer, first-boot desktop setup, Venus acceleration and reset flow
+> are M2–M3. Use the dev scripts below until then.
 
-## What it will be
+## What works in M1
 
-- Ubuntu 26.04 LTS (GNOME, Wayland) in a Metal-backed window.
-- GPU-accelerated desktop through virglrenderer/Venus on Metal.
-- A sparse, dynamically growing disk with grow and compact.
-- Native integration: Retina resize, keyboard/mouse, controllers, audio,
-  bidirectional clipboard, shared Mac folder, suspend.
-- "Reset system, keep files" — rebuild the OS, preserve `/home`.
-- Ad-hoc signed preview builds; notarization deferred.
+- Ubuntu 26.04.1 LTS arm64, built from the official base tarball with a pinned
+  snapshot package set.
+- A sparse GPT disk: 32 GiB ext4 root + growable ext4 home, formatted by the
+  guest on first boot.
+- Boot through the host-provided kernel and a minimal initramfs
+  (mount → grow root → switch_root to systemd) with a recovery shell on failure.
+- A dev desktop flavour with `ubuntu-desktop-minimal` reaching GDM.
+- Window, input, audio, clipboard, shared folder and disk management from the
+  engine; SteamOS installation, RAUC, A/B slots and Valve image handling removed.
 
 ## Requirements
 
 - Apple silicon Mac, macOS 15 or newer.
-- Xcode 26+ (full installation; `actool` is required for the app bundle).
-- `e2fsprogs` (for `debugfs`/`mke2fs` checks), Homebrew, rustup, Docker/OrbStack with arm64 and privileged containers for the
-  guest image and kernel builds.
-- ~150 GB free for a full guest build; the boot disk is sparse.
+- Xcode 26+ (full installation; `actool` builds the app icon).
+- Homebrew, rustup, Docker/OrbStack with arm64 and privileged containers.
+- `e2fsprogs` for `debugfs`/`mke2fs` checks (`brew install e2fsprogs`).
+- ~150 GB free for a full guest build; disks are sparse.
 
-## Build
-
-```sh
-./build.sh          # host stack, kernel, guest artifacts, disk
-./run.sh            # the VM in a window
-```
-
-Build parts separately with `./build.sh host` and `./build.sh guest`.
-
-If `xcode-select` still points at the Command Line Tools:
+## Build and run
 
 ```sh
-sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+./build.sh                      # host stack + guest kernel + Ubuntu base image + initramfs
+./scripts/build-image.sh desktop  # optional: 16 GiB GDM flavour (about 1.5 GB of packages)
+
+./scripts/run-ubuntu.sh           # console VM
+./scripts/run-ubuntu.sh --desktop # GDM VM
+./scripts/run-ubuntu.sh --reset   # recreate the disk (asks first)
 ```
 
-Without Xcode, the launcher build stops with a clear error instead of producing
-a broken bundle.
+The app bundle is assembled at `work/out/MunnaOS Desktop.app`. The in-app
+installer arrives in M3; first launch with no disk shows a placeholder.
 
-## CI
+Tests:
 
-Hosted CI runs the branding gate. The full launcher build needs the libkrun
-prefix (`work/out/host`) and Xcode, so it runs only on a self-hosted
-Apple-silicon runner configured in the repository variable `MACOS_RUNNER`.
+```sh
+bash tests/branding.sh              # branding/remnant gate
+bash tests/ubuntu-image.sh          # base image contents
+bash scripts/test/kernel-config.sh  # Ubuntu/snap kernel requirements
+bash scripts/test/ubuntu-boot.sh    # boot to a login prompt
+bash scripts/test/ubuntu-gdm.sh     # desktop flavour reaches GDM
+```
 
 ## Design and plan
 
 - Design: [docs/superpowers/specs/2026-12-12-munnaos-desktop-design.md](docs/superpowers/specs/2026-12-12-munnaos-desktop-design.md)
-- M0 plan: [docs/superpowers/plans/2026-12-12-m0-fork-prune-rebrand.md](docs/superpowers/plans/2026-12-12-m0-fork-prune-rebrand.md)
+- M1 plan: [docs/superpowers/plans/2026-12-13-m1-ubuntu-boot.md](docs/superpowers/plans/2026-12-13-m1-ubuntu-boot.md)
 
 ## Preview builds and Gatekeeper
 
 Preview builds are ad-hoc signed. On first launch macOS may block the app:
 right-click the app → **Open**, or use **System Settings → Privacy & Security →
-Open Anyway**. This is expected until a Developer ID is available and builds are
-notarized.
+Open Anyway**. Notarization is deferred until a Developer ID is available.
 
-Crash reporting and report uploads are disabled in preview builds (empty DSN);
-the optional game-statistics upload is off unless a user opts in, and its
-endpoint is blank in M0. No automatic telemetry is sent.
+Crash reporting and report uploads are off (empty Sentry DSN); no automatic
+telemetry is sent.
 
 ## Based on
 

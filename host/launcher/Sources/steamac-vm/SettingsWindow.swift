@@ -1265,7 +1265,6 @@ private struct AdvancedTab: View {
     @EnvironmentObject var settings: LauncherSettings
     @EnvironmentObject var context: SettingsContext
     @State private var confirmReset = false
-    @StateObject private var password = GuestPasswordModel()
     /// The mount point as typed; saved on submit or focus loss, only when valid (never a prefix of it).
     @State private var mountText = ""
     @FocusState private var mountFocused: Bool
@@ -1366,7 +1365,6 @@ private struct AdvancedTab: View {
             Section {
                 Toggle(isOn: Binding(get: { settings.sshEnabled }, set: { on in
                     settings.sshEnabled = on
-                    if on { password.ensure() }
                 })) {
                     Label2(title: "Enable SSH", detail: String(localized: "Off: no port on the Mac and sshd masked in SteamOS. Turning it on generates a password for the user steamos (kept on, but unused, when SSH is off)."),
                            now: false, key: .sshEnabled)
@@ -1380,41 +1378,6 @@ private struct AdvancedTab: View {
                         .frame(width: 70).multilineTextAlignment(.trailing)
                 }
                 .disabled(!settings.sshEnabled)
-                if password.disk == nil {
-                    LabeledContent("Login") { Text("no disk image").foregroundStyle(.secondary) }
-                } else if let state = password.state {
-                    LabeledContent("User") { Text(verbatim: GuestPassword.user).textSelection(.enabled) }
-                    LabeledContent("Password") {
-                        HStack {
-                            Text(verbatim: password.shown ?? "••••••••••••••••••••").font(.body.monospaced()).textSelection(.enabled)
-                            Button { password.toggleShown() } label: {
-                                Text(verbatim: password.shown == nil ? String(localized: "Show", comment: "Reveal the SSH password") : String(localized: "Hide", comment: "Conceal the SSH password"))
-                            }
-                            Button("Copy") { password.copy(password: true, port: settings.sshPort) }
-                        }
-                    }
-                    LabeledContent("Command") {
-                        HStack {
-                            Text(verbatim: "ssh -p \(settings.sshPort) \(GuestPassword.user)@127.0.0.1").font(.callout.monospaced())
-                                .textSelection(.enabled)
-                            Button("Copy") { password.copy(password: false, port: settings.sshPort) }
-                        }
-                    }
-                    HStack {
-                        Text(verbatim: state == .applied ? String(localized: "Password applied in SteamOS") : String(localized: "Password will apply on next start"))
-                            .font(.caption).foregroundStyle(state == .applied ? Color.secondary : Color.orange)
-                        Spacer()
-                        Button("Regenerate Password") { password.regenerate() }
-                    }
-                } else {
-                    HStack {
-                        Text("No generated password for this disk (disks built with Docker use steamos).")
-                            .font(.caption).foregroundStyle(.secondary)
-                        Spacer()
-                        Button("Generate Password") { password.ensure() }
-                    }
-                }
-                if let error = password.error { Text(verbatim: error).font(.caption).foregroundStyle(.red) }
                 Toggle(isOn: $settings.network) {
                     Label2(title: "Network", detail: String(localized: "Off: no virtio-net / gvproxy (offline guest, also no SSH)."),
                            now: false, key: .network)
@@ -1428,7 +1391,7 @@ private struct AdvancedTab: View {
             }
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label2(title: "Disk image", detail: String(localized: "SteamOS raw GPT disk, used in place (never copied). If Steam reports not enough space, Grow Disk… adds room for games without recreating it. Shrink Disk… lowers home capacity when used space fits (one-shot boot to shrink ext4, then GPT/truncate). After uninstalling games, Reclaim Disk Space… can reduce the image's allocated size only on APFS (capacity stays the same). Clones and snapshots may retain space on the Mac. Free space on the Mac does not automatically increase SteamOS's capacity."),
+                    Label2(title: "Disk image", detail: String(localized: "MunnaOS raw GPT disk, used in place (never copied). Grow Disk… adds room to home without recreating it; Shrink Disk… lowers home capacity when the used space fits. Reclaim Disk Space… reduces the image's allocated size on APFS (capacity stays the same)."),
                            now: false, key: .diskImage)
                     HStack {
                         Text(verbatim: diskStatus.0)
@@ -1438,7 +1401,6 @@ private struct AdvancedTab: View {
                     }
                     HStack {
                         Spacer()
-                        Button("Create New Disk…") { CreateDiskWindowController.show(settings: settings) }
                         Button("Grow Disk…") { growDisk() }.disabled(nextDisk == nil)
                         Button("Shrink Disk…") { shrinkDisk() }.disabled(nextDisk == nil)
                         Button("Use Existing Disk…") { chooseDisk() }
@@ -1488,13 +1450,6 @@ private struct AdvancedTab: View {
                     }
                     .disabled(settings.sharedFolder.isEmpty)
                 }
-                Picker(selection: $settings.steamClient) {
-                    ForEach(LauncherSettings.SteamClient.allCases) { Text(verbatim: SteamClientPicker.itemTitle($0)).tag($0) }
-                } label: {
-                    Label2(title: "Steam client",
-                           detail: settings.steamClient.detail + " " + LauncherSettings.SteamClient.switchNote,
-                           now: false, key: .steamClient)
-                }
                 Picker(selection: $settings.vulkanDriver) {
                     ForEach(LauncherSettings.VulkanDriver.allCases) { d in
                         Text(verbatim: d.title).tag(d)
@@ -1540,8 +1495,6 @@ private struct AdvancedTab: View {
                 }
             }
         }
-        .onAppear { password.load(disk: nextDisk) }
-        .onChange(of: settings.diskImage) { password.load(disk: nextDisk) }
         .confirmationDialog("Reset all MunnaOS Desktop settings to their defaults?", isPresented: $confirmReset) {
             Button("Reset", role: .destructive) { settings.resetAll() }
         } message: {
@@ -1729,57 +1682,5 @@ private func openInputMonitoringSettings() {
     ]
     for s in candidates {
         if let url = URL(string: s), NSWorkspace.shared.open(url) { return }
-    }
-}
-
-/// Settings > Advanced view of the next-start disk's generated SSH password (GuestPassword).
-/// The plaintext is read from the Keychain only for Show/Copy.
-private final class GuestPasswordModel: ObservableObject {
-    @Published private(set) var disk: String?
-    @Published private(set) var state: GuestPassword.State?
-    @Published private(set) var shown: String?
-    @Published private(set) var error: String?
-
-    func load(disk path: String?) {
-        disk = path.flatMap { GuestPassword.identity(ofDisk: $0) }
-        shown = nil
-        error = nil
-        refresh()
-    }
-
-    private func refresh() { state = disk.flatMap { GuestPassword.state(disk: $0) } }
-
-    /// SSH switched on: a disk without a generated password gets one.
-    func ensure() {
-        guard let disk, GuestPassword.state(disk: disk) == nil else { return }
-        regenerate()
-    }
-
-    func regenerate() {
-        guard let disk else { return }
-        do {
-            let pw = try GuestPassword.generate(disk: disk)
-            if shown != nil { shown = pw }
-            error = nil
-        } catch {
-            self.error = error.localizedDescription
-        }
-        refresh()
-    }
-
-    func toggleShown() {
-        if shown != nil { shown = nil; return }
-        guard let disk else { return }
-        shown = GuestPassword.password(disk: disk)
-        if shown == nil { error = String(localized: "The password could not be read from the Keychain.") }
-    }
-
-    func copy(password: Bool, port: Int) {
-        let text: String?
-        if password { text = disk.flatMap { GuestPassword.password(disk: $0) } }
-        else { text = "ssh -p \(port) \(GuestPassword.user)@127.0.0.1" }
-        guard let text else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
     }
 }

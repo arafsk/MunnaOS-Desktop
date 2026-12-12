@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// "Send crash reports and diagnostics" (CrashReporting): Settings > General and the SteamOS
-/// setup assistant's Set Up step (CreateDiskWindowController). Bound to
+/// settings and report window. Bound to
 /// `sendCrashReports`; the VM process applies a change right away, the supervisor before the
 /// next boot or report.
 struct CrashReportsToggle: View {

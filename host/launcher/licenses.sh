@@ -134,27 +134,6 @@ if (root / 'work/out/host/lib/libvulkan_kosmickrisp.dylib').is_file():
     source('KosmicKrisp-Mesa', mesa_commit.group(1)[:10], 'MIT', host + '/libvulkan_kosmickrisp.dylib',
            'https://gitlab.freedesktop.org/mesa/mesa/-/tree/' + mesa_commit.group(1), mesa,
            ['docs/license.rst'] + [str(p.relative_to(mesa)) for p in sorted((mesa / 'licenses').rglob('*')) if p.is_file()])
-# DXMT also ships in the guest layer; do not key its inventory only on the host dylib.
-wmtr_host = (root / 'work/out/host/lib/libwmtr_host.dylib').is_file()
-dxmt_payload = root / 'work/out/dxmt'
-dxmt_arches = [a for a in ('x86_64', 'aarch64') if (dxmt_payload / f'{a}-unix/winemetal.so').is_file()]
-dxmt_guest = bool(dxmt_arches)
-if wmtr_host or dxmt_guest:
-    dxmt_pin = dict(re.findall(r'^([A-Z][A-Z0-9_]*)=(.*)$',
-                              require(root / 'host/dxmt/pin.env').read_text(), re.M))
-    dxmt_commit = dxmt_pin['DXMT_COMMIT']
-    dxmt_tar = root / f'work/cache/dxmt/dxmt-{dxmt_commit}.tar.gz'
-    dxmt_url = dxmt_pin['DXMT_REPO'] + '/tree/' + dxmt_commit
-    wmtr_docs = [('LICENSE', require(root / 'LICENSES/BSD-3-Clause.txt').read_bytes()),
-                 ('NOTICE', require(root / 'NOTICE').read_bytes())]
-    if wmtr_host:
-        archive('DXMT', dxmt_pin['DXMT_FORK_COMMIT'], 'LGPL-2.1-or-later',
-                host + '/libwmtr_host.dylib', dxmt_url, dxmt_tar, ('COPYING.LIB', 'LICENSE', 'LICENSE.OLD'))
-        add('LLVM', dxmt_pin['LLVM_VERSION'], 'Apache-2.0 WITH LLVM-exception',
-            host + '/libwmtr_host.dylib', 'https://github.com/llvm/llvm-project/tree/llvmorg-' + dxmt_pin['LLVM_VERSION'],
-            [('LICENSE', require(root / 'LICENSES/LLVM-15-Apache-2.0-WITH-LLVM-exception.txt').read_bytes())])
-        add('wmtr', '2026', 'BSD-3-Clause', host + '/libwmtr_host.dylib',
-            'https://github.com/StonkGuy/steamac/tree/fex-eac/wmtr', wmtr_docs)
 epoxy_script = (root / 'host/libepoxy/build.sh').read_text()
 epoxy_version = re.search(r'^VERSION=([0-9.]+)$', epoxy_script, re.M)
 epoxy_url = re.search(r'^URL=(https://\S+)$', epoxy_script, re.M)
@@ -172,15 +151,6 @@ zstd = root / 'host/launcher/Sources/CZstd/zstd'
 zstd_version = require(zstd / 'VERSION').read_text().split()[0]
 source('zstd', zstd_version, 'BSD-3-Clause', launcher,
        'https://github.com/facebook/zstd/tree/v' + zstd_version, zstd)
-enet = root / 'host/launcher/Sources/CEnet/enet'
-enet_commit = require(enet / 'VERSION').read_text().split()[0]
-source('enet', enet_commit[:10], 'MIT', launcher,
-       'https://github.com/cgutman/enet/tree/' + enet_commit, enet)
-nanors = root / 'host/launcher/Sources/CNanors/nanors'
-nanors_commit = require(nanors / 'VERSION').read_text().split()[0]
-source('nanors', nanors_commit[:10], 'MIT', launcher,
-       'https://github.com/sleepybishop/nanors/tree/' + nanors_commit, nanors)
-
 # Only resolved target-specific packages count; build dependencies and proc macros are
 # included since their license conditions may apply to generated/embedded code. runtime_only
 # leaves out what only the crate's own tests use (dev-dependencies are in the resolve of a
@@ -210,15 +180,11 @@ def rust_graph(manifest, features, target, prefix, location, runtime_only=False)
     print(f'{prefix}: {len(packages)} registry crates / {len(packages)} resolved registry crates')
 
 rust_graph(krun / 'Cargo.toml', 'blk,net,gpu,input,snd', 'aarch64-apple-darwin', 'libkrun-crate-', host + '/libkrun.1.dylib')
-rust_graph(root / 'guest/progress-agent/Cargo.toml', '', 'aarch64-unknown-linux-musl',
-           'progress-agent-crate-', res + '/steamac-layer.img:/usr/bin/fx-progress-agent')
-rust_graph(root / 'host/shader-store/Cargo.toml', '', 'aarch64-apple-darwin', 'shader-store-crate-',
-           host + '/libsteamac_shader_store.dylib', runtime_only=True)
 
 # go version -m describes the exact binary (including versions other than the current
 # module graph). Download each module to an isolated, persistent cache, never a guess.
 goenv = dict(os.environ, GOMODCACHE=str(cache), GOWORK='off')
-for binary in ('gvproxy', 'desync'):
+for binary in ('gvproxy',):
     location = res + '/' + binary
     lines = run('go', 'version', '-m', str(root / 'work/out/host/bin' / binary)).splitlines()
     go_version = lines[0].split()[-1]
@@ -291,48 +257,15 @@ add('busybox-static', busybox_version, 'GPL-2.0-only', init + ':/bin/busybox',
     'https://sources.debian.org/src/busybox/',
     [('copyright', require(busybox_copyright).read_bytes()),
      ('GPL-2.0', require(stage / 'linux-kernel/LICENSES/preferred/GPL-2.0').read_bytes())])
-archive('dosfstools', config['DOSFSTOOLS_VERSION'], 'GPL-3.0-or-later', init + ':/bin/{fsck.fat,mkfs.fat}',
-        config['DOSFSTOOLS_URL'], root / f"work/cache/dosfstools/{config['DOSFSTOOLS_VERSION']}/dosfstools-{config['DOSFSTOOLS_VERSION']}.tar.gz",
-        ('COPYING', 'LICENSE'))
 archive('e2fsprogs', config['E2FSPROGS_VERSION'], 'GPL-2.0-only AND LGPL-2.0-only AND BSD-3-Clause AND LicenseRef-MIT-SIPB',
-        init + ':/bin/mke2fs (static libext2fs/libuuid/libblkid/libcom_err)', config['E2FSPROGS_URL'],
+        init + ':/bin/e2fsprogs/{mke2fs,e2fsck,resize2fs} (static libext2fs/libuuid/libblkid/libcom_err)', config['E2FSPROGS_URL'],
         root / f"work/cache/e2fsprogs/{config['E2FSPROGS_VERSION']}/e2fsprogs-{config['E2FSPROGS_VERSION']}.tar.xz",
         ('NOTICE', 'debian/copyright', 'lib/uuid/COPYING'))
-archive('btrfs-progs', config['BTRFSPROGS_VERSION'], 'GPL-2.0-only', init + ':/bin/btrfstune',
-        config['BTRFSPROGS_URL'], root / f"work/cache/btrfs-progs/{config['BTRFSPROGS_VERSION']}/btrfs-progs-v{config['BTRFSPROGS_VERSION']}.tar.xz",
-        ('COPYING', 'LICENSE'))
 versions = {}
 for line in (root / 'guest/mesa/versions.env').read_text().splitlines():
     match = re.match(r'^([A-Z][A-Z0-9_]*)=(.*)$', line)
     if match:
         versions[match[1]] = match[2]
-add('Mesa', versions['MESA_COMMIT'], 'MIT', layer + ':/usr/lib and /usr/share/guestos/fex-mesa',
-    versions['MESA_URL'], [('license.rst', pinned_text(
-        'mesa-' + versions['MESA_COMMIT'] + '-license.rst',
-        'https://gitlab.freedesktop.org/mesa/mesa/-/raw/' + versions['MESA_COMMIT'] + '/docs/license.rst'))])
-if dxmt_guest:
-    dxmt_location = layer + ':/usr/lib/steamac/dxmt/'
-    dlls = ', '.join(f'{dxmt_location}{a}-windows/{{d3d11,dxgi,d3d10core,winemetal}}.dll' for a in dxmt_arches)
-    for a in dxmt_arches:
-        for dll in ('d3d11', 'dxgi', 'd3d10core', 'winemetal'):
-            require(dxmt_payload / f'{a}-windows' / (dll + '.dll'))
-    archive('DXMT-guest', dxmt_pin['DXMT_FORK_COMMIT'], 'LGPL-2.1-or-later',
-            dlls, dxmt_url, dxmt_tar, ('COPYING.LIB', 'LICENSE', 'LICENSE.OLD'))
-    add('wmtr-guest', '2026', 'BSD-3-Clause AND LGPL-2.1-or-later',
-        ', '.join(f'{dxmt_location}{a}-unix/winemetal.so' for a in dxmt_arches),
-        'https://github.com/StonkGuy/steamac/tree/fex-eac/wmtr',
-        wmtr_docs + [('COPYING.LIB', require(root / 'LICENSES/LGPL-2.1-only.txt').read_bytes())])
-    dxmt_build = require(root / 'host/dxmt/build.sh').read_text()
-    headers_commit = re.search(r'^DXHEADERS_COMMIT=([0-9a-f]{40})$', dxmt_build, re.M).group(1)
-    archive('DXMT-mingw-directx-headers', headers_commit, 'LGPL-2.1-or-later', dlls,
-            'https://github.com/misyltoad/mingw-directx-headers/tree/' + headers_commit,
-            root / f'work/cache/dxmt/mingw-directx-headers-{headers_commit}.tar.gz',
-            ('COPYING.MinGW-w64.txt',))
-    if 'aarch64' in dxmt_arches:
-        wine_url = re.search(r'^WINE_ARM64EC_SOURCE_URL=(https://\S+)$', dxmt_build, re.M).group(1)
-        archive('Wine-winecrt0', '11.2', 'LGPL-2.1-or-later',
-                dxmt_location + 'aarch64-windows/winemetal.dll', wine_url,
-                root / 'work/cache/dxmt/wine-11.2.tar.xz', ('COPYING.LIB', 'LICENSE'))
 own_docs = []
 for filename in ('LICENSE', 'NOTICE'):
     path = root / filename
@@ -341,8 +274,8 @@ for filename in ('LICENSE', 'NOTICE'):
     else:
         print(f'warning: {path} not yet present; skipping', file=sys.stderr)
 if own_docs:
-    add('steamac', '2026', 'Apache-2.0', res + '/licenses',
-        'https://github.com/fxgl/steamac', own_docs)
+    add('MunnaOS Desktop', '0.1.0', 'Apache-2.0', res + '/licenses',
+        'https://github.com/arafsk/MunnaOS-Desktop', own_docs)
 
 index = ['Third-party license notices for MunnaOS Desktop',
          'Each listed directory contains the upstream license, copyright and notice files for this component.',

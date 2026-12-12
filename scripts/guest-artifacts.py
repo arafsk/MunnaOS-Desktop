@@ -29,9 +29,6 @@ INPUTS = {
     "mesa": MESA_INPUTS,
     "mesa-aarch64": MESA_INPUTS,
     "mesa-x86": MESA_INPUTS,
-    "layer": ("guest/layer/usr", "guest/progress-agent", "scripts/build-image.sh",
-              "docker/steamac.disk-builder.Dockerfile",
-              "scripts/steps/25-progress-agent.sh", "scripts/steps/30-layer.sh") + MESA_INPUTS,
 }
 OUTPUTS = {
     "kernel": (OUT / "Image",),
@@ -43,7 +40,6 @@ OUTPUTS = {
         "usr/lib/libEGL_mesa.so*", "usr/lib/libgbm.so*", "usr/lib/dri", "usr/lib/gbm", "usr/share/glvnd",
         "usr/share/drirc.d")),
     "mesa-x86": (OUT / "mesa-venus/usr/share/guestos", OUT / "mesa-venus/usr/lib/steamac"),
-    "layer": (OUT / "steamac-layer.img",),
 }
 COMMANDS = {
     "kernel": "guest/kernel/build.sh",
@@ -51,7 +47,6 @@ COMMANDS = {
     "mesa": "scripts/build-image.sh builder rootfs && guest/mesa/build.sh",
     "mesa-aarch64": "guest/mesa/build.sh fetch aarch64",
     "mesa-x86": "guest/mesa/build.sh fetch x86",
-    "layer": "scripts/build-image.sh builder layer",
 }
 
 
@@ -120,19 +115,8 @@ def input_digest(kind):
             hash_entry(digest, ROOT / os.fsdecode(name), name)
         except (OSError, ValueError) as error:
             fail(kind, f"missing/invalid source input ({error})")
-    if kind in ("initramfs", "layer"):
+    if kind == "initramfs":
         add_record(digest, "SOURCE_DATE_EPOCH", os.environ.get("SOURCE_DATE_EPOCH", "1767225600"))
-    if kind == "layer":
-        check("mesa")
-        add_record(digest, "mesa-receipt", file_digest(stamp_path("mesa")))
-        # These optional build outputs are ignored by Git, so ls-files cannot
-        # include them. Bind both their absence and their complete working-tree bytes.
-        for optional in ("dxmt", "fossilize"):
-            tree = OUT / optional
-            if tree.exists() or tree.is_symlink():
-                hash_tree(digest, tree, f"work/out/{optional}")
-            else:
-                add_record(digest, f"work/out/{optional}", "ABSENT")
     if kind == "mesa":
         for architecture in ("mesa-aarch64", "mesa-x86"):
             check(architecture)
@@ -179,7 +163,7 @@ def main():
     action = sys.argv[1]
     if action in ("check-release", "check-bundle"):
         resources = Path(sys.argv[2]) if action == "check-bundle" else None
-        for kind in ("kernel", "initramfs", "layer"):
+        for kind in ("kernel", "initramfs"):
             try:
                 check(kind, resources)
             except ValueError as error:

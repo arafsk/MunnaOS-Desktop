@@ -410,7 +410,7 @@ final class WindowController: NSObject, NSWindowDelegate {
     /// Boot / shutdown progress always stays on screen until `ready`: the full overlay, or the
     /// compact pill once the user clicked / pressed a key in the window (or after 15 minutes, or
     /// with Settings > General's overlay off). Clicking the pill or View > Show Boot Progress
-    /// expands it again; a shutdown / reboot starts with the full overlay again. Provisioning and
+    /// expands it again; a shutdown / reboot starts with the full overlay again. Installation and
     /// the Steam client download / install keep the full overlay up (`keepOverlayStages`).
     func attach(progress: BootProgress) {
         self.progress = progress

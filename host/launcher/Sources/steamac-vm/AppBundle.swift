@@ -125,11 +125,11 @@ enum AppBundle {
     /// Where a disk is looked for when Settings has none: Application Support, then the repo's
     /// work/out (next to the bundle, or the build tree recorded in Info.plist at bundle time).
     static func defaultDiskCandidates() -> [String] {
-        var c = [appSupportDir + "/steamos.img"]
-        let sibling = (Bundle.main.bundlePath as NSString).deletingLastPathComponent + "/steamos.img"
+        var c = [appSupportDir + "/munnaos.img"]
+        let sibling = (Bundle.main.bundlePath as NSString).deletingLastPathComponent + "/munnaos.img"
         if resources != nil { c.append(sibling) }
         if let out = Bundle.main.object(forInfoDictionaryKey: "SteamacBuildOut") as? String {
-            let p = out + "/steamos.img"
+            let p = out + "/munnaos.img"
             if !c.contains(p) { c.append(p) }
         }
         return c
@@ -139,7 +139,7 @@ enum AppBundle {
         defaultDiskCandidates().first(where: isDiskImage)
     }
 
-    /// Validate the raw SteamOS GPT, not its suffix: recovery archives and Steam's macOS
+    /// Validate the raw GPT, not its suffix: recovery archives and Steam's macOS
     /// installer are readable files too, but cannot boot (STEAMAC-7Y/7Z).
     static func isDiskImage(_ path: String) -> Bool {
         var directory: ObjCBool = false
@@ -255,29 +255,14 @@ enum AppBundle {
     }
 }
 
-/// First start of the app without a usable disk image: the SteamOS setup assistant
-/// (CreateDiskWindowController: create a new disk, no Docker, or pick an existing image); the
-/// supervisor then boots it.
+/// First start without a usable disk image. The in-app Ubuntu installer arrives in
+/// M3; until then the dev path is scripts/run-ubuntu.sh --create-only.
 enum FirstRun {
     static func run(settings: LauncherSettings) -> Never {
-        let app = NSApplication.shared
-        log("first run: no usable disk image (\(settings.diskImage.isEmpty ? "none found" : settings.diskImage)); asking the user")
-        app.setActivationPolicy(.regular)
-        MainMenu.installMinimal()
-        app.activate()
-        guard let (path, start) = CreateDiskWindowController.runFirstRun(settings: settings) else {
-            log("first run: no disk chosen; quitting")
-            exit(0)
-        }
-        settings.diskImage = path
-        log("first run: disk image \(path)")
-        guard start else {
-            log("first run: window closed after the disk was written; it boots at the next launch")
-            exit(0)
-        }
-        // Tell the supervisor to start the VM now (same marker as a guest reboot).
-        if let dir = Supervisor.runDir {
-            FileManager.default.createFile(atPath: Supervisor.rebootMarker(dir), contents: Data(Supervisor.firstRunMarker.utf8))
+        log("first run: no usable disk image (\(settings.diskImage.isEmpty ? "none found" : settings.diskImage))")
+        MainActor.assumeIsolated {
+            AppBundle.alertIfLaunchedFromFinder("No Ubuntu disk yet",
+                "The in-app installer arrives in M3. For now create a disk with scripts/run-ubuntu.sh --create-only, then choose it in Settings.")
         }
         exit(0)
     }

@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# Build everything steamac needs, in dependency order. Each step is idempotent and can be
+# Build everything MunnaOS needs, in dependency order. Each step is idempotent and can be
 # re-run on its own (see manual/building.md). Needs: macOS 15+ on Apple silicon, Xcode, Homebrew,
 # rustup, OrbStack (or another Docker with arm64 + privileged containers).
 #
-#   ./build.sh            host stack, guest kernel, guest Venus Mesa, disk image
+#   ./build.sh            host stack, guest kernel, Ubuntu base image, initramfs
 #   ./build.sh host       only the macOS side (MoltenVK, KosmicKrisp on macOS 26+, libepoxy,
 #                         virglrenderer, libkrun, launcher)
-#   ./build.sh guest      only the guest side (kernel, rootfs, Mesa, initramfs, layer, disk)
-#   ./build.sh dxmt       DXMT host executor + guest dlls/unixlib (requires Rosetta and linux/amd64 Docker)
+#   ./build.sh guest      only the guest side (kernel, Ubuntu base image, initramfs)
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -22,26 +21,17 @@ host() {
     host/libepoxy/build.sh
     host/virglrenderer/build.sh
     host/libkrun/build.sh
-    host/shader-store/build.sh
     host/launcher/build.sh
 }
 
 guest() {
     guest/kernel/build.sh
-    scripts/build-image.sh builder rootfs
-    # An explicit image override still goes through Mesa's verifier.
-    if [[ -z ${ROOTFS_IMG:-} ]] && python3 scripts/guest-artifacts.py check mesa >/dev/null 2>&1; then
-        echo ">> guest Mesa: reused verified libraries"
-    else
-        guest/mesa/build.sh
-    fi
-    scripts/build-image.sh initramfs layer disk check
+    scripts/build-image.sh builder base initramfs
 }
 
 case ${1:-all} in
     host) host ;;
     guest) guest ;;
-    dxmt) host/dxmt/build.sh ;;
     all) guest; host ;;  # Launcher packaging requires current guest artifacts.
-    *) echo "usage: $0 [all|host|guest|dxmt]" >&2; exit 64 ;;
+    *) echo "usage: $0 [all|host|guest]" >&2; exit 64 ;;
 esac

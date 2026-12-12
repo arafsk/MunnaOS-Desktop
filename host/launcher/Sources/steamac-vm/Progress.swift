@@ -104,13 +104,8 @@ final class BootProgress {
     var onGameName: ((Int, String) -> Void)?
     /// `game-frozen <appid>` / `game-thawed <appid>`: the agent's confirmation of a pause (GamePause).
     var onGameFrozen: ((_ appid: Int, _ frozen: Bool) -> Void)?
-    /// First-boot provisioning ended (`provision done` / `provision failed <reason>`, fx.progress
-    /// or hvc0 `steamac-provision: …`); may be reported on both channels.
-    var onProvision: ((_ ok: Bool, _ reason: String) -> Void)?
     /// One-shot initramfs filesystem resize result, duplicated on the console and fx.progress.
     var onShrink: ((_ ok: Bool, _ reason: String) -> Void)?
-    /// Guest password payload: `config applied` / `config failed <reason>` (or hvc0 `steamac-config: …`).
-    var onConfig: ((_ ok: Bool, _ reason: String) -> Void)?
     /// Guest agent heartbeat, once a second: `alive <uptime_ms> <loadavg1>`.
     var onAlive: ((_ uptimeMs: Int, _ load: Double) -> Void)?
     /// `game-start <appid>` / `game-mem <appid> <anon_kib> <guest_used_kib>` /
@@ -197,14 +192,9 @@ final class BootProgress {
             onBootFailure?(failed.detail)
             return
         }
-        if let r = line.range(of: "steamac-provision: ") {
-            provisionLine(String(line[r.upperBound...]))
-        } else if let r = line.range(of: "steamac-config: ") {
-            configLine(String(line[r.upperBound...]))
-        } else if let r = line.range(of: "steamac-init: switching to rootfs-") {
-            let slot = String(line[r.upperBound...].prefix(1))
-            set(stage: "init", title: "Mounting SteamOS (slot \(slot))…",
-                localizedTitle: String(localized: "Mounting SteamOS (slot \(slot))…"), percent: 100)
+        if let r = line.range(of: "munnaos: switching to ") {
+            set(stage: "init", title: "Mounting the system…",
+                localizedTitle: String(localized: "Mounting the system…"), percent: 100)
         } else if line.contains("Welcome to SteamOS") {
             okLines = 0
             set(stage: "systemd", title: "Starting SteamOS services…", localizedTitle: String(localized: "Starting SteamOS services…"), percent: 0)
@@ -237,10 +227,6 @@ final class BootProgress {
                 percent: Double(max(0, min(100, pct))), indeterminate: pct < 0,
                 detail: parts[1] == state.stageId ? state.logDetail : "",
                 localizedDetail: parts[1] == state.stageId ? state.detail : "")
-        case "provision":
-            provisionLine(parts.dropFirst().joined(separator: " "))
-        case "config":
-            configLine(parts.dropFirst().joined(separator: " "))
         case "log":
             guard line.count > 4 else { return }
             var s = state
@@ -376,29 +362,6 @@ final class BootProgress {
         }
         publish(s)
         onShrink?(ok, reason)
-    }
-
-    /// "applied" | "failed <reason>" (Config payload v1).
-    private func configLine(_ rest: String) {
-        let words = rest.split(separator: " ", maxSplits: 1).map(String.init)
-        if words.first == "applied" { onConfig?(true, "") }
-        else if words.first == "failed" { onConfig?(false, words.count > 1 ? words[1] : "") }
-    }
-
-    /// "done" | "failed <reason>" | "<pct> <text>" (Payload v1, local://provision-contract.md).
-    private func provisionLine(_ rest: String) {
-        let words = rest.split(separator: " ", maxSplits: 1).map(String.init)
-        guard let first = words.first else { return }
-        if first == "done" {
-            if state.phase == .boot { set(stage: "provision", title: "SteamOS set up", localizedTitle: String(localized: "SteamOS set up"), percent: 100) }
-            onProvision?(true, "")
-        } else if first == "failed" {
-            onProvision?(false, words.count > 1 ? words[1] : "")
-        } else if let pct = Int(first), state.phase == .boot {
-            set(stage: "provision", title: "Setting up SteamOS (first start)…",
-                localizedTitle: String(localized: "Setting up SteamOS (first start)…"), percent: Double(max(0, min(100, pct))),
-                detail: words.count > 1 ? words[1] : "")
-        }
     }
 
     // MARK: shutdown

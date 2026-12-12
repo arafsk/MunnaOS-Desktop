@@ -13,9 +13,9 @@ enum DiskGrower {
     static func request(path: String, homeGiB: Int) throws -> Request {
         guard (8...4096).contains(homeGiB) else { throw OptionError("home size must be 8..4096 GiB", localized: String(localized: "home size must be 8..4096 GiB")) }
         let table = try GPT.read(path: path)
-        guard let home = table.entries.last, home.name == "home", home.type == DiskLayout.typeHome,
+        guard let home = table.entries.last, home.name == "home",
               table.entries.dropLast().allSatisfy({ $0.lastLBA < home.firstLBA }) else {
-            throw OptionError("\(path): not a SteamOS disk with home as its last partition", localized: String(localized: "\(path): not a SteamOS disk with home as its last partition"))
+            throw OptionError("\(path): not a MunnaOS disk with home as its last partition", localized: String(localized: "\(path): not a MunnaOS disk with home as its last partition"))
         }
         let target = UInt64(homeGiB) * (1 << 30)
         guard target > home.sectors * 512 else {
@@ -24,9 +24,7 @@ enum DiskGrower {
                               localized: String(localized: "the new home size must be larger than its current \(currentGiB) GiB (disks cannot be shrunk)"))
         }
         let bytes = home.firstLBA * 512 + target + DiskLayout.mib
-        guard bytes > table.sectors * 512 else { throw OptionError("this image already has room for that home size; start SteamOS to finish growing it", localized: String(localized: "this image already has room for that home size; start SteamOS to finish growing it")) }
-        _ = try DiskCreationFilesystem.preflight(directory: URL(fileURLWithPath: path).deletingLastPathComponent().path,
-                                                diskBytes: bytes, rootfsBytes: 0, existingBytes: table.sectors * 512)
+        guard bytes > table.sectors * 512 else { throw OptionError("this image already has room for that home size; start the VM to finish growing it", localized: String(localized: "this image already has room for that home size; start the VM to finish growing it")) }
         return Request(path: path, homeGiB: homeGiB, diskGUID: table.diskGUID)
     }
 
@@ -34,7 +32,7 @@ enum DiskGrower {
         let fd = try DiskLock.lock(r.path, writable: true)
         defer { close(fd) }
         let checked = try request(path: r.path, homeGiB: r.homeGiB)
-        guard checked.diskGUID == r.diskGUID else { throw OptionError("the selected SteamOS disk has changed; choose its size again", localized: String(localized: "the selected SteamOS disk has changed; choose its size again")) }
+        guard checked.diskGUID == r.diskGUID else { throw OptionError("the selected disk has changed; choose its size again", localized: String(localized: "the selected disk has changed; choose its size again")) }
         var table = try GPT.read(path: r.path)
         let bytes = table.entries.last!.firstLBA * 512 + UInt64(r.homeGiB) * (1 << 30) + DiskLayout.mib
         guard ftruncate(fd, off_t(bytes)) == 0 else { throw OptionError("grow \(r.path): \(String(cString: strerror(errno)))") }

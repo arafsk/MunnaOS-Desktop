@@ -190,7 +190,7 @@ enum CrashReporting {
     /// Sentry tests); `--create-disk` does.
     static func setUp(options: Options, settings: LauncherSettings) {
         let isTest = options.sentryTestEvent || options.sentryTestCrash != nil
-        if options.isSelftest && options.createDisk == nil && !isTest { return }
+        if options.isSelftest && !isTest { return }
         role = Supervisor.isChild ? .vm : .launcher
         test = isTest
         runOverride = options.noCrashReports
@@ -616,8 +616,7 @@ enum CrashReporting {
         if let failure = error as? AppBundle.InstallationFailure {
             return (.installationIncomplete, "desync", failure.description, .warning, failure.diagnostics)
         }
-        guard DiskCreationFilesystem.rejection(error) == nil, !NetworkFailure.isExpected(error),
-              !(error is DiskCreator.Cancelled), !(error is RaucBundle.DevelopmentSignature) else { return nil }
+        guard !NetworkFailure.isExpected(error) else { return nil }
         let e = error as NSError
         let diagnostic = error is OptionError ? normalize("\(error)") : "\(e.domain) \(e.code)"
         return (.diskCreationFailed, diagnostic, "Disk creation failed: \(diagnostic)", .error, ["error_detail": "\(error)"])

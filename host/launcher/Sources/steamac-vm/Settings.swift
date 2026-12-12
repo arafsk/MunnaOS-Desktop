@@ -35,7 +35,7 @@ final class LauncherSettings: ObservableObject {
         case streamingHost
         // Advanced
         case cpus, memMiB, sshEnabled, sshPort, network, lanRemotePlay, diskImage, sharedFolder, sharedMount, sharedLibrary,
-             steamosBranch, steamClient, vulkanDriver, wmtr, wmtrLibrary
+             vulkanDriver, wmtr, wmtrLibrary
         // Shaders
         case shaderCacheGiB, asyncShaderCompile, shaderCompilesBackground
 
@@ -44,7 +44,7 @@ final class LauncherSettings: ObservableObject {
             case .openFullscreen, .dpiSource, .fixedDPI, .fixedWidthMM, .fixedHeightMM, .refreshRate,
                  .windowWidth, .windowHeight, .windowSizePreset, .retinaResolution, .metalHUD, .soundEnabled, .cpus, .memMiB, .sshEnabled,
                  .sshPort, .network, .lanRemotePlay,
-                 .diskImage, .sharedFolder, .sharedMount, .sharedLibrary, .steamClient, .followMacTime, .vulkanDriver, .wmtr, .wmtrLibrary,
+                 .diskImage, .sharedFolder, .sharedMount, .sharedLibrary, .followMacTime, .vulkanDriver, .wmtr, .wmtrLibrary,
                  .asyncShaderCompile:
                 return true
             default:
@@ -92,41 +92,6 @@ final class LauncherSettings: ObservableObject {
         /// any other controller drives an Xbox 360 controller.
         case steamController = "steamcontroller"
         var id: String { rawValue }
-    }
-
-    /// Steam client SteamOS starts (kernel cmdline `steamac.steam_client=`, read by the layer's
-    /// /usr/lib/steamac/steam-client on every Steam start).
-    enum SteamClient: String, CaseIterable, Identifiable {
-        /// Public ARM64 Steam Deck client (branch steamdeck_stable). Default.
-        case deck
-        /// Steam Deck client beta (branch steamdeck_publicbeta).
-        case deckbeta
-        /// Valve's Steam Frame client beta with -deckard -vrgamepadui (stock); the Steam Deck
-        /// client is used for sign-in until an account is remembered (sign-in mode).
-        case frame
-        var id: String { rawValue }
-
-        var title: String {
-            switch self {
-            case .frame: return String(localized: "Steam Frame client")
-            case .deck: return String(localized: "Steam Deck client")
-            case .deckbeta: return String(localized: "Steam Deck client (beta)")
-            }
-        }
-
-        var detail: String {
-            switch self {
-            case .frame:
-                return String(localized: "Valve's ARM64 client for Steam Frame (a beta for a headset not yet released). Until an account is signed in with Remember me, the Steam Deck client shows the sign-in QR code.")
-            case .deck:
-                return String(localized: "The public ARM64 Steam Deck client (steamdeck_stable). Standard sign-in with an on-screen QR code.")
-            case .deckbeta:
-                return String(localized: "The Steam Deck client beta (steamdeck_publicbeta). Standard sign-in with an on-screen QR code.")
-            }
-        }
-
-        /// Switching re-downloads the client (about 1 GB) on the next start.
-        static let switchNote = String(localized: "Switching downloads the other client (about 1 GB) when Steam starts.")
     }
 
     /// Host Vulkan driver behind Venus: virglrenderer, in the VM process, opens its dylib
@@ -398,10 +363,6 @@ final class LauncherSettings: ObservableObject {
     @Published var sharedMount = Options.defaultShareMount { didSet { save(.sharedMount, sharedMount) } }
     /// Register SteamLibrary inside the shared folder on the next start (Options.shareLibrary).
     @Published var sharedLibrary = true { didSet { save(.sharedLibrary, sharedLibrary) } }
-    /// SteamOS update branch "Create New Disk…" installs (atomupd vr/<branch>.json).
-    @Published var steamosBranch = "stable" { didSet { save(.steamosBranch, steamosBranch) } }
-    /// Steam client of the next start (`steamac.steam_client=`).
-    @Published var steamClient = SteamClient.deck { didSet { save(.steamClient, steamClient.rawValue) } }
     /// Host Vulkan driver of the next start (VulkanDriver).
     @Published var vulkanDriver = VulkanDriver.preferred { didSet { save(.vulkanDriver, vulkanDriver.rawValue) } }
     /// Experimental wmtr context type (Wmtr) on the next start, and its executor library
@@ -501,12 +462,6 @@ final class LauncherSettings: ObservableObject {
         string(.sharedMount, &sharedMount)
         if !Options.isValidShareMount(sharedMount) { sharedMount = Options.defaultShareMount }
         bool(.sharedLibrary, &sharedLibrary)
-        string(.steamosBranch, &steamosBranch)
-        if !DiskCreator.branches.contains(steamosBranch) {
-            log("settings: SteamOS branch \(steamosBranch) is not offered; falling back to stable")
-            steamosBranch = "stable"
-        }
-        if let s = d.string(forKey: Key.steamClient.rawValue).flatMap(SteamClient.init(rawValue:)) { steamClient = s }
         if let v = d.string(forKey: Key.vulkanDriver.rawValue).flatMap(VulkanDriver.init(rawValue:)) { vulkanDriver = v }
         bool(.wmtr, &wmtr)
         string(.wmtrLibrary, &wmtrLibrary)
@@ -590,8 +545,6 @@ final class LauncherSettings: ObservableObject {
         case .sharedFolder: sharedFolder = text == "none" ? "" : text
         case .sharedMount: guard Options.isValidShareMount(text) else { return false }; sharedMount = text
         case .sharedLibrary: guard let b else { return false }; sharedLibrary = b
-        case .steamosBranch: guard DiskCreator.branches.contains(text) else { return false }; steamosBranch = text
-        case .steamClient: guard let v = SteamClient(rawValue: text) else { return false }; steamClient = v
         case .vulkanDriver: guard let v = VulkanDriver(rawValue: text) else { return false }; vulkanDriver = v
         case .wmtr: guard let b else { return false }; wmtr = b
         case .wmtrLibrary: wmtrLibrary = text == "default" ? "" : text
@@ -630,7 +583,7 @@ final class LauncherSettings: ObservableObject {
         lanRemotePlay = fresh.lanRemotePlay
         streamingHost = fresh.streamingHost
         diskImage = fresh.diskImage; sharedFolder = fresh.sharedFolder; sharedMount = fresh.sharedMount
-        sharedLibrary = fresh.sharedLibrary; steamosBranch = fresh.steamosBranch; steamClient = fresh.steamClient
+        sharedLibrary = fresh.sharedLibrary
         vulkanDriver = fresh.vulkanDriver; wmtr = fresh.wmtr; wmtrLibrary = fresh.wmtrLibrary
         loading = false
         reloadGames()
@@ -665,7 +618,7 @@ final class LauncherSettings: ObservableObject {
             .soundEnabled: soundEnabled, .cpus: cpus, .memMiB: memMiB, .sshEnabled: sshEnabled, .sshPort: sshPort,
             .network: network, .lanRemotePlay: lanRemotePlay,
             .diskImage: diskImage, .sharedFolder: sharedFolder, .sharedMount: sharedMount, .sharedLibrary: sharedLibrary,
-            .steamClient: steamClient.rawValue, .followMacTime: followMacTime,
+            .followMacTime: followMacTime,
             .vulkanDriver: vulkanDriver.rawValue, .wmtr: wmtr, .wmtrLibrary: wmtrLibrary,
             .asyncShaderCompile: asyncShaderCompile,
         ]

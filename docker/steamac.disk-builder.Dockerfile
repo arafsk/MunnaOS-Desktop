@@ -1,12 +1,9 @@
-# steamac image builder: every tool needed to fetch/verify the SteamOS bundle,
-# reconstruct the rootfs and assemble the GPT disk, initramfs and layer.
+# MunnaOS image builder: tools for the Ubuntu base/desktop image, the initramfs and GPT disks.
 # Runs as linux/arm64 (native on Apple Silicon via OrbStack). Package set is
-# pinned through snapshot.debian.org; desync is pinned by version + sha256.
+# pinned through snapshot.debian.org.
 ARG BUILDER_BASE
 FROM ${BUILDER_BASE}
 ARG DEBIAN_SNAPSHOT
-ARG DESYNC_VERSION
-ARG DESYNC_SHA256
 
 RUN set -eux; \
     rm -f /etc/apt/sources.list.d/debian.sources; \
@@ -20,10 +17,3 @@ RUN set -eux; \
         gcc make libc6-dev pkgconf \
         uuid-dev libblkid-dev zlib1g-dev; \
     rm -rf /var/lib/apt/lists/*
-
-RUN set -eux; \
-    curl -fsSL -o /tmp/desync.tgz "https://github.com/folbricht/desync/releases/download/v${DESYNC_VERSION}/desync_${DESYNC_VERSION}_linux_arm64.tar.gz"; \
-    echo "${DESYNC_SHA256}  /tmp/desync.tgz" | sha256sum -c -; \
-    tar -xzf /tmp/desync.tgz -C /usr/local/bin desync; \
-    rm /tmp/desync.tgz; \
-    desync --help >/dev/null

@@ -2,7 +2,7 @@
 # Build the steamac-vm launcher (release), sign it with the hypervisor entitlement and
 # install it as work/out/steamac-vm. Also fetches the pinned zstd decoder, ENet and nanors sources
 # (compiled in; the latter two for the Moonlight streaming host),
-# gvproxy and desync into work/out/host/bin and assembles work/out/MunnaOS Desktop.app
+# gvproxy into work/out/host/bin and assembles work/out/MunnaOS Desktop.app
 # (bundle.sh; skipped with STEAMAC_NO_BUNDLE=1 or when the kernel/initramfs/layer images are
 # not built yet). Debug symbols for crash reports go to work/out/dSYMs (see dist.sh).
 #
@@ -123,7 +123,6 @@ mkdir -p "$OUT/Frameworks"
 ditto "$(dirname "$BIN")/Sparkle.framework" "$OUT/Frameworks/Sparkle.framework"
 
 "$HERE/fetch-gvproxy.sh"
-"$HERE/fetch-desync.sh"
 
 echo "built $OUT/steamac-vm"
 otool -L "$OUT/steamac-vm" | awk '/libkrun/'
@@ -131,8 +130,8 @@ codesign -d --entitlements - "$OUT/steamac-vm" 2>&1 | grep -E 'hypervisor|librar
 
 if [[ "${STEAMAC_NO_BUNDLE:-}" == 1 ]]; then
     echo "STEAMAC_NO_BUNDLE=1: app bundle skipped"
-elif [[ -f "$OUT/Image" && -f "$OUT/initramfs.cpio.gz" && -f "$OUT/steamac-layer.img" ]]; then
+elif [[ -f "$OUT/Image" && -f "$OUT/initramfs.cpio.gz" ]]; then
     KRUN_PREFIX="$KRUN_PREFIX" "$HERE/bundle.sh" "$OUT/steamac-vm"
 else
-    echo "app bundle skipped: build Image, initramfs.cpio.gz and steamac-layer.img first" >&2
+    echo "app bundle skipped: build Image and initramfs.cpio.gz first" >&2
 fi

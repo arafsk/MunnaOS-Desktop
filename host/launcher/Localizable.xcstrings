@@ -71,22 +71,6 @@
         }
       }
     },
-    "%@ (default)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (по умолчанию)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@（默认）"
-          }
-        }
-      }
-    },
     "%@ (not connected)": {
       "localizations": {
         "ru": {
@@ -119,82 +103,6 @@
         }
       }
     },
-    "%@ / %@ MB · %@ MB/s": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ / %2$@ MB · %3$@ MB/s"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ / %@ МБ · %@ МБ/с"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ / %@ MB · %@ MB/s"
-          }
-        }
-      }
-    },
-    "%@ GB free there; about 27 GB are needed while the disk is created. The disk is sparse and grows as you install games.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Здесь свободно %@ ГБ; на время создания диска нужно около 27 ГБ. Образ диска разреженный и растёт по мере установки игр."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "该位置有 %@ GB 可用空间；创建磁盘期间约需 27 GB。磁盘为稀疏文件，随安装游戏增长。"
-          }
-        }
-      }
-    },
-    "%@ MB · %@ MB/s": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ MB · %2$@ MB/s"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ МБ · %@ МБ/с"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ MB · %@ MB/s"
-          }
-        }
-      }
-    },
-    "%@ already exists (never overwritten; delete it or choose another path)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ уже существует (файл никогда не перезаписывается; удалите его или выберите другой путь)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 已存在（不会覆盖；请删除该文件或选择其他路径）"
-          }
-        }
-      }
-    },
     "%@ closed": {
       "localizations": {
         "ru": {
@@ -223,38 +131,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "游戏内存 %@"
-          }
-        }
-      }
-    },
-    "%@ is on a FAT32/MS-DOS volume, which cannot store files of 4 GiB or larger. The SteamOS disk and its 10 GiB rootfs exceed this limit: choose an APFS, Mac OS Extended, or exFAT volume": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ находится на томе FAT32/MS-DOS, который не поддерживает файлы размером 4 GiB и больше. Диск SteamOS и его rootfs размером 10 GiB превышают этот предел: выберите том APFS, Mac OS Extended или exFAT"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 位于 FAT32/MS-DOS 宗卷上，无法存储大小达到或超过 4 GiB 的文件。SteamOS 磁盘及其 10 GiB rootfs 均超出此限制：请选择 APFS、Mac OS Extended 或 exFAT 宗卷"
-          }
-        }
-      }
-    },
-    "%@ is on a read-only volume: choose a writable location for the SteamOS disk": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ находится на томе только для чтения: выберите место для диска SteamOS с доступом на запись"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 位于只读宗卷上：请为 SteamOS 磁盘选择可写入的位置"
           }
         }
       }
@@ -335,28 +211,6 @@
         }
       }
     },
-    "%@ uses the unsupported filesystem %@. Choose an APFS, Mac OS Extended, or exFAT volume for the SteamOS disk; APFS is recommended.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ uses the unsupported filesystem %2$@. Choose an APFS, Mac OS Extended, or exFAT volume for the SteamOS disk; APFS is recommended."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ использует неподдерживаемую файловую систему %2$@. Выберите том APFS, Mac OS Extended или exFAT для диска SteamOS; рекомендуется APFS."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ 使用不受支持的文件系统 %2$@。请选择 APFS、Mac OS 扩展或 exFAT 卷来存储 SteamOS 磁盘；推荐使用 APFS。"
-          }
-        }
-      }
-    },
     "%@ · %@": {
       "localizations": {
         "en": {
@@ -426,50 +280,6 @@
         }
       }
     },
-    "%@%% · %@ GB data · %@ MB/s": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@%% · %2$@ GB data · %3$@ MB/s"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@%% · %@ ГБ данных · %@ МБ/с"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@%% · %@ GB 数据 · %@ MB/s"
-          }
-        }
-      }
-    },
-    "%@%% · %@ of %@ GB · %@ MB/s": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@%% · %2$@ of %3$@ GB · %4$@ MB/s"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@%% · %@ из %@ ГБ · %@ МБ/с"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@%% · %@ / %@ GB · %@ MB/s"
-          }
-        }
-      }
-    },
     "%@: %@; SteamOS gets no wmtr channel.": {
       "localizations": {
         "en": {
@@ -508,6 +318,7 @@
         }
       }
     },
+    "%@: not a MunnaOS disk with home as its last partition": {},
     "%@: not a SteamOS disk with home as its last partition": {
       "localizations": {
         "ru": {
@@ -520,38 +331,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@：不是以 home 为最后一个分区的 SteamOS 磁盘"
-          }
-        }
-      }
-    },
-    "%@: reconstructed SteamOS file is unavailable. Check that the drive is connected and no other program is moving or deleting its files, then try again": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@: восстановленный файл SteamOS недоступен. Проверьте, что накопитель подключён и другая программа не перемещает и не удаляет его файлы, затем повторите попытку"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@：重建的 SteamOS 文件不可用。请检查驱动器是否已连接，并确认没有其他程序正在移动或删除其文件，然后重试"
-          }
-        }
-      }
-    },
-    "%@: the partition table read back differs from what was written. Check the drive with Disk Utility First Aid or choose another drive": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@: прочитанная таблица разделов отличается от записанной. Проверьте накопитель функцией «Первая помощь» в Дисковой утилите или выберите другой накопитель"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@：读回的分区表与写入的内容不一致。请使用“磁盘工具”的“急救”检查驱动器，或选择其他驱动器"
           }
         }
       }
@@ -664,22 +443,6 @@
         }
       }
     },
-    "A disk-creation file or folder is no longer available. Reconnect the drive and check that the destination and download cache have not been moved or deleted, then try again.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Файл или папка для создания диска больше недоступны. Подключите диск заново и убедитесь, что папка назначения и кэш загрузки не перемещены и не удалены, затем повторите попытку."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "创建磁盘所需的文件或文件夹已不可用。请重新连接磁盘，确认目标文件夹和下载缓存未被移动或删除，然后重试。"
-          }
-        }
-      }
-    },
     "A few errors: guest GPU context lost, shader pipeline compile failures (with failing Metal shader source: up to two scrubbed attachments of 256 KiB per process), libkrun panics, failed disk creation or first-start setup, VM stopped unexpectedly or killed (with the Mac's memory use), SteamOS not responding.": {
       "localizations": {
         "en": {
@@ -714,22 +477,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "请再多写几句（至少 10 个字符）。"
-          }
-        }
-      }
-    },
-    "A file with this name exists; it is never overwritten. Choose another name.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Файл с таким именем уже существует; он никогда не перезаписывается. Выберите другое имя."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "同名文件已存在，且不会被覆盖。请选择其他名称。"
           }
         }
       }
@@ -794,22 +541,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "着色器归属于最后使用它的游戏。"
-          }
-        }
-      }
-    },
-    "About %lld min left": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Осталось около %lld мин"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "大约还剩 %lld 分钟"
           }
         }
       }
@@ -1302,22 +1033,6 @@
         }
       }
     },
-    "Back": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Назад"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "返回"
-          }
-        }
-      }
-    },
     "Booting Linux kernel…": {
       "localizations": {
         "ru": {
@@ -1426,22 +1141,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "缓存"
-          }
-        }
-      }
-    },
-    "Can't download SteamOS information from Valve's servers. The response was empty, incomplete, or invalid. Check your internet connection, sign in to the network if required, or try without a VPN, proxy, or network filter, then try again. Technical details are in the launcher log.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не удалось загрузить сведения о SteamOS с серверов Valve: получен пустой, неполный или некорректный ответ. Проверьте подключение к интернету, при необходимости войдите в сеть через страницу авторизации или отключите VPN, прокси либо сетевой фильтр и повторите попытку. Технические подробности — в журнале лаунчера."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无法从 Valve 服务器下载 SteamOS 信息：响应为空、不完整或无效。请检查网络连接，按需登录网络认证页面，或关闭 VPN、代理或网络过滤器后重试。技术详情见启动器日志。"
           }
         }
       }
@@ -1772,22 +1471,6 @@
         }
       }
     },
-    "Choose a SteamOS disk image you already have. It is used in place, never copied.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выберите уже имеющийся образ диска SteamOS. Он используется на месте и никогда не копируется."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "选择你已有的 SteamOS 磁盘映像。它会被原地使用，不会被复制。"
-          }
-        }
-      }
-    },
     "Choose a folder to share with SteamOS": {
       "localizations": {
         "ru": {
@@ -1838,22 +1521,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "选择 wmtr 执行器库"
-          }
-        }
-      }
-    },
-    "Choose…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выбрать…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "选择…"
           }
         }
       }
@@ -1999,22 +1666,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在收集系统信息…"
-          }
-        }
-      }
-    },
-    "Command": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Команда"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "命令"
           }
         }
       }
@@ -2193,38 +1844,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "启动器和虚拟机进程的崩溃报告：崩溃原因、堆栈跟踪、已加载的库。"
-          }
-        }
-      }
-    },
-    "Create New Disk…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Новый диск…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新建磁盘…"
-          }
-        }
-      }
-    },
-    "Create SteamOS Disk": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Создать диск SteamOS"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "创建 SteamOS 磁盘"
           }
         }
       }
@@ -2648,38 +2267,6 @@
         }
       }
     },
-    "Downloaded data is kept; creating the disk again continues from there.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Загруженные данные сохраняются; повторное создание диска продолжится с места остановки."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已下载的数据会保留；再次创建磁盘时会从上次停止的位置继续。"
-          }
-        }
-      }
-    },
-    "Downloading": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Загрузка"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "下载"
-          }
-        }
-      }
-    },
     "Downloading MunnaOS Desktop %@…": {
       "localizations": {
         "ru": {
@@ -2708,54 +2295,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在下载 Steam 更新"
-          }
-        }
-      }
-    },
-    "Downloading SteamOS…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Загрузка SteamOS…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在下载 SteamOS…"
-          }
-        }
-      }
-    },
-    "Downloading the SteamOS bundle…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Загрузка пакета SteamOS…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在下载 SteamOS 软件包…"
-          }
-        }
-      }
-    },
-    "Downloads the official image from Valve (about 4.5 GB) and checks its signature.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Загружает официальный образ Valve (около 4,5 ГБ) и проверяет его подпись."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "从 Valve 下载官方映像（约 4.5 GB）并校验其签名。"
           }
         }
       }
@@ -3034,22 +2573,6 @@
         }
       }
     },
-    "Failed": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ошибка"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "失败"
-          }
-        }
-      }
-    },
     "Failed: %@": {
       "localizations": {
         "ru": {
@@ -3062,22 +2585,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "失败：%@"
-          }
-        }
-      }
-    },
-    "Finishing": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Завершение"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "收尾"
           }
         }
       }
@@ -3479,22 +2986,6 @@
         }
       }
     },
-    "Generate Password": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Создать пароль"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "生成密码"
-          }
-        }
-      }
-    },
     "Get Recommendation": {
       "localizations": {
         "ru": {
@@ -3754,22 +3245,6 @@
         }
       }
     },
-    "Home partition (games, sparse)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Раздел home (игры, разреженный)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "home 分区（游戏，稀疏文件）"
-          }
-        }
-      }
-    },
     "How your games run in SteamOS goes to the public game statistics, so every Mac player can see which games start and how fast they run on which Mac.": {
       "localizations": {
         "ru": {
@@ -3782,22 +3257,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的游戏在 SteamOS 中的运行情况会进入公开的游戏统计，让每位 Mac 玩家都能看到哪些游戏能启动、在哪款 Mac 上运行多快。"
-          }
-        }
-      }
-    },
-    "I accept Valve's SteamOS license and the Steam Subscriber Agreement": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Я принимаю лицензию Valve на SteamOS и Соглашение подписчика Steam"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "我接受 Valve 的 SteamOS 许可和 Steam 订户协议"
           }
         }
       }
@@ -3882,38 +3341,6 @@
         }
       }
     },
-    "Install": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Установить"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "安装"
-          }
-        }
-      }
-    },
-    "Install SteamOS": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Установить SteamOS"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "安装 SteamOS"
-          }
-        }
-      }
-    },
     "Install Update": {
       "localizations": {
         "ru": {
@@ -3974,22 +3401,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "退出时安装"
-          }
-        }
-      }
-    },
-    "Installation": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Установка"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "安装"
           }
         }
       }
@@ -4086,22 +3497,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "请保持启动器开启。在磁盘就绪之前，无法退出、重启或更新。"
-          }
-        }
-      }
-    },
-    "Keychain: %@": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Связка ключей: %@"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "钥匙串：%@"
           }
         }
       }
@@ -4218,22 +3613,6 @@
         }
       }
     },
-    "Less than a minute left": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Осталось меньше минуты"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "剩余不到一分钟"
-          }
-        }
-      }
-    },
     "Let Steam Link discover this VM on the same subnet. Opens UDP 27031–27036 and TCP 27036–27037 on the Mac. Allow Local Network access; quit Mac Steam if it uses these ports.": {
       "localizations": {
         "ru": {
@@ -4246,22 +3625,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "允许 Steam Link 在同一子网发现此虚拟机。在 Mac 上开放 UDP 27031–27036 和 TCP 27036–27037 端口。请允许本地网络访问；若 Mac 版 Steam 占用了这些端口，请先退出。"
-          }
-        }
-      }
-    },
-    "License": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Лицензия"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "许可"
           }
         }
       }
@@ -4314,38 +3677,6 @@
         }
       }
     },
-    "Location": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Расположение"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "位置"
-          }
-        }
-      }
-    },
-    "Location of the new SteamOS disk": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Расположение нового диска SteamOS"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新 SteamOS 磁盘的位置"
-          }
-        }
-      }
-    },
     "Log frame-pacing statistics": {
       "localizations": {
         "ru": {
@@ -4374,38 +3705,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "日志：%@"
-          }
-        }
-      }
-    },
-    "Login": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вход"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "登录"
-          }
-        }
-      }
-    },
-    "Looking up SteamOS %@…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Поиск SteamOS %@…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在查找 SteamOS %@…"
           }
         }
       }
@@ -4674,22 +3973,7 @@
         }
       }
     },
-    "Mounting SteamOS (slot %@)…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подключение SteamOS (слот %@)…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在挂载 SteamOS（插槽 %@）…"
-          }
-        }
-      }
-    },
+    "Mounting the system…": {},
     "Mouse": {
       "comment": "Menu for mouse capture controls",
       "localizations": {
@@ -4825,22 +4109,7 @@
         }
       }
     },
-    "MunnaOS Desktop: SteamOS user steamos (disk %@)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MunnaOS Desktop: пользователь SteamOS steamos (диск %@)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MunnaOS Desktop：SteamOS 用户 steamos（磁盘 %@）"
-          }
-        }
-      }
-    },
+    "MunnaOS raw GPT disk, used in place (never copied). Grow Disk… adds room to home without recreating it; Shrink Disk… lowers home capacity when the used space fits. Reclaim Disk Space… reduces the image's allocated size on APFS (capacity stays the same).": {},
     "Mute": {
       "localizations": {
         "ru": {
@@ -4938,6 +4207,7 @@
         }
       }
     },
+    "No Ubuntu disk yet": {},
     "No VM is running in this window.": {
       "localizations": {
         "ru": {
@@ -4982,22 +4252,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "未连接控制器。请在“系统设置 › 蓝牙”中配对控制器，或通过 USB 连接。"
-          }
-        }
-      }
-    },
-    "No generated password for this disk (disks built with Docker use steamos).": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Для этого диска нет созданного пароля (диски, созданные с помощью Docker, используют steamos)."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此磁盘没有生成的密码（用 Docker 构建的磁盘使用 steamos）。"
           }
         }
       }
@@ -5505,70 +4759,6 @@
         }
       }
     },
-    "Password": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пароль"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "密码"
-          }
-        }
-      }
-    },
-    "Password applied in SteamOS": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пароль применён в SteamOS"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "密码已在 SteamOS 中生效"
-          }
-        }
-      }
-    },
-    "Password for user steamos (optional)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пароль пользователя steamos (необязательно)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "steamos 用户密码（可选）"
-          }
-        }
-      }
-    },
-    "Password will apply on next start": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пароль будет применён при следующем запуске"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "密码将在下次启动时生效"
-          }
-        }
-      }
-    },
     "Passwords that apps like 1Password, Bitwarden or KeePassXC mark as concealed or transient stay on the Mac unless this is on.": {
       "localizations": {
         "ru": {
@@ -5665,22 +4855,6 @@
         }
       }
     },
-    "Play your Steam library on Valve's SteamOS, running in a lightweight virtual machine on your Mac. First, it needs a SteamOS disk.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Играйте в свою библиотеку Steam в SteamOS от Valve, работающей в лёгкой виртуальной машине на вашем Mac. Сначала нужен диск SteamOS."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 Mac 上的轻量虚拟机中运行 Valve 的 SteamOS，畅玩你的 Steam 游戏库。首先需要一个 SteamOS 磁盘。"
-          }
-        }
-      }
-    },
     "Playable with issues": {
       "comment": "Game rating",
       "localizations": {
@@ -5730,22 +4904,6 @@
         }
       }
     },
-    "Preparing": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подготовка"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "准备"
-          }
-        }
-      }
-    },
     "Preparing MunnaOS Desktop %@…": {
       "localizations": {
         "ru": {
@@ -5758,22 +4916,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在准备 MunnaOS Desktop %@…"
-          }
-        }
-      }
-    },
-    "Quit": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Завершить"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "退出"
           }
         }
       }
@@ -5838,38 +4980,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "评分是可选的。仅上传已开启共享的游戏的会话和评分。"
-          }
-        }
-      }
-    },
-    "Raw GPT disk image (e.g. steamos.img). It stays where it is.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Образ диска GPT в формате raw (например, steamos.img). Он остаётся на своём месте."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "原始 GPT 磁盘映像（如 steamos.img）。会保留在原位置。"
-          }
-        }
-      }
-    },
-    "Reading the bundle manifest…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Чтение манифеста пакета…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在读取软件包清单…"
           }
         }
       }
@@ -5970,22 +5080,6 @@
         }
       }
     },
-    "Recommended": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Рекомендуется"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "推荐"
-          }
-        }
-      }
-    },
     "Recommended: %@": {
       "localizations": {
         "ru": {
@@ -6078,22 +5172,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "刷新率"
-          }
-        }
-      }
-    },
-    "Regenerate Password": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Создать новый пароль"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重新生成密码"
           }
         }
       }
@@ -6766,38 +5844,6 @@
         }
       }
     },
-    "Set Up": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Настройка"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "配置"
-          }
-        }
-      }
-    },
-    "Set Up SteamOS": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Настройка SteamOS"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "配置 SteamOS"
-          }
-        }
-      }
-    },
     "Sets the guest's UI scale. Auto = the window's real size on this Mac's screen.": {
       "localizations": {
         "ru": {
@@ -6810,22 +5856,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "设置客户机界面的缩放比例。自动 = 窗口在此 Mac 屏幕上的实际尺寸。"
-          }
-        }
-      }
-    },
-    "Setting up SteamOS (first start)…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Настройка SteamOS (первый запуск)…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在设置 SteamOS（首次启动）…"
           }
         }
       }
@@ -6987,23 +6017,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "音量会短暂淡出；切回窗口时恢复。"
-          }
-        }
-      }
-    },
-    "Show": {
-      "comment": "Reveal the SSH password",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Показать"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "显示"
           }
         }
       }
@@ -7383,22 +6396,6 @@
         }
       }
     },
-    "Start SteamOS": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запустить SteamOS"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "启动 SteamOS"
-          }
-        }
-      }
-    },
     "Start SteamOS to finish growing the home partition and filesystem.": {
       "localizations": {
         "ru": {
@@ -7511,22 +6508,6 @@
         }
       }
     },
-    "Starting…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запуск…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在启动…"
-          }
-        }
-      }
-    },
     "Starts, but unplayable": {
       "comment": "Game rating",
       "localizations": {
@@ -7576,38 +6557,6 @@
         }
       }
     },
-    "Steam Deck client": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Клиент Steam Deck"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steam Deck 客户端"
-          }
-        }
-      }
-    },
-    "Steam Deck client (beta)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Клиент Steam Deck (бета)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steam Deck 客户端（测试版）"
-          }
-        }
-      }
-    },
     "Steam Deck, 16:10": {
       "localizations": {
         "ru": {
@@ -7620,38 +6569,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Steam Deck，16:10"
-          }
-        }
-      }
-    },
-    "Steam Frame client": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Клиент Steam Frame"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steam Frame 客户端"
-          }
-        }
-      }
-    },
-    "Steam Subscriber Agreement": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Соглашение подписчика Steam"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steam 订户协议"
           }
         }
       }
@@ -7684,22 +6601,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Steam 和 SteamOS"
-          }
-        }
-      }
-    },
-    "Steam client": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Клиент Steam"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steam 客户端"
           }
         }
       }
@@ -7748,70 +6649,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Steam 更新已安装"
-          }
-        }
-      }
-    },
-    "SteamOS End User License Agreement": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Лицензионное соглашение SteamOS с конечным пользователем"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SteamOS 最终用户许可协议"
-          }
-        }
-      }
-    },
-    "SteamOS Is Ready": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SteamOS готова"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SteamOS 已就绪"
-          }
-        }
-      }
-    },
-    "SteamOS and the Steam client are Valve's software. Valve licenses them for personal use only and forbids redistributing them; Steam itself is governed by the Steam Subscriber Agreement.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SteamOS и клиент Steam — программное обеспечение Valve. Valve разрешает только личное использование и запрещает их распространение; сам Steam регулируется Соглашением подписчика Steam."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SteamOS 和 Steam 客户端是 Valve 的软件。Valve 仅许可个人使用，禁止再分发；Steam 本身受 Steam 订户协议约束。"
-          }
-        }
-      }
-    },
-    "SteamOS branch": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ветка SteamOS"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SteamOS 分支"
           }
         }
       }
@@ -8127,38 +6964,6 @@
         }
       }
     },
-    "SteamOS raw GPT disk, used in place (never copied). If Steam reports not enough space, Grow Disk… adds room for games without recreating it. Shrink Disk… lowers home capacity when used space fits (one-shot boot to shrink ext4, then GPT/truncate). After uninstalling games, Reclaim Disk Space… can reduce the image's allocated size only on APFS (capacity stays the same). Clones and snapshots may retain space on the Mac. Free space on the Mac does not automatically increase SteamOS's capacity.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Диск SteamOS (raw GPT), используется на месте, без копирования. Если Steam пишет, что не хватает места, «Увеличить диск…» добавит место для игр без пересоздания диска. «Уменьшить диск…» снижает ёмкость home, если занятое место помещается (одноразовая загрузка сжимает ext4, затем перезаписывается GPT и образ усекается). После удаления игр «Освободить место на диске…» может уменьшить выделенный размер образа, но только на APFS (ёмкость не меняется). Клоны и снимки могут удерживать место на Mac. Свободное место на Mac само по себе не увеличивает ёмкость SteamOS."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SteamOS 原始 GPT 磁盘，原地使用（不会复制）。如果 Steam 提示空间不足，“扩展磁盘…”可在不重建的情况下为游戏增加空间。已用空间能放下时，“缩小磁盘…”可降低 home 容量（一次性启动缩小 ext4，然后重写 GPT 并截断映像）。卸载游戏后，“回收磁盘空间…”仅在 APFS 上可以减小映像的已分配大小（容量不变）。克隆和快照可能仍在 Mac 上占用空间。Mac 上的可用空间不会自动增加 SteamOS 的容量。"
-          }
-        }
-      }
-    },
-    "SteamOS set up": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SteamOS настроена"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SteamOS 设置完成"
-          }
-        }
-      }
-    },
     "SteamOS shuts down cleanly and boots again with the new settings.": {
       "localizations": {
         "ru": {
@@ -8304,54 +7109,6 @@
         }
       }
     },
-    "Stop": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Остановить"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "停止"
-          }
-        }
-      }
-    },
-    "Stop creating the disk?": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Остановить создание диска?"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "停止创建磁盘？"
-          }
-        }
-      }
-    },
-    "Stopped": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Остановлено"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已停止"
-          }
-        }
-      }
-    },
     "Stream SteamOS and its games directly from this Mac. Off by default; only enabled hosts listen on the network.": {
       "localizations": {
         "ru": {
@@ -8487,22 +7244,6 @@
         }
       }
     },
-    "Switching downloads the other client (about 1 GB) when Steam starts.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "При переключении другой клиент загрузится при запуске Steam (около 1 ГБ)."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "切换后 Steam 启动时会下载另一个客户端（约 1 GB）。"
-          }
-        }
-      }
-    },
     "Switching makes Steam and games rebuild their shader caches.": {
       "localizations": {
         "ru": {
@@ -8621,22 +7362,6 @@
         }
       }
     },
-    "The Steam Deck client beta (steamdeck_publicbeta). Standard sign-in with an on-screen QR code.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Бета-версия клиента Steam Deck (steamdeck_publicbeta). Обычный вход с QR-кодом на экране."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steam Deck 客户端测试版（steamdeck_publicbeta）。通过屏幕上的二维码按常规方式登录。"
-          }
-        }
-      }
-    },
     "The SteamOS console, this boot's system journal, coredumps, dmesg, Steam client logs and Proton logs. Steam IDs, account names and email addresses are removed where recognisable.": {
       "localizations": {
         "ru": {
@@ -8687,22 +7412,6 @@
         }
       }
     },
-    "The defaults suit most Macs. Everything except the location can be changed later in Settings.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Значения по умолчанию подходят для большинства Mac. Всё, кроме расположения, можно позже изменить в настройках."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "默认值适用于大多数 Mac。除位置外，其他选项稍后都可以在设置中更改。"
-          }
-        }
-      }
-    },
     "The device must pair again to connect. Its current stream will end.": {
       "localizations": {
         "ru": {
@@ -8731,60 +7440,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "磁盘的第一个分区与缩小操作用于保存恢复日志的扇区重叠。"
-          }
-        }
-      }
-    },
-    "The drive disconnected or reported an I/O error. Check its connection and run Disk Utility First Aid, then try again; use another drive if the error continues.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Диск отключился или сообщил об ошибке ввода-вывода. Проверьте подключение и запустите «Первую помощь» в Дисковой утилите, затем повторите попытку; если ошибка повторяется, используйте другой диск."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "磁盘已断开或报告 I/O 错误。请检查连接并运行“磁盘工具”的“急救”，然后重试；若错误持续，请使用其他磁盘。"
-          }
-        }
-      }
-    },
-    "The filesystem or its driver cannot create a file as large as the SteamOS disk. Choose an APFS, Mac OS Extended, or exFAT volume; APFS is recommended.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The filesystem or its driver cannot create a file as large as the SteamOS disk. Choose an APFS, Mac OS Extended, or exFAT volume; APFS is recommended."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Файловая система или её драйвер не позволяет создать файл размером с диск SteamOS. Выберите том APFS, Mac OS Extended или exFAT; рекомендуется APFS."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "文件系统或其驱动程序无法创建与 SteamOS 磁盘一样大的文件。请选择 APFS、Mac OS 扩展或 exFAT 卷；推荐使用 APFS。"
-          }
-        }
-      }
-    },
-    "The first start finishes the setup inside the virtual machine and signs you in to Steam. It takes a few minutes.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "При первом запуске настройка завершается внутри виртуальной машины и выполняется вход в Steam. Это занимает несколько минут."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "首次启动会在虚拟机内完成设置并登录 Steam，需要几分钟。"
           }
         }
       }
@@ -8833,70 +7488,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "启动器最近约 200 行日志（启动器、MoltenVK、libkrun 和 virglrenderer 消息；个人文件夹路径缩写为 ~）及启动阶段。"
-          }
-        }
-      }
-    },
-    "The location is read-only. Choose a writable folder, not the mounted MunnaOS Desktop installer.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Это место доступно только для чтения. Выберите папку с правом записи, а не смонтированный установщик MunnaOS Desktop."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此位置为只读。请选择可写文件夹，不要选择已挂载的 MunnaOS Desktop 安装映像。"
-          }
-        }
-      }
-    },
-    "The new disk is used from the next start.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Новый диск будет использоваться со следующего запуска."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新磁盘将从下次启动开始使用。"
-          }
-        }
-      }
-    },
-    "The password could not be read from the Keychain.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не удалось прочитать пароль из связки ключей."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无法从钥匙串读取密码。"
-          }
-        }
-      }
-    },
-    "The public ARM64 Steam Deck client (steamdeck_stable). Standard sign-in with an on-screen QR code.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Общедоступный клиент Steam Deck для ARM64 (steamdeck_stable). Обычный вход с QR-кодом на экране."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公开发布的 ARM64 Steam Deck 客户端（steamdeck_stable）。通过屏幕上的二维码按常规方式登录。"
           }
         }
       }
@@ -9067,38 +7658,6 @@
         }
       }
     },
-    "The volume ran out of space while creating SteamOS. Free some space or choose another volume, then try again.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Во время создания SteamOS на томе закончилось место. Освободите место или выберите другой том и повторите попытку."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "创建 SteamOS 时卷空间已耗尽。请释放空间或选择其他卷，然后重试。"
-          }
-        }
-      }
-    },
-    "There is no permission to write to the disk or download cache. Choose a writable folder or check Finder → Get Info → Sharing & Permissions.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нет права записи на диск или в кеш загрузок. Выберите папку с правом записи или проверьте Finder → Свойства → Общий доступ и права доступа."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "没有写入磁盘或下载缓存的权限。请选择可写文件夹，或检查“访达”→“显示简介”→“共享与权限”。"
-          }
-        }
-      }
-    },
     "This Mac: model, chip, CPU and GPU cores, memory, macOS version; the VM's size, Vulkan driver and SteamOS build; the launcher version.": {
       "localizations": {
         "ru": {
@@ -9111,22 +7670,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "这台 Mac：型号、芯片、CPU 和 GPU 核心数、内存、macOS 版本；虚拟机规格、Vulkan 驱动和 SteamOS 版本；启动器版本。"
-          }
-        }
-      }
-    },
-    "This SteamOS build is signed with Valve's development key (steamos-dev-images) and can't be verified; choose stable or try again later.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Эта сборка SteamOS подписана ключом разработки Valve (steamos-dev-images), и её невозможно проверить; выберите stable или повторите попытку позже."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此 SteamOS 构建使用 Valve 的开发密钥（steamos-dev-images）签名，无法验证；请选择 stable 或稍后重试。"
           }
         }
       }
@@ -9281,22 +7824,6 @@
         }
       }
     },
-    "Try Again": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Повторить"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重试"
-          }
-        }
-      }
-    },
     "Turn on Share game statistics above to upload sessions and ratings": {
       "localizations": {
         "ru": {
@@ -9441,22 +7968,6 @@
         }
       }
     },
-    "Use an Existing Disk": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Использовать имеющийся диск"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "使用现有磁盘"
-          }
-        }
-      }
-    },
     "Use as a Steam library": {
       "localizations": {
         "ru": {
@@ -9501,22 +8012,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用 Mac 的时区和时钟格式"
-          }
-        }
-      }
-    },
-    "User": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пользователь"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用户"
           }
         }
       }
@@ -9601,38 +8096,6 @@
         }
       }
     },
-    "Valve's ARM64 client for Steam Frame (a beta for a headset not yet released). Until an account is signed in with Remember me, the Steam Deck client shows the sign-in QR code.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Клиент Valve для ARM64 для Steam Frame (бета-версия для ещё не выпущенной гарнитуры). До входа в учётную запись с включённым параметром «Запомнить меня» клиент Steam Deck показывает QR-код для входа."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Valve 为 Steam Frame 提供的 ARM64 客户端（尚未发布的头显的测试版）。在登录账户并勾选“记住我”之前，使用 Steam Deck 客户端显示登录二维码。"
-          }
-        }
-      }
-    },
-    "Valve's License": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Лицензия Valve"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Valve 的许可"
-          }
-        }
-      }
-    },
     "Verifying Steam installation": {
       "localizations": {
         "ru": {
@@ -9645,22 +8108,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在验证 Steam 安装"
-          }
-        }
-      }
-    },
-    "Verifying the signed bundle…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверка подписанного пакета…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在验证已签名的软件包…"
           }
         }
       }
@@ -9860,38 +8307,6 @@
         }
       }
     },
-    "Welcome": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Приветствие"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "欢迎"
-          }
-        }
-      }
-    },
-    "Welcome to MunnaOS Desktop": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Добро пожаловать в MunnaOS Desktop"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "欢迎使用 MunnaOS Desktop"
-          }
-        }
-      }
-    },
     "What Is Sent…": {
       "localizations": {
         "ru": {
@@ -10004,22 +8419,6 @@
         }
       }
     },
-    "Where MunnaOS Desktop looked for a disk": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Где MunnaOS Desktop искал диск"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MunnaOS Desktop 查找磁盘的位置"
-          }
-        }
-      }
-    },
     "While a game has focus, a click captures the pointer (relative motion for mouse-look).": {
       "localizations": {
         "ru": {
@@ -10065,54 +8464,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用 KosmicKrisp 时，着色器仍在编译的绘制会在该帧中跳过，SteamOS 不会等待它：画面不会卡住，但物体或效果可能短暂缺失。关闭后，每次绘制都会等待，游戏首次运行时会在编译期间卡住。"
-          }
-        }
-      }
-    },
-    "Writing": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запись"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "写入"
-          }
-        }
-      }
-    },
-    "Writing rootfs-A and rootfs-B…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запись rootfs-A и rootfs-B…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在写入 rootfs-A 和 rootfs-B…"
-          }
-        }
-      }
-    },
-    "Writing the first-boot payload…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запись данных для первого запуска…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在写入首次启动所需的数据…"
           }
         }
       }
@@ -10193,22 +8544,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "之前的缩小磁盘尚未完成；请先启动 SteamOS 完成它"
-          }
-        }
-      }
-    },
-    "another SteamOS disk is being created with the download cache %@: wait for it to finish or cancel it": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "с кэшем загрузки %@ уже создаётся другой диск SteamOS: дождитесь завершения или отмените создание"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "另一个 SteamOS 磁盘正在使用下载缓存 %@ 创建：请等待创建完成或取消该操作"
           }
         }
       }
@@ -10421,22 +8756,6 @@
         }
       }
     },
-    "downloading SteamOS failed (%@): check the internet connection and try again; the download resumes where it stopped": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "не удалось загрузить SteamOS (%@): проверьте подключение к интернету и попробуйте снова; загрузка продолжится с того места, где остановилась"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "下载 SteamOS 失败（%@）：请检查互联网连接后重试；下载将从中断处继续"
-          }
-        }
-      }
-    },
     "enter a whole number of GiB": {
       "localizations": {
         "ru": {
@@ -10645,22 +8964,6 @@
         }
       }
     },
-    "no disk image": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "нет образа диска"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无磁盘映像"
-          }
-        }
-      }
-    },
     "no frame %lld s": {
       "localizations": {
         "ru": {
@@ -10673,38 +8976,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "已 %lld 秒无画面"
-          }
-        }
-      }
-    },
-    "no permission to create %@: choose a folder you can write to": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "нет разрешения на создание %@: выберите папку с доступом на запись"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无权创建 %@：请选择可写入的文件夹"
-          }
-        }
-      }
-    },
-    "none": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "нет"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无"
           }
         }
       }
@@ -10737,72 +9008,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "不是 wmtr 执行器库"
-          }
-        }
-      }
-    },
-    "not enough free space for the download cache: %@ GB needed in %@, %@ GB free": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "not enough free space for the download cache: %1$@ GB needed in %2$@, %3$@ GB free"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "недостаточно места для кэша загрузки: требуется %@ ГБ в %@, свободно %@ ГБ"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "下载缓存空间不足：%2$@ 中需要 %1$@ GB，可用空间为 %3$@ GB"
-          }
-        }
-      }
-    },
-    "not enough free space on exFAT: %@ GB needed on %@, %@ GB free. exFAT stores the full disk size (no sparse files); choose a smaller home size or an APFS volume": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "not enough free space on exFAT: %1$@ GB needed on %2$@, %3$@ GB free. exFAT stores the full disk size (no sparse files); choose a smaller home size or an APFS volume"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "недостаточно места на exFAT: требуется %@ ГБ на %@, свободно %@ ГБ. exFAT хранит диск в полном размере (без разреженных файлов); выберите меньший объём home или том APFS"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "exFAT 上的可用空间不足：%2$@ 上需要 %1$@ GB，可用空间为 %3$@ GB。exFAT 会存储完整磁盘大小（不支持稀疏文件）；请选择更小的 home 分区容量或 APFS 宗卷"
-          }
-        }
-      }
-    },
-    "not enough free space: %@ GB needed on the volume of %@, %@ GB free": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "not enough free space: %1$@ GB needed on the volume of %2$@, %3$@ GB free"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "недостаточно свободного места: требуется %@ ГБ на томе %@, свободно %@ ГБ"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "可用空间不足：%2$@ 所在宗卷需要 %1$@ GB，可用空间为 %3$@ GB"
           }
         }
       }
@@ -11048,60 +9253,8 @@
         }
       }
     },
-    "the volume ran out of space while downloading SteamOS (%@): free some space and try again; the download resumes where it stopped": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "на томе закончилось место во время загрузки SteamOS (%@): освободите место и попробуйте снова; загрузка продолжится с того места, где остановилась"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "下载 SteamOS 时宗卷空间不足（%@）：请释放一些空间后重试；下载将从中断处继续"
-          }
-        }
-      }
-    },
-    "this image already has room for that home size; start SteamOS to finish growing it": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "в этом образе уже есть место для такого объёма home; запустите SteamOS, чтобы завершить увеличение"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此映像已能容纳该 home 分区容量；请启动 SteamOS 以完成扩容"
-          }
-        }
-      }
-    },
-    "validating %@%% · %@ of %@ GB · %@ MB/s": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "validating %1$@%% · %2$@ of %3$@ GB · %4$@ MB/s"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "проверка %@%% · %@ из %@ ГБ · %@ МБ/с"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在验证 %@%% · %@ / %@ GB · %@ MB/s"
-          }
-        }
-      }
-    },
+    "the selected disk has changed; choose its size again": {},
+    "this image already has room for that home size; start the VM to finish growing it": {},
     "waiting (%lld s)": {
       "localizations": {
         "ru": {

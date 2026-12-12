@@ -57,7 +57,6 @@ if options.overlayPreview { OverlayPreview.run(options) }
 if options.selftestStall { StallSelfTest.run(options) }
 if options.selftestPill { PillSelfTest.run(options) }
 if options.selftestSettings { SettingsSelfTest.run(options, overrides: settingsOverrides) }
-if options.selftestProvision { ProvisionSelfTest.run(options) }
 if options.selftestRemotePlay { RemotePlaySelfTest.run() }
 if options.selftestStream { StreamSelfTest.run() }
 if options.selftestPointer { PointerSelfTest.run() }
@@ -74,7 +73,6 @@ if let path = options.createUbuntuDisk {
         exit(1)
     }
 }
-if options.createDisk != nil { CreateDiskCLI.run(options, settings: settings) }
 if let disk = options.growDisk {
     do {
         guard options.explicit.contains("--home-gib") else { throw OptionError("--grow-disk requires --home-gib N") }
@@ -97,14 +95,6 @@ if let disk = options.shrinkDisk {
         FileHandle.standardError.write("shrink-disk: \(error)\n".data(using: .utf8)!)
         exit(1)
     }
-}
-if let disk = options.showSSHPassword {
-    guard let id = GuestPassword.identity(ofDisk: disk) else { fatal("\(disk): not a GPT disk image") }
-    guard let state = GuestPassword.state(disk: id), let pw = GuestPassword.password(disk: id) else {
-        fatal("no generated SSH password for \(disk) (disk \(id)); enable SSH in Settings > Advanced")
-    }
-    print("user \(GuestPassword.user)\npassword \(pw)\nstate \(state.rawValue)\ndisk \(id)")
-    exit(0)
 }
 // Refuse before first-run disk creation, gvproxy, or libkrun startup. A VM's paravirtual GPU
 // can initialise Metal successfully while the nested Hypervisor API cannot create a guest.
@@ -432,10 +422,6 @@ do {
     }
     lifecycle.gameProfiles = GameProfileController(settings: settings, progress: progress, port: progressPort,
         options: options, window: { lifecycle.window?.window }, restart: { lifecycle.requestRestart() })
-    progress.onProvision = { ok, reason in Provision.finished(ok: ok, reason: reason, payload: options.provisionPayload) }
-    if let p = options.provisionPayload { log("provision: first boot of this disk: payload \(p) attached read-only, \(Provision.cmdlineFlag)") }
-    progress.onConfig = { ok, reason in Provision.configFinished(ok: ok, reason: reason, payload: options.configPayload) }
-    if let c = options.configPayload { log("config: new SteamOS password pending: \(c.path) attached read-only, \(Provision.configFlag)") }
 
     var inputs: VMInputs?
     if !options.headless {

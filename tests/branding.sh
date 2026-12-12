@@ -24,6 +24,12 @@ gap=$(grep -rInE 'FX Steam Launcher|es\.fxgam\.steamac' \
     host/launcher scripts | grep -v 'Based on FX Steam Launcher' || true)
 if [[ -n $gap ]]; then say "Steam/SteamOS remnants:"; echo "$gap"; fi
 
+# --- SteamOS install path ------------------------------------------------------
+if grep -rInE 'RaucBundle|SteamOSLicense|steamdeck-images|store\.steampowered\.com/steamos' \
+    --include='*.swift' --include='*.sh' --include='*.plist' host/launcher scripts; then
+    say "SteamOS install path still present"
+fi
+
 # Valve keys and media are still needed by the inherited SteamOS engine in M0;
 # the M1 gate re-adds the removal checks once the Ubuntu image path replaces it.
 
