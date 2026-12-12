@@ -11,7 +11,7 @@
 # rootfs reconstruction is cached in work/cache/, everything else is rebuilt.
 #
 # Usage: scripts/build-image.sh [step...]
-#   steps: builder rootfs base initramfs layer disk check   (default: all, in order)
+#   steps: builder rootfs base desktop initramfs layer disk check   (default: all, in order)
 # Env:   HOME_SIZE_GIB (default 64), STEAMOS_PASSWORD (default "steamos"),
 #        FORCE_DISK=1 to rebuild steamos.img even if it exists (it holds user
 #        state once booted, so it is never overwritten silently),
@@ -51,6 +51,7 @@ for step in "${steps[@]}"; do
             ;;
         rootfs)    run_in_builder /src/scripts/steps/10-rootfs.sh ;;
         base)      run_in_builder /src/scripts/steps/10-ubuntu-base.sh ;;
+        desktop)   run_in_builder /src/scripts/steps/11-ubuntu-desktop.sh ;;
         initramfs)
             inputs=$(artifacts begin initramfs)
             run_in_builder /src/scripts/steps/20-initramfs.sh

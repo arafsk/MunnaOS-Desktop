@@ -10,7 +10,8 @@
 set -euo pipefail
 . /src/scripts/config.env
 
-OUT=/work/out/munnaos-base.img
+OUT=${UBUNTU_IMAGE_OUT:-/work/out/munnaos-base.img}
+GIB=${UBUNTU_IMAGE_GIB:-$BASE_IMAGE_GIB}
 CACHE=/work/cache/ubuntu
 TAR=$CACHE/ubuntu-base-$UBUNTU_RELEASE-base-arm64.tar.gz
 mkdir -p "$CACHE" /work/out
@@ -58,7 +59,8 @@ chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin
 chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin \
     apt-get install -y --no-install-recommends \
         systemd-sysv udev dbus netplan.io network-manager iproute2 iputils-ping \
-        e2fsprogs ca-certificates tzdata locales console-setup keyboard-configuration passwd sudo
+        e2fsprogs ca-certificates tzdata locales console-setup keyboard-configuration passwd sudo \
+        ${UBUNTU_PACKAGES:-}
 chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive apt-get clean
 rm -rf "$ST/var/lib/apt/lists"/*
 umount "$ST/dev"
@@ -68,6 +70,6 @@ rm -rf "$ST/dev"
 mkdir -p "$ST/dev"
 
 rm -f "$OUT"
-mke2fs -q -t ext4 -d "$ST" -L munnaos-root "$OUT" "${BASE_IMAGE_GIB}G"
-sha256sum "$OUT" | sed "s|$OUT|munnaos-base.img|" > "$OUT.sha256"
+mke2fs -q -t ext4 -d "$ST" -L munnaos-root "$OUT" "${GIB}G"
+sha256sum "$OUT" | sed "s|$OUT|$(basename "$OUT")|" > "$OUT.sha256"
 log "built $OUT ($(du -h "$OUT" | cut -f1) allocated)"
