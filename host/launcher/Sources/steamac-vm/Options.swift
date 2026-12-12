@@ -153,6 +153,11 @@ struct Options {
     var shrinkDisk: String?
     var createBranch: String?
     var createHomeGiB = DiskLayout.defaultHomeGiB
+    /// --create-ubuntu-disk PATH --base-image PATH (no VM): write a MunnaOS GPT disk.
+    var createUbuntuDisk: String?
+    var ubuntuBaseImage: String?
+    var ubuntuRootGiB = 32
+    var ubuntuHomeGiB = 64
     var createPassword: String?
     var keepCache = false
     /// --accept-eula: accept Valve's SteamOS EULA + Steam Subscriber Agreement (SteamOSLicense).
@@ -305,6 +310,11 @@ struct Options {
                            overwritten) plus PATH's .provision.img payload, which the first boot uses to
                            format and fill the remaining partitions. One creation per cache at a time.
       --home-gib N         size of the home partition (default 64; sparse)
+      --create-ubuntu-disk PATH --base-image PATH
+                           write a GPT disk (root 32 GiB + home) from the Ubuntu base
+                           image and exit (no VM)
+      --ubuntu-root-gib N  root partition size in GiB (default 32)
+      --ubuntu-home-gib N  home partition size in GiB (default 64)
       --password PW        password of the guest user steamos (default: steamos for this dev launcher,
                            none in the release .app; "" = none)
       --keep-cache         keep the bundle and chunk cache after success
@@ -507,6 +517,14 @@ struct Options {
             case "--selftest-game-layers": o.selftestGameLayers = true
             case "--reference-disk": o.referenceDisk = try value(a)
             case "--create-disk": o.createDisk = try value(a)
+            case "--create-ubuntu-disk": o.createUbuntuDisk = try value(a)
+            case "--base-image": o.ubuntuBaseImage = try value(a)
+            case "--ubuntu-root-gib":
+                guard let n = Int(try value(a)), n >= 8, n <= 4096 else { throw OptionError("--ubuntu-root-gib must be 8..4096") }
+                o.ubuntuRootGiB = n
+            case "--ubuntu-home-gib":
+                guard let n = Int(try value(a)), n >= 8, n <= 4096 else { throw OptionError("--ubuntu-home-gib must be 8..4096") }
+                o.ubuntuHomeGiB = n
             case "--grow-disk": o.growDisk = try value(a)
             case "--shrink-disk": o.shrinkDisk = try value(a)
             case "--branch":
@@ -548,6 +566,7 @@ struct Options {
     var isSelftest: Bool {
         selftestDisplay || selftestOverlay || overlayPreview || selftestStall || selftestPill || selftestSettings || selftestProvision || selftestRemotePlay
             || selftestMetalCache || selftestPointer || selftestGameLayers || selftestStream || selftestUbuntuDisk
+            || createUbuntuDisk != nil
             || createDisk != nil || growDisk != nil
             || shrinkDisk != nil || showSSHPassword != nil
     }

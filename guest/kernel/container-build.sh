@@ -29,6 +29,7 @@ echo ">> configuring"
 cp /steamac/config/00-base-libkrunfw-aarch64.config "$obj/.config"
 "$src/scripts/kconfig/merge_config.sh" -m -O "$obj" "$obj/.config" \
 	/steamac/config/10-frame-userspace.config /steamac/config/20-steamac.config \
+	/steamac/config/30-ubuntu.config \
 	> "$obj/merge_config.log"
 make $make_args olddefconfig > /dev/null
 # Everything built in: promote modules until Kconfig settles.

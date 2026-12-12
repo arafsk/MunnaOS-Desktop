@@ -63,6 +63,17 @@ if options.selftestStream { StreamSelfTest.run() }
 if options.selftestPointer { PointerSelfTest.run() }
 if options.selftestGameLayers { GameLayerSelfTest.run() }
 if options.selftestUbuntuDisk { UbuntuDiskSelfTest.run() }
+if let path = options.createUbuntuDisk {
+    do {
+        guard let base = options.ubuntuBaseImage else { throw OptionError("--create-ubuntu-disk requires --base-image PATH") }
+        try UbuntuDisk.create(path: path, baseImage: base, rootGiB: options.ubuntuRootGiB, homeGiB: options.ubuntuHomeGiB)
+        print("created \(path) (root \(options.ubuntuRootGiB) GiB + home \(options.ubuntuHomeGiB) GiB)")
+        exit(0)
+    } catch {
+        FileHandle.standardError.write("create-ubuntu-disk: \(error)\n".data(using: .utf8)!)
+        exit(1)
+    }
+}
 if options.createDisk != nil { CreateDiskCLI.run(options, settings: settings) }
 if let disk = options.growDisk {
     do {
