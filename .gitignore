@@ -5,3 +5,7 @@
 /host/launcher/Sources/CEnet/enet/
 /host/launcher/Sources/CEnet/include/enet/
 /host/launcher/Sources/CNanors/nanors/
+
+.DS_Store
+work/
+.superpowers/
