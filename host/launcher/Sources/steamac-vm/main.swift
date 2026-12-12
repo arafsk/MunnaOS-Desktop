@@ -62,6 +62,7 @@ if options.selftestRemotePlay { RemotePlaySelfTest.run() }
 if options.selftestStream { StreamSelfTest.run() }
 if options.selftestPointer { PointerSelfTest.run() }
 if options.selftestGameLayers { GameLayerSelfTest.run() }
+if options.selftestUbuntuDisk { UbuntuDiskSelfTest.run() }
 if options.createDisk != nil { CreateDiskCLI.run(options, settings: settings) }
 if let disk = options.growDisk {
     do {

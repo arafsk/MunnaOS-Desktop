@@ -101,6 +101,7 @@ struct Options {
     var selftestStream = false
     var selftestPointer = false
     var selftestGameLayers = false
+    var selftestUbuntuDisk = false
     var sound = true
     /// Pages the guest reports free (virtio-balloon free page reporting) are replaced with fresh
     /// memory, which gives them back to macOS (VM.swift). --no-free-page-replace madvise()s them.
@@ -348,6 +349,7 @@ struct Options {
                            or re-expand the overlay, live download progress, window title, fade at
                            ready), then the no-picture guard with synthetic scanout states; captures + checks
       --selftest-settings  open the Settings window and write a PNG of every tab to --selftest-out
+      --selftest-ubuntu-disk  write a small GPT disk and check partitions + copied base image
       --selftest-provision unit tests of the disk creator: GPT writer vs the layout of --reference-disk
                            (default work/out/steamos.img, opened read-only), squashfs + CMS verification of
                            the cached bundle, cpio payload, SHA-512 crypt, desync progress parsing
@@ -496,6 +498,7 @@ struct Options {
             case "--selftest-stall": o.selftestStall = true
             case "--selftest-pill": o.selftestPill = true
             case "--selftest-settings": o.selftestSettings = true
+            case "--selftest-ubuntu-disk": o.selftestUbuntuDisk = true
             case "--selftest-remote-play": o.selftestRemotePlay = true
             case "--selftest-stream": o.selftestStream = true
             case "--selftest-provision": o.selftestProvision = true
@@ -544,7 +547,8 @@ struct Options {
 
     var isSelftest: Bool {
         selftestDisplay || selftestOverlay || overlayPreview || selftestStall || selftestPill || selftestSettings || selftestProvision || selftestRemotePlay
-            || selftestMetalCache || selftestPointer || selftestGameLayers || selftestStream || createDisk != nil || growDisk != nil
+            || selftestMetalCache || selftestPointer || selftestGameLayers || selftestStream || selftestUbuntuDisk
+            || createDisk != nil || growDisk != nil
             || shrinkDisk != nil || showSSHPassword != nil
     }
 
