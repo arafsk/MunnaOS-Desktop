@@ -59,6 +59,8 @@
 # Installation never rewrites a file in place (a running VM may have the dylib mapped): meson
 # installs into a staging DESTDIR and every file is moved into work/out/host (new inode).
 set -eu
+export AR="$(xcrun --find ar)" RANLIB="$(xcrun --find ranlib)"
+export PATH="$(dirname "$(xcrun --find ar)"):$PATH"
 
 REPO=https://github.com/utmapp/virglrenderer.git
 COMMIT=5d26f605f50f8e22002ec6db5fb775e1992d4e96
