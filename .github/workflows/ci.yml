@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  branding:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Branding and remnant gate
+        run: bash tests/branding.sh
+
+  # The launcher links libkrun from work/out/host, which needs the full host
+  # stack (MoltenVK, virglrenderer, libkrun) and Xcode. Hosted runners cannot
+  # build it, so this job runs only when a self-hosted Apple-silicon runner is
+  # configured in the repository variable MACOS_RUNNER.
+  build:
+    if: vars.MACOS_RUNNER != ''
+    runs-on: ${{ vars.MACOS_RUNNER }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build launcher
+        run: |
+          test -f work/out/host/include/libkrun.h || { echo "missing host prefix: run ./build.sh host"; exit 1; }
+          cd host/launcher && swift build
