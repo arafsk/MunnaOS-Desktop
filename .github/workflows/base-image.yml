@@ -1,0 +1,28 @@
+name: base-image
+
+on:
+  push:
+    paths:
+      - "scripts/**"
+      - "guest/integration/**"
+      - "guest/kernel/**"
+      - ".github/workflows/base-image.yml"
+  workflow_dispatch:
+
+jobs:
+  base:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Ubuntu base image
+        run: ./scripts/build-image.sh builder base
+      - name: Compress and hash
+        run: |
+          zstd -19 -T0 -o munnaos-base.img.zst work/out/munnaos-base.img
+          sha256sum munnaos-base.img.zst > munnaos-base.img.zst.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: munnaos-base
+          path: |
+            munnaos-base.img.zst
+            munnaos-base.img.zst.sha256
