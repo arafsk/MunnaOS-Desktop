@@ -1244,6 +1244,10 @@ enum MainMenu {
         main.addItem(appItem)
         let appMenu = NSMenu()
         appItem.submenu = appMenu
+        appMenu.addItem(NSMenuItem(title: String(localized: "About MunnaOS Desktop"),
+                                   action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
+                                   keyEquivalent: ""))
+        appMenu.addItem(.separator())
         // Titled by the target's validateMenuItem ("Update Available: X.Y…" once one was found).
         appMenu.addItem(item("Check for Updates…", checkForUpdates, target))
         appMenu.addItem(.separator())
@@ -1255,7 +1259,7 @@ enum MainMenu {
         suspendItem.keyEquivalentModifierMask = [.command, .control]
         appMenu.addItem(suspendItem)
         appMenu.addItem(item("Restart VM", restart, target))
-        appMenu.addItem(item("Shut Down SteamOS", shutdown, target))
+        appMenu.addItem(item("Shut Down VM", shutdown, target))
         appMenu.addItem(item("Force Quit", forceQuit, target))
         appMenu.addItem(.separator())
         // Lifecycle.applicationShouldTerminate decides (shut down; asks first while suspended).

@@ -462,8 +462,9 @@ MunnaOS Desktop.app (Swift/AppKit, forked launcher)
 
 - **M0 — Skeleton (week 1):** fork imported, identity rebranded, telemetry
   disabled, branding gate and CI in place, builds green, app launches. The
-  SteamOS engine is kept intact (branch `prune-m0-spike` holds an early prune
-  attempt); product surfaces are gated rather than deleted until Ubuntu boots.
+  SteamOS engine and installer are kept intact (branch `prune-m0-spike` holds an
+  early prune attempt); they are **not yet gated**, and the preview is labelled
+  as a SteamOS engine preview until M1 removes them.
 - **M1 — Boot (weeks 1–3):** Ubuntu base image build, new initramfs, kernel
   config, boots to a console and then to GDM with llvmpipe; the SteamOS install
   and product paths are deleted as the Ubuntu path replaces them.

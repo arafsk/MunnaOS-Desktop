@@ -10,6 +10,25 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-12-munnaos-desktop-design.md`
 
+## M0 as executed (2026-12-13)
+
+Scope changed during execution: deleting the Steam/SteamOS subsystems cascaded
+through ~50 files and contradicted the owner's "keep the engine, edit only what
+is necessary" instruction. M0 therefore rebrands the engine and disables
+telemetry, and **keeps** the SteamOS installer and product code (the prune
+attempt is preserved on branch `prune-m0-spike`). Consequences:
+
+- Tasks 4 and 5 are deferred to M1, when the Ubuntu image and boot path replace
+  them; the plan's deletion steps should be executed then.
+- The branding gate checks the launcher and build scripts only; Valve keys,
+  screenshots and the upstream manual stay until M1.
+- The preview is labelled a **SteamOS engine preview** in the README; the
+  installer is not gated.
+- The review of this tag required: update channel and Sparkle feed pinned to
+  MunnaOS (not upstream), GPL archive naming, the actool preflight, the local
+  report flow, permission strings, About attribution, and disabled in-app
+  auto-update until a MunnaOS appcast and key exist.
+
 ## Global Constraints
 
 - Apple silicon only; deployment target macOS 15.0.

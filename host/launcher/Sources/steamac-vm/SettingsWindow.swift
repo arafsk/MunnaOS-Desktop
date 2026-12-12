@@ -587,7 +587,7 @@ private struct GeneralTab: View {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Report a Problem")
-                        Text("Describe what went wrong and send it with the logs you choose to the developers (works with crash reports off, too).")
+                        Text("Describe what went wrong and save the report with the logs you choose. Nothing is sent automatically in this preview.")
                             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer()

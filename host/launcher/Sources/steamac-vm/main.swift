@@ -100,7 +100,7 @@ let hostEnvironment = VM.HostEnvironment.current
 log("virtualization host: \(hostEnvironment.diagnostic)")
 if let reason = hostEnvironment.rejection {
     log("SteamOS startup refused: \(reason)")
-    MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("SteamOS could not start", reason) }
+    MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("The VM could not start", reason) }
     exit(CrashReporting.startupRejectedStatus)
 }
 // The process the user runs supervises one VM process per boot (see Supervisor); it re-reads
@@ -731,19 +731,19 @@ do {
     }
 } catch let error as DiskLock.InUse {
     log("error: \(error)")
-    MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("SteamOS is already running", error.localizedDescription) }
+    MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("The VM is already running", error.localizedDescription) }
     exit(CrashReporting.startupRejectedStatus)
 } catch let error as DiskLock.AccessDenied {
     log("error: \(error)")
-    MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("SteamOS could not start", error.localizedDescription) }
+    MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("The VM could not start", error.localizedDescription) }
     exit(CrashReporting.startupRejectedStatus)
 } catch let error as DiskLock.Unavailable {
     log("error: \(error)")
-    MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("SteamOS could not start", error.localizedDescription) }
+    MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("The VM could not start", error.localizedDescription) }
     exit(CrashReporting.startupRejectedStatus)
 } catch let error as Gvproxy.NoSpace {
     log("error: \(error)")
-    MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("SteamOS could not start", error.localizedDescription) }
+    MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("The VM could not start", error.localizedDescription) }
     exit(CrashReporting.startupRejectedStatus)
 } catch {
     fatal("\(error)")

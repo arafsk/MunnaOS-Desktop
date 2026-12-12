@@ -814,6 +814,7 @@
         }
       }
     },
+    "About MunnaOS Desktop": {},
     "Additional controllers": {
       "localizations": {
         "ru": {
@@ -2180,38 +2181,6 @@
       }
     },
     "Crash reports and diagnostics stay on this Mac; nothing is uploaded automatically in this preview.": {},
-    "Crash reports and rare errors go to the MunnaOS Desktop developers (Sentry). No personal data.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отчёты о сбоях и редких ошибках отправляются разработчикам MunnaOS Desktop (Sentry). Без персональных данных."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "崩溃报告和偶发错误会发送给 MunnaOS Desktop 开发者（Sentry）。不含个人数据。"
-          }
-        }
-      }
-    },
-    "Crash reports are off. Sending this report does not turn them on: only this report is sent.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отчёты о сбоях отключены. Отправка этого отчёта не включает их: будет отправлен только этот отчёт."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "崩溃报告已关闭。发送此报告不会将其打开：仅发送这一份报告。"
-          }
-        }
-      }
-    },
     "Crash reports of the launcher and the VM process: crash reason, stack traces, loaded libraries.": {
       "localizations": {
         "ru": {
@@ -2532,22 +2501,7 @@
         }
       }
     },
-    "Describe what went wrong and send it with the logs you choose to the developers (works with crash reports off, too).": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Опишите проблему и отправьте описание вместе с выбранными журналами разработчикам (это работает и при отключённых отчётах о сбоях)."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "描述出现的问题，并附上你选择的日志发送给开发者（即使关闭崩溃报告也可使用）。"
-          }
-        }
-      }
-    },
+    "Describe what went wrong and save the report with the logs you choose. Nothing is sent automatically in this preview.": {},
     "Describe what went wrong. The report is saved on this Mac; nothing is sent until you attach it to a GitHub issue.": {},
     "Desktop Mode follows the Mac's keyboard layouts (Fn/Globe, Control-Space) until you change the layouts in SteamOS. The first sync replaces existing layouts; later user edits win.": {
       "localizations": {
@@ -6698,6 +6652,7 @@
         }
       }
     },
+    "Save Report": {},
     "Select All": {
       "localizations": {
         "ru": {
@@ -6710,38 +6665,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "全选"
-          }
-        }
-      }
-    },
-    "Send": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отправить"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "发送"
-          }
-        }
-      }
-    },
-    "Send crash reports and diagnostics": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отправлять отчёты о сбоях и диагностические данные"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "发送崩溃报告和诊断信息"
           }
         }
       }
@@ -6762,6 +6685,7 @@
         }
       }
     },
+    "Sending is disabled in this preview. The report is saved on this Mac; attach it to a GitHub issue if you want to share it.": {},
     "Sending the report…": {
       "localizations": {
         "ru": {
@@ -7292,6 +7216,7 @@
         }
       }
     },
+    "Shut Down VM": {},
     "Shut down SteamOS": {
       "localizations": {
         "ru": {
@@ -8728,6 +8653,8 @@
         }
       }
     },
+    "The VM could not start": {},
+    "The VM is already running": {},
     "The bundled libwmtr_host.dylib runs DXMT's Metal calls on the Mac. Choose another executor library only if you trust it.": {
       "localizations": {
         "ru": {

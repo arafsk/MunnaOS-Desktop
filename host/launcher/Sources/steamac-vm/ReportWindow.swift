@@ -191,9 +191,7 @@ struct ReportView: View {
             .disabled(working)
             VStack(alignment: .leading, spacing: 3) {
                 Text("Always included: app, macOS and library versions, Mac model, GPU, disk sizes and the launcher settings (never passwords or Keychain items).")
-                if CrashReporting.statusSummary != "on" {
-                    Text("Crash reports are off. Sending this report does not turn them on: only this report is sent.")
-                }
+                Text("Sending is disabled in this preview. The report is saved on this Mac; attach it to a GitHub issue if you want to share it.")
             }
             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if working {
@@ -212,9 +210,9 @@ struct ReportView: View {
                 Spacer()
                 Button("Cancel", role: .cancel) { model.close() }
                     .keyboardShortcut(.cancelAction)
-                Button("Send") { model.send() }
+                Button("Save Report") { model.preview() }
                     .keyboardShortcut(.defaultAction)
-                    .disabled(!model.canSend)
+                    .disabled(model.phase != .editing)
             }
         }
     }

@@ -241,7 +241,7 @@ $dxmt_notes
 Debian snapshot archive: $snapshot
 EOF
 
-output="$ROOT/work/out/dist/FX-Steam-Launcher-$version-gpl-sources.tar"
+output="$ROOT/work/out/dist/MunnaOS-Desktop-$version-gpl-sources.tar"
 # Write to a temporary file so an interrupted run cannot leave a partial release asset.
 tar -cf "$ST/archive.tar" -C "$ST" README.txt repo sources
 mv "$ST/archive.tar" "$output"

@@ -14,24 +14,9 @@ struct CrashReportsToggle: View {
     @State private var showDetails = false
 
     var body: some View {
-        let toggle = Toggle(isOn: $settings.sendCrashReports) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Send crash reports and diagnostics")
-                Text(verbatim: CrashReporting.summary)
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                Button("What is sent") { showDetails.toggle() }
-                    .buttonStyle(.link)
-                    .font(.caption)
-                    .popover(isPresented: $showDetails, arrowEdge: .bottom) { WhatIsSentView() }
-                if showsApplies {
-                    Text("applies now").font(.caption).foregroundStyle(.secondary)
-                    if let flag = settings.overrides[.sendCrashReports] {
-                        Text("overridden by command line (\(flag))").font(.caption).foregroundStyle(.red)
-                    }
-                }
-            }
-        }
-        if checkbox { toggle.toggleStyle(.checkbox) } else { toggle }
+        Text(verbatim: CrashReporting.summary)
+            .font(.caption).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

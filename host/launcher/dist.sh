@@ -21,12 +21,12 @@
 #                          xcrun notarytool store-credentials steamac-notary \
 #                              --apple-id <Apple ID> --team-id <team> --password <app-specific password>
 #   --no-notarize          sign only (local tests; Gatekeeper rejects downloaded copies)
-#   SPARKLE_FEED_URL       the appcast (default https://fxgl.github.io/steamac/appcast.xml)
-#   SPARKLE_PUBLIC_KEY     its EdDSA public key (default: fxgl's release key below). A notarized build
-#                          requires its private half in the keychain (generate_keys -p prints the
-#                          keychain's public key), so appcast.sh can sign the release's updates. Sparkle's
-#                          generate_keys in host/launcher/.build/artifacts/sparkle/Sparkle/bin; restore the
-#                          private key from its offline backup with generate_keys -f FILE.
+#   SPARKLE_FEED_URL       the MunnaOS appcast; set together with SPARKLE_PUBLIC_KEY, or leave both
+#                          unset to build without in-app updates.
+#   SPARKLE_PUBLIC_KEY     the appcast's EdDSA public key. A notarized build requires its private half
+#                          in the keychain (generate_keys -p prints it), so appcast.sh can sign the
+#                          release's updates. Sparkle's generate_keys lives in
+#                          host/launcher/.build/artifacts/sparkle/Sparkle/bin.
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -81,15 +81,19 @@ fi
 
 # In-app updates (SparkleUpdates): releases always carry the feed and its public key.
 SPARKLE_BIN="$HERE/.build/artifacts/sparkle/Sparkle/bin"
-feed=${SPARKLE_FEED_URL:-https://fxgl.github.io/steamac/appcast.xml}
-# fxgl's release key (public half; the private half exists only in the maintainer's keychain and its
-# offline backup). Installed copies accept only updates it signed: never change it for fxgl releases.
-ed_key=${SPARKLE_PUBLIC_KEY:-ML1BKHcTTwKlVSLtTdMvyk7Fhwg35VN1nUp+o4fezt8=}
-if [[ $notarize == 1 ]]; then
+feed=${SPARKLE_FEED_URL:-}
+ed_key=${SPARKLE_PUBLIC_KEY:-}
+with_updates=1
+if [[ -z $feed && -z $ed_key ]]; then
+    with_updates=0
+    echo "warning: SPARKLE_FEED_URL and SPARKLE_PUBLIC_KEY unset: building without in-app updates"
+elif [[ -z $feed || -z $ed_key ]]; then
+    die "set both SPARKLE_FEED_URL and SPARKLE_PUBLIC_KEY, or neither (no in-app updates)"
+fi
+if [[ $with_updates == 1 && $notarize == 1 ]]; then
     keychain_key=$("$SPARKLE_BIN/generate_keys" -p 2>/dev/null || true)
-    [[ $keychain_key == "$ed_key" ]] || die "the keychain's Sparkle key (${keychain_key:-none}) is not $ed_key: appcast.sh could
-not sign this release's updates; import the key backup with $SPARKLE_BIN/generate_keys -f <file>
-(or set SPARKLE_PUBLIC_KEY for another feed)"
+    [[ $keychain_key == "$ed_key" ]] || die "the keychain's Sparkle key (${keychain_key:-none}) is not the feed key: appcast.sh could
+not sign this release's updates; import the key backup with $SPARKLE_BIN/generate_keys -f <file>"
 fi
 
 version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$SRC/Contents/Info.plist")
@@ -111,11 +115,15 @@ ditto "$SRC" "$APP"
 if [[ $notarize == 1 ]]; then
     /usr/libexec/PlistBuddy -c "Add :SteamacDistTeamID string $team" "$APP/Contents/Info.plist"
 fi
-for entry in "SUFeedURL string $feed" "SUPublicEDKey string $ed_key" \
-             "SUVerifyUpdateBeforeExtraction bool true" "SURequireSignedFeed bool true"; do
-    /usr/libexec/PlistBuddy -c "Add :$entry" "$APP/Contents/Info.plist"
-done
-echo "in-app updates from $feed (EdDSA public key $ed_key)"
+if [[ $with_updates == 1 ]]; then
+    for entry in "SUFeedURL string $feed" "SUPublicEDKey string $ed_key" \
+                 "SUVerifyUpdateBeforeExtraction bool true" "SURequireSignedFeed bool true"; do
+        /usr/libexec/PlistBuddy -c "Add :$entry" "$APP/Contents/Info.plist"
+    done
+    echo "in-app updates from $feed"
+else
+    echo "in-app updates disabled (no feed/key)"
+fi
 
 echo "=== signing with \"$identity\" (hardened runtime)"
 sign() { codesign --force --timestamp --options runtime --sign "$sign_id" "$@"; }

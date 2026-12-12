@@ -9,19 +9,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The SteamOS virtual machine records from the microphone while a game or Steam voice chat in it uses one."
+            "value" : "The MunnaOS Desktop virtual machine records from the microphone while an application in it uses one."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виртуальная машина SteamOS записывает звук с микрофона, когда он нужен игре или голосовому чату Steam внутри неё."
+            "value" : "Виртуальная машина MunnaOS Desktop записывает звук с микрофона, когда он нужен приложению внутри неё."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SteamOS 虚拟机在其中的游戏或 Steam 语音聊天使用麦克风时进行录音。"
+            "value" : "MunnaOS Desktop 虚拟机在其内的应用使用麦克风时进行录音。"
           }
         }
       }
@@ -33,19 +33,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect Moonlight devices to this Mac when Streaming is enabled, and discover and connect Steam Link and Remote Play devices to SteamOS when LAN Remote Play is enabled."
+            "value" : "MunnaOS Desktop uses the local network for the virtual machine's networking and, when streaming is enabled, to connect devices on your network."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключать устройства Moonlight к этому Mac, когда включена трансляция, а также находить и подключать устройства Steam Link и Remote Play к SteamOS, когда включён Remote Play по локальной сети."
+            "value" : "MunnaOS Desktop использует локальную сеть для работы виртуальной машины и, если включена трансляция, для подключения устройств в вашей сети."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "启用串流时将 Moonlight 设备连接到此 Mac，并在启用局域网 Remote Play 时发现 Steam Link 和 Remote Play 设备并将其连接到 SteamOS。"
+            "value" : "MunnaOS Desktop 使用本地网络为虚拟机提供网络连接，并在启用串流时连接您网络中的设备。"
           }
         }
       }

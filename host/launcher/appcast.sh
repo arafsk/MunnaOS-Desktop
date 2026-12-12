@@ -29,8 +29,8 @@ ROOT=$(cd "$HERE/../.." && pwd)
 OUT="$ROOT/work/out"
 DIST="$OUT/dist"
 SPARKLE_BIN="$HERE/.build/artifacts/sparkle/Sparkle/bin"
-REPO=fxgl/steamac
-SITE=https://fxgl.github.io/steamac/
+REPO=${MUNNAOS_REPO:-arafsk/MunnaOS-Desktop}
+SITE=${MUNNAOS_SITE:-https://arafsk.github.io/MunnaOS-Desktop/}
 
 die() { echo "appcast.sh: $*" >&2; exit 1; }
 

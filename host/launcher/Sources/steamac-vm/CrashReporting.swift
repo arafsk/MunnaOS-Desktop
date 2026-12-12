@@ -30,7 +30,7 @@ enum CrashReporting {
     static let noFlag = "--no-crash-reports"
 
     /// Settings / first-run explanation (one line) and the "What is sent" list.
-    static let summary = String(localized: "Crash reports and rare errors go to the MunnaOS Desktop developers (Sentry). No personal data.")
+    static let summary = String(localized: "Crash reports and diagnostics stay on this Mac; nothing is uploaded automatically in this preview.")
     static let whatIsSent = [
         String(localized: "Crash reports of the launcher and the VM process: crash reason, stack traces, loaded libraries."),
         String(localized: "A few errors: guest GPU context lost, shader pipeline compile failures (with failing Metal shader source: up to two scrubbed attachments of 256 KiB per process), libkrun panics, failed disk creation or first-start setup, VM stopped unexpectedly or killed (with the Mac's memory use), SteamOS not responding."),

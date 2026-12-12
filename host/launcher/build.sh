@@ -17,6 +17,12 @@
 # @executable_path/host/lib (= work/out/host/lib) first, then $KRUN_PREFIX/lib.
 set -euo pipefail
 
+if ! xcrun --find actool >/dev/null 2>&1; then
+    echo "error: Xcode 26+ is required (actool not found)." >&2
+    echo "Install Xcode, then: sudo xcode-select -s /Applications/Xcode.app" >&2
+    exit 1
+fi
+
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 OUT="$ROOT/work/out"

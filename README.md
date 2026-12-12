@@ -3,11 +3,11 @@
 A macOS app that runs a full Ubuntu LTS desktop in a lightweight virtual machine
 on Apple silicon.
 
-> **Status: M0 — engine preview.** The VM engine, window, input, audio, clipboard
-> and disk management come from the upstream fork and are being rebranded and
-> pruned. Ubuntu image installation and the GNOME boot path arrive in M1; the
-> inherited SteamOS flows are still present internally and are not part of the
-> product surface.
+> **Status: M0 — SteamOS engine preview.** The VM engine, window, input, audio,
+> clipboard and disk management come from the upstream fork. **This preview still
+> installs and boots SteamOS, not Ubuntu.** Ubuntu image installation and the
+> GNOME boot path arrive in M1, when the SteamOS installer and product surfaces
+> are removed. Do not treat the M0 build as a usable Ubuntu desktop.
 
 ## What it will be
 
@@ -45,6 +45,12 @@ sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 Without Xcode, the launcher build stops with a clear error instead of producing
 a broken bundle.
 
+## CI
+
+Hosted CI runs the branding gate. The full launcher build needs the libkrun
+prefix (`work/out/host`) and Xcode, so it runs only on a self-hosted
+Apple-silicon runner configured in the repository variable `MACOS_RUNNER`.
+
 ## Design and plan
 
 - Design: [docs/superpowers/specs/2026-12-12-munnaos-desktop-design.md](docs/superpowers/specs/2026-12-12-munnaos-desktop-design.md)
@@ -57,7 +63,9 @@ right-click the app → **Open**, or use **System Settings → Privacy & Securit
 Open Anyway**. This is expected until a Developer ID is available and builds are
 notarized.
 
-Crash reporting is disabled in preview builds (empty DSN); no telemetry is sent.
+Crash reporting and report uploads are disabled in preview builds (empty DSN);
+the optional game-statistics upload is off unless a user opts in, and its
+endpoint is blank in M0. No automatic telemetry is sent.
 
 ## Based on
 

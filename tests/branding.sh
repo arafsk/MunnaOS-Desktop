@@ -21,11 +21,16 @@ fi
 # --- Steam product remnants ---------------------------------------------------
 gap=$(grep -rInE 'FX Steam Launcher|es\.fxgam\.steamac' \
     --include='*.swift' --include='*.plist' --include='*.sh' \
-    host/launcher scripts || true)
+    host/launcher scripts | grep -v 'Based on FX Steam Launcher' || true)
 if [[ -n $gap ]]; then say "Steam/SteamOS remnants:"; echo "$gap"; fi
 
 # Valve keys and media are still needed by the inherited SteamOS engine in M0;
 # the M1 gate re-adds the removal checks once the Ubuntu image path replaces it.
+
+# --- Permission strings macOS shows the user ---------------------------------
+plist_words=$(grep -rInE 'SteamOS|Valve|Moonlight|Steam Link' \
+    host/launcher/Info.plist host/launcher/InfoPlist.xcstrings || true)
+if [[ -n $plist_words ]]; then say "Steam words in permission strings:"; echo "$plist_words"; fi
 
 # --- Telemetry endpoints -------------------------------------------------------
 hits=$(grep -rInE 'sentry\.fxgam\.es' \

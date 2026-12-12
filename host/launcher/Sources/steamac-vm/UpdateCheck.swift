@@ -8,12 +8,12 @@ import SwiftUI
 /// app. Every other build (source builds, the dev launcher, copies Sparkle cannot replace) uses
 /// the flow below.
 ///
-/// The latest GitHub release of fxgl/steamac against this launcher's
+/// The latest GitHub release of arafsk/MunnaOS-Desktop against this launcher's
 /// CFBundleShortVersionString. Runs in the VM process of the first boot (once per app launch, not
 /// per VM reboot) a few seconds after the window is up, at most every 6 h (also across launches),
 /// never in development builds (work/out/steamac-vm), and only while Settings > General "Check for
 /// updates at startup" is on. The request goes to api.github.com with only the User-Agent
-/// `FXSteamLauncher/<version>` (plus the ETag of the previous answer, so GitHub can answer "not
+/// `MunnaOSDesktop/<version>` (plus the ETag of the previous answer, so GitHub can answer "not
 /// modified"); no Sentry involvement. Network and HTTP errors of the startup check are only logged.
 /// A newer release opens UpdatePanel beside the VM window, without taking the keyboard or the mouse
 /// capture; the app menu's "Check for Updates…" checks at once (no 6 h limit, skipped versions
@@ -26,8 +26,8 @@ import SwiftUI
 final class UpdateChecker {
     static let shared = UpdateChecker()
 
-    static let latestURL = URL(string: "https://api.github.com/repos/fxgl/steamac/releases/latest")!
-    static let releasesPage = URL(string: "https://github.com/fxgl/steamac/releases")!
+    static let latestURL = URL(string: "https://api.github.com/repos/arafsk/MunnaOS-Desktop/releases/latest")!
+    static let releasesPage = URL(string: "https://github.com/arafsk/MunnaOS-Desktop/releases")!
     static let urlEnv = "STEAMAC_UPDATE_URL", fakeVersionEnv = "STEAMAC_FAKE_VERSION"
     static let interval: TimeInterval = 6 * 3600
     static let timeout: TimeInterval = 10
@@ -148,7 +148,7 @@ final class UpdateChecker {
         for (a, b, want) in order where compare(parse(a)!, parse(b)!) != want { failures.append("update: \(a) vs \(b) not \(want.rawValue)") }
         let json = """
             [{"tag_name": "v9.0", "draft": true}, {"tag_name": "v8.0", "prerelease": true}, {"tag_name": "nightly"},
-             {"tag_name": "v1.3.10", "name": "1.3.10", "body": "x", "html_url": "https://github.com/fxgl/steamac/releases/tag/v1.3.10",
+             {"tag_name": "v1.3.10", "name": "1.3.10", "body": "x", "html_url": "https://github.com/arafsk/MunnaOS-Desktop/releases/tag/v1.3.10",
               "assets": [{"name": "MunnaOS-Desktop-1.3.10-gpl-sources.tar", "browser_download_url": "https://e/x.tar"},
                          {"name": "MunnaOS-Desktop-1.3.10.dmg", "browser_download_url": "https://e/x.dmg"}]},
              {"tag_name": "v1.3.9"}]
@@ -287,7 +287,7 @@ final class UpdateChecker {
         let current = UpdateChecker.currentVersion
         defaults.set(Date(), forKey: Store.lastCheck)
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: UpdateChecker.timeout)
-        request.setValue("FXSteamLauncher/\(current)", forHTTPHeaderField: "User-Agent")
+        request.setValue("MunnaOSDesktop/\(current)", forHTTPHeaderField: "User-Agent")
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         let cached = defaults.string(forKey: Store.url) == url.absoluteString ? defaults.data(forKey: Store.body) : nil
         if cached != nil, let etag = defaults.string(forKey: Store.etag) { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }

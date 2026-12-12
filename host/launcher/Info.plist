@@ -42,13 +42,15 @@
 	<array>
 		<string>_nvstream._tcp</string>
 	</array>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026 MunnaOS Desktop contributors. Based on FX Steam Launcher, © 2026 FX GAMES FZ LLC (Apache-2.0).</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Connect Moonlight devices to this Mac when Streaming is enabled, and discover and connect Steam Link and Remote Play devices to SteamOS when LAN Remote Play is enabled.</string>
+	<string>MunnaOS Desktop uses the local network for the virtual machine's networking and, when streaming is enabled, to connect devices on your network.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>The SteamOS virtual machine records from the microphone while a game or Steam voice chat in it uses one.</string>
+	<string>The MunnaOS Desktop virtual machine records from the microphone while an application in it uses one.</string>
 	<key>SteamacGameStatsURL</key>
-	<string>https://steamac-game-stats.steamac-game-stats.workers.dev</string>
+	<string></string>
 </dict>
 </plist>
