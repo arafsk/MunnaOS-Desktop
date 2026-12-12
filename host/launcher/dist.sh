@@ -3,7 +3,7 @@
 # re-signed with a Developer ID (hardened runtime, secure timestamp), notarized and stapled, inside
 # a signed, notarized and stapled DMG with an /Applications link:
 #   work/out/dist/MunnaOS Desktop.app
-#   work/out/dist/FX-Steam-Launcher-<CFBundleShortVersionString>.dmg
+#   work/out/dist/MunnaOS-Desktop-<CFBundleShortVersionString>.dmg
 # The copy drops the dev-only SteamacBuildOut Info.plist key (this build tree's path) and gets the
 # in-app update configuration (SparkleUpdates): SUFeedURL, SUPublicEDKey, SUVerifyUpdateBeforeExtraction
 # and SURequireSignedFeed. Nested code is signed inside-out before the bundle: every loose Mach-O
@@ -11,7 +11,7 @@
 # first (Sparkle's Updater.app, Sparkle.framework), so code added to bundle.sh later is covered
 # without changes here. host/launcher/appcast.sh publishes the DMG to the update feed.
 #
-#   host/launcher/dist.sh [--no-notarize] [--no-sentry-upload]
+#   host/launcher/dist.sh [--no-notarize]
 #
 # Env:
 #   STEAMAC_SIGN_IDENTITY  codesign identity, SHA-1 or name (default: the keychain's only valid
@@ -21,15 +21,6 @@
 #                          xcrun notarytool store-credentials steamac-notary \
 #                              --apple-id <Apple ID> --team-id <team> --password <app-specific password>
 #   --no-notarize          sign only (local tests; Gatekeeper rejects downloaded copies)
-#   --no-sentry-upload     do not upload debug files (only implied by --no-notarize)
-#   SENTRY_AUTH_TOKEN      required for a notarized build: upload the debug files of every Mach-O the
-#   SENTRY_ORG             app ships (work/out/dSYMs from build.sh + the executables and libraries
-#   SENTRY_PROJECT         themselves) with sentry-cli to https://sentry.fxgam.es, matched by Mach-O UUID.
-#                          1.9 shipped without them (no SENTRY_* set, only a "NOT uploaded" line), so
-#                          crashes in steamac-vm and libkrun stayed unsymbolicated: checked before
-#                          signing now, and every shipped Mach-O must pass sentry-cli debug-files check.
-#                          The dSYMs are kept as work/out/dist/FX-Steam-Launcher-<version>-dSYMs (later
-#                          builds replace work/out/dSYMs).
 #   SPARKLE_FEED_URL       the appcast (default https://fxgl.github.io/steamac/appcast.xml)
 #   SPARKLE_PUBLIC_KEY     its EdDSA public key (default: fxgl's release key below). A notarized build
 #                          requires its private half in the keychain (generate_keys -p prints the
@@ -49,24 +40,13 @@ ENTITLEMENTS="$HERE/steamac-vm.entitlements"
 die() { echo "dist.sh: $*" >&2; exit 1; }
 
 notarize=1
-sentry_upload=1
 for arg in "$@"; do
     case $arg in
-        --no-notarize) notarize=0; sentry_upload=0 ;;
-        --no-sentry-upload) sentry_upload=0 ;;
-        *) die "usage: $0 [--no-notarize] [--no-sentry-upload]" ;;
+        --no-notarize) notarize=0 ;;
+        *) die "usage: $0 [--no-notarize]" ;;
     esac
 done
 [[ -d $SRC ]] || die "missing $SRC (run host/launcher/build.sh)"
-# Crash reports of a release need its symbols: fail before signing, not after notarizing.
-if [[ $sentry_upload == 1 ]]; then
-    [[ -n ${SENTRY_AUTH_TOKEN:-} && -n ${SENTRY_ORG:-} && -n ${SENTRY_PROJECT:-} ]] \
-        || die "set SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT (debug files for crash reports), or pass --no-sentry-upload"
-    command -v sentry-cli >/dev/null || die "sentry-cli not found (brew install getsentry/tools/sentry-cli)"
-    [[ $(dwarfdump --uuid "$SRC/Contents/MacOS/steamac-vm" | awk '{print $2; exit}') == \
-       $(dwarfdump --uuid "$OUT/dSYMs/steamac-vm.dSYM" 2>/dev/null | awk '{print $2; exit}') ]] \
-        || die "work/out/dSYMs/steamac-vm.dSYM is not the app's steamac-vm: rebuild with build.sh"
-fi
 # An already assembled app is not an escape hatch around guest provenance.
 # Check its own sealed resource bytes and receipts before touching dist/.
 python3 "$ROOT/scripts/guest-artifacts.py" check-bundle "$SRC/Contents/Resources"
@@ -113,9 +93,9 @@ not sign this release's updates; import the key backup with $SPARKLE_BIN/generat
 fi
 
 version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$SRC/Contents/Info.plist")
-DMG_NAME="FX-Steam-Launcher-$version.dmg"
+DMG_NAME="MunnaOS-Desktop-$version.dmg"
 mkdir -p "$DIST"
-GPL_SOURCES="$DIST/FX-Steam-Launcher-$version-gpl-sources.tar"
+GPL_SOURCES="$DIST/MunnaOS-Desktop-$version-gpl-sources.tar"
 "$ROOT/scripts/gpl-sources.sh"
 [[ -f $GPL_SOURCES ]] || die "source archive does not match app version $version"
 WORK="$DIST/.work.$$"
@@ -215,22 +195,5 @@ echo "GPL sources: $GPL_SOURCES ($(du -h "$GPL_SOURCES" | cut -f1), sha256 $(sha
 [[ $notarize == 1 ]] || echo "NOT notarized (--no-notarize): Gatekeeper blocks this DMG once downloaded"
 echo "update feed: after attaching $DMG_NAME to the GitHub release v$version, run host/launcher/appcast.sh"
 
-# Debug files for symbolicated crash reports (CrashReporting.swift). Never a hardcoded token.
-if [[ $sentry_upload == 0 ]]; then
-    echo "debug files NOT uploaded to Sentry (--no-notarize / --no-sentry-upload)"
-else
-    # Every Mach-O the app ships (executable, Frameworks, helpers in Resources), each checked usable
-    # by sentry-cli (symbol table and unwind info) and uploaded with the build's dSYMs.
-    machos=()
-    while IFS= read -r -d '' f; do
-        dwarfdump --uuid "$f" >/dev/null 2>&1 || continue
-        [[ $(sentry-cli debug-files check "$f") == *"Usable: yes"* ]] || die "no usable debug information in $f"
-        machos+=("$f")
-    done < <(find "$DIST/$NAME.app/Contents" -type f \( -perm -u+x -o -name '*.dylib' \) -print0)
-    kept="$DIST/FX-Steam-Launcher-$version-dSYMs"
-    rm -rf "$kept"
-    cp -R "$OUT/dSYMs" "$kept"
-    echo "=== uploading debug files of ${#machos[@]} Mach-O files + $kept to sentry.fxgam.es ($SENTRY_ORG/$SENTRY_PROJECT)"
-    sentry-cli --url https://sentry.fxgam.es debug-files upload --org "$SENTRY_ORG" --project "$SENTRY_PROJECT" \
-        --wait "$kept" "${machos[@]}"
-fi
+# Debug symbols stay next to the build; MunnaOS preview builds upload nothing.
+echo "debug files kept in $OUT/dSYMs (no automatic upload)"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish work/out/dist/FX-Steam-Launcher-<version>.dmg (dist.sh) to the in-app update feed
+# Publish work/out/dist/MunnaOS-Desktop-<version>.dmg (dist.sh) to the in-app update feed
 # (SparkleUpdates): docs/appcast.xml, served as https://fxgl.github.io/steamac/appcast.xml once
 # committed and pushed (GitHub Pages).
 #
@@ -49,10 +49,10 @@ version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist
     || die "$app has no SUPublicEDKey: dist.sh built it without in-app updates"
 key_args=()
 [[ -z ${SPARKLE_KEY_FILE:-} ]] || key_args=(--ed-key-file "$SPARKLE_KEY_FILE")
-dmg_name="FX-Steam-Launcher-$version.dmg"
+dmg_name="MunnaOS-Desktop-$version.dmg"
 dmg="$DIST/$dmg_name"
 [[ -f $dmg ]] || die "missing $dmg"
-notes="FX-Steam-Launcher-$version.md"
+notes="MunnaOS-Desktop-$version.md"
 
 if [[ -z $local_prefix ]]; then
     command -v gh >/dev/null || die "gh not found (brew install gh)"

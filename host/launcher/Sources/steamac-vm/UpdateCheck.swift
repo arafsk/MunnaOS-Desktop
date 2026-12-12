@@ -149,8 +149,8 @@ final class UpdateChecker {
         let json = """
             [{"tag_name": "v9.0", "draft": true}, {"tag_name": "v8.0", "prerelease": true}, {"tag_name": "nightly"},
              {"tag_name": "v1.3.10", "name": "1.3.10", "body": "x", "html_url": "https://github.com/fxgl/steamac/releases/tag/v1.3.10",
-              "assets": [{"name": "FX-Steam-Launcher-1.3.10-gpl-sources.tar", "browser_download_url": "https://e/x.tar"},
-                         {"name": "FX-Steam-Launcher-1.3.10.dmg", "browser_download_url": "https://e/x.dmg"}]},
+              "assets": [{"name": "MunnaOS-Desktop-1.3.10-gpl-sources.tar", "browser_download_url": "https://e/x.tar"},
+                         {"name": "MunnaOS-Desktop-1.3.10.dmg", "browser_download_url": "https://e/x.dmg"}]},
              {"tag_name": "v1.3.9"}]
             """
         let newest = try? newest(inJSON: Data(json.utf8))

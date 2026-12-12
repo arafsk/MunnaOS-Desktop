@@ -149,7 +149,7 @@ struct ReportView: View {
     private var form: some View {
         VStack(alignment: .leading, spacing: 14) {
             header("exclamationmark.bubble.fill", .accentColor, "Report a Problem",
-                   String(localized: "Describe what went wrong. Your description, your email and the items checked below go to the MunnaOS Desktop developers (sentry.fxgam.es)."))
+                   String(localized: "Describe what went wrong. The report is saved on this Mac; nothing is sent until you attach it to a GitHub issue."))
             VStack(alignment: .leading, spacing: 4) {
                 Text("Email").font(.callout.weight(.medium))
                 TextField("you@example.com", text: $model.email).textFieldStyle(.roundedBorder)

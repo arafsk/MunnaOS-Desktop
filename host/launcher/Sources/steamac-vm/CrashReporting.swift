@@ -7,7 +7,7 @@ import Sentry
 import Security
 import SystemConfiguration
 
-/// Crash and error reporting through Sentry (self-hosted, sentry.fxgam.es). Opt-out: Settings >
+/// Crash and error reporting through Sentry. Disabled in preview builds (empty DSN). Opt-out: Settings >
 /// General "Send crash reports and diagnostics" (`sendCrashReports`, on by default, also shown
 /// in the setup assistant's Set Up step); `--no-crash-reports` or
 /// `STEAMAC_SENTRY=0` turn it off for one run. Off = the SDK is never started (no network).
@@ -22,7 +22,8 @@ import SystemConfiguration
 /// Volume is kept low: one event per fingerprint per process, a small per-kind and total budget,
 /// and a persistent "already reported" list per fingerprint.
 enum CrashReporting {
-    static let dsn = "https://2af7807225b4fc150d9436d1f16165b8@sentry.fxgam.es/39"
+    /// Empty in MunnaOS: automatic crash upload is disabled in the preview builds.
+    static let dsn = ""
     static let disableEnv = "STEAMAC_SENTRY"
     static let debugEnv = "STEAMAC_SENTRY_DEBUG"
     static let runIdEnv = "STEAMAC_RUN_ID"
@@ -226,6 +227,7 @@ enum CrashReporting {
     }
 
     private static func start() {
+        guard !dsn.isEmpty else { return }
         guard configured, runOverride == nil, !locked({ running }) else { return }
         prepareScrubber()
         try? FileManager.default.createDirectory(atPath: cacheDir, withIntermediateDirectories: true)

@@ -47,7 +47,7 @@ struct WhatIsSentView: View {
                 }
                 .font(.callout)
             }
-            Text("Reports go to the developers' own Sentry server (sentry.fxgam.es). Turn this off any time in Settings > General, or for one run with --no-crash-reports / STEAMAC_SENTRY=0.")
+            Text("Crash reports and diagnostics stay on this Mac; nothing is uploaded automatically in this preview.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
         .padding(16)

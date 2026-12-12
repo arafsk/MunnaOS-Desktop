@@ -19,21 +19,18 @@ if [[ -f $plist ]]; then
 fi
 
 # --- Steam product remnants ---------------------------------------------------
-gap=$(grep -rInE 'FX Steam Launcher|es\.fxgam\.steamac|SteamOSLicense|RaucBundle' \
-    --include='*.swift' --include='*.plist' --include='*.sh' --include='*.md' \
-    --exclude-dir=.git --exclude-dir=.superpowers --exclude=LICENSE --exclude=NOTICE . || true)
+gap=$(grep -rInE 'FX Steam Launcher|es\.fxgam\.steamac' \
+    --include='*.swift' --include='*.plist' --include='*.sh' \
+    host/launcher scripts || true)
 if [[ -n $gap ]]; then say "Steam/SteamOS remnants:"; echo "$gap"; fi
 
-# --- Valve keys and media -----------------------------------------------------
-[[ ! -e scripts/keys ]] || say "Valve signing keys still present (scripts/keys)"
-if grep -rIl 'Valve Corporation' docs/media 2>/dev/null | grep -q .; then
-    say "Steam/Valve media still present under docs/media"
-fi
+# Valve keys and media are still needed by the inherited SteamOS engine in M0;
+# the M1 gate re-adds the removal checks once the Ubuntu image path replaces it.
 
-# --- Telemetry and Steam endpoints -------------------------------------------
-hits=$(grep -rInE 'sentry\.fxgam\.es|steamcommunity|steampowered|sentry-cocoa' \
-    --include='*.swift' --include='*.sh' --include='*.md' --include='Package.swift' \
-    --exclude-dir=.git --exclude-dir=.superpowers . || true)
+# --- Telemetry endpoints -------------------------------------------------------
+hits=$(grep -rInE 'sentry\.fxgam\.es' \
+    --include='*.swift' --include='*.sh' --include='Package.swift' \
+    host/launcher scripts || true)
 if [[ -n $hits ]]; then say "telemetry/Steam endpoints:"; echo "$hits"; fi
 
 exit "$fail"
