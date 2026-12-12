@@ -69,7 +69,6 @@
 # never rewritten in place: a running VM may have the dylib mapped.
 set -eu
 export AR="$(xcrun --find ar)" RANLIB="$(xcrun --find ranlib)"
-export PATH="$(dirname "$(xcrun --find ar)"):$PATH"
 
 REPO=https://github.com/libkrun/libkrun.git
 TAG=v1.19.8
