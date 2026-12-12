@@ -1,6 +1,6 @@
-> **Inherited upstream manual (SteamOS engine).** This documents the upstream
-> FX Steam Launcher fork as it exists in M0. The MunnaOS Desktop manual is
-> rewritten in M1 when the Ubuntu guest replaces SteamOS.
+> **Legacy upstream manual (SteamOS engine).** These pages describe the upstream
+> FX Steam Launcher engine and are kept for reference. For the Ubuntu guest see
+> [Ubuntu guest](ubuntu.md) and the top-level README.
 
 # Manual
 

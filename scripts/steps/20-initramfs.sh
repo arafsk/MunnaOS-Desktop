@@ -2,8 +2,8 @@
 # Step 20 (builder container): work/out/initramfs.cpio.gz
 #   /init      = guest/initramfs/init
 #   /bin/*     = static busybox (Debian busybox-static, pinned) + applet links
-#   /bin/{mke2fs,e2fsck,resize2fs} = static e2fsprogs, built here from the
-#                pinned tarball (first boot formats home and grows root)
+#   /bin/e2fsprogs/{mke2fs,e2fsck,resize2fs} = static e2fsprogs, built here
+#                (first boot formats home; every boot grows root and home)
 #   /etc/mke2fs.conf = the builder's, so guest ext4 features match the image
 #   /dev/console, /dev/null nodes so PID 1 has a console before devtmpfs
 # The kernel has every driver built in, so there are no modules.
@@ -65,7 +65,7 @@ for t in "$E2FS/mke2fs" "$E2FS/e2fsck" "$E2FS/resize2fs"; do
 done
 install -m 0644 /etc/mke2fs.conf "$ST/etc/mke2fs.conf"
 
-for a in sh mount umount switch_root sleep mkdir cat echo test true sync poweroff; do
+for a in sh mount umount switch_root sleep mkdir cat echo test true sync poweroff dd od tr; do
     [[ -e $ST/bin/$a ]] || { echo "busybox lacks applet $a" >&2; exit 1; }
 done
 for t in mke2fs e2fsck resize2fs; do

@@ -1,6 +1,7 @@
 [Unit]
 Description=MunnaOS first boot
 After=network.target
+Wants=network.target
 ConditionPathExists=!/var/lib/munnaos/firstboot-done
 
 [Service]

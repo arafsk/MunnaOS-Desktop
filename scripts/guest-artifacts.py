@@ -16,8 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "work/out"
 MESA_INPUTS = (
     "guest/mesa/build.sh", "guest/mesa/versions.env", "guest/mesa/container", "guest/mesa/patches",
-    "scripts/config.env", "scripts/steps/10-rootfs.sh",
-    "scripts/keys/steamdeck-images.pem",
+    "scripts/config.env",
 )
 INPUTS = {
     "kernel": ("guest/kernel/build.sh", "guest/kernel/container-build.sh",
@@ -44,7 +43,7 @@ OUTPUTS = {
 COMMANDS = {
     "kernel": "guest/kernel/build.sh",
     "initramfs": "scripts/build-image.sh builder initramfs",
-    "mesa": "scripts/build-image.sh builder rootfs && guest/mesa/build.sh",
+    "mesa": "scripts/build-image.sh base && guest/mesa/build.sh",
     "mesa-aarch64": "guest/mesa/build.sh fetch aarch64",
     "mesa-x86": "guest/mesa/build.sh fetch x86",
 }

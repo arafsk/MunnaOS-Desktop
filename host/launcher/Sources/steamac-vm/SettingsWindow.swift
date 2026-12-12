@@ -1366,7 +1366,7 @@ private struct AdvancedTab: View {
                 Toggle(isOn: Binding(get: { settings.sshEnabled }, set: { on in
                     settings.sshEnabled = on
                 })) {
-                    Label2(title: "Enable SSH", detail: String(localized: "Off: no port on the Mac and sshd masked in SteamOS. Turning it on generates a password for the user steamos (kept on, but unused, when SSH is off)."),
+                    Label2(title: "Enable SSH", detail: String(localized: "Off: no port on the Mac. SSH into the Ubuntu guest arrives in M3; the port is reserved now."),
                            now: false, key: .sshEnabled)
                 }
                 HStack {
@@ -1506,7 +1506,7 @@ private struct AdvancedTab: View {
         guard let path = nextDisk else { return }
         do {
             let table = try GPT.read(path: path)
-            guard let home = table.entries.last, home.name == "home" else { throw OptionError("not a SteamOS disk", localized: String(localized: "not a SteamOS disk")) }
+            guard let home = table.entries.last, home.name == "home" else { throw OptionError("not a MunnaOS disk", localized: String(localized: "not a MunnaOS disk")) }
             let current = Double(home.sectors * 512) / Double(1 << 30)
             let alert = NSAlert()
             alert.messageText = String(localized: "Grow SteamOS Disk")
@@ -1531,13 +1531,13 @@ private struct AdvancedTab: View {
             } else {
                 try DiskGrower.grow(request)
                 let done = NSAlert()
-                done.messageText = String(localized: "SteamOS disk enlarged")
-                done.informativeText = String(localized: "Start SteamOS to finish growing the home partition and filesystem.")
+                done.messageText = String(localized: "Disk enlarged")
+                done.informativeText = String(localized: "Start the VM to finish growing the home partition and filesystem.")
                 done.runModal()
             }
         } catch {
             let alert = NSAlert()
-            alert.messageText = String(localized: "SteamOS disk could not be grown")
+            alert.messageText = String(localized: "Disk could not be grown")
             alert.informativeText = error.localizedDescription
             alert.runModal()
         }
@@ -1547,7 +1547,7 @@ private struct AdvancedTab: View {
         guard let path = nextDisk else { return }
         do {
             let table = try GPT.read(path: path)
-            guard let home = table.entries.last, home.name == "home" else { throw OptionError("not a SteamOS disk", localized: String(localized: "not a SteamOS disk")) }
+            guard let home = table.entries.last, home.name == "home" else { throw OptionError("not a MunnaOS disk", localized: String(localized: "not a MunnaOS disk")) }
             let current = Double(home.sectors * 512) / Double(1 << 30)
             let alert = NSAlert()
             alert.messageText = String(localized: "Shrink SteamOS Disk")

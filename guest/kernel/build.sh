@@ -6,7 +6,7 @@
 #
 # Source: Linux $KVER from kernel.org (sha256 pinned), patches/ applied in order.
 # Config: config/00-base-libkrunfw-aarch64.config + 10-frame-userspace.config +
-#         20-steamac.config, olddefconfig, every =m promoted to =y, then
+#         20-steamac.config + 30-ubuntu.config, olddefconfig, every =m promoted to =y, then
 #         check-config.sh must pass. The resulting full config is copied to
 #         guest/kernel/config-steamac.
 # The build runs natively in an arm64 OrbStack/Docker container inside a docker volume

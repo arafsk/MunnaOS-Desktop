@@ -19,14 +19,16 @@ rm -f "$IMG" "$LOG"
 
 PORT=$((2200 + $$ % 500))
 "$VM" --kernel "$KERNEL" --initrd "$INITRD" --disk "$IMG" --headless --ssh-port "$PORT" \
-    --log "$LOG" --cmdline "console=hvc0 loglevel=4 rootwait root=/dev/vda1 rw munnaos.provision=1" \
+    --log "$LOG" --cmdline "console=hvc0 loglevel=4 rootwait root=/dev/vda1 rw" \
     >/tmp/munnaos-boot-stderr.log 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 
+login=0
 for _ in $(seq 1 150); do
-    if grep -q 'munnaos login:' "$LOG" 2>/dev/null; then
-        echo "ubuntu-boot: PASS (login prompt)"
+    grep -q 'munnaos login:' "$LOG" 2>/dev/null && login=1
+    if [[ $login == 1 ]] && grep -q 'munnaos: network up' "$LOG" 2>/dev/null; then
+        echo "ubuntu-boot: PASS (login prompt, network up)"
         exit 0
     fi
     if grep -q 'MunnaOS boot failed' "$LOG" 2>/dev/null; then
@@ -37,6 +39,6 @@ for _ in $(seq 1 150); do
     sleep 1
 done
 
-echo "ubuntu-boot: FAIL (no login prompt in 150 s)"
+echo "ubuntu-boot: FAIL (no login prompt or no network in 150 s)"
 tail -60 "$LOG" 2>/dev/null || true
 exit 1

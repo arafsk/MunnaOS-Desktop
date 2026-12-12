@@ -151,6 +151,15 @@ zstd = root / 'host/launcher/Sources/CZstd/zstd'
 zstd_version = require(zstd / 'VERSION').read_text().split()[0]
 source('zstd', zstd_version, 'BSD-3-Clause', launcher,
        'https://github.com/facebook/zstd/tree/v' + zstd_version, zstd)
+enet = root / 'host/launcher/Sources/CEnet/enet'
+enet_commit = require(enet / 'VERSION').read_text().split()[0]
+source('enet', enet_commit[:10], 'MIT', launcher,
+       'https://github.com/cgutman/enet/tree/' + enet_commit, enet)
+nanors = root / 'host/launcher/Sources/CNanors/nanors'
+nanors_commit = require(nanors / 'VERSION').read_text().split()[0]
+source('nanors', nanors_commit[:10], 'MIT', launcher,
+       'https://github.com/sleepybishop/nanors/tree/' + nanors_commit, nanors)
+
 # Only resolved target-specific packages count; build dependencies and proc macros are
 # included since their license conditions may apply to generated/embedded code. runtime_only
 # leaves out what only the crate's own tests use (dev-dependencies are in the resolve of a
@@ -224,19 +233,14 @@ host_rust = re.search(r'^RUST_TOOLCHAIN=\$\{RUST_TOOLCHAIN:-([0-9.]+)\}',
                       (root / 'host/libkrun/build.sh').read_text(), re.M)
 if not host_rust:
     raise RuntimeError('missing pinned host libkrun Rust toolchain')
-guest_rust = run('docker', 'run', '--rm', '--platform', 'linux/arm64',
-                 config['RUST_IMAGE'], 'rustc', '--version').split()[1]
-for kind, version, location in (
-    ('host', host_rust.group(1), host + '/libkrun.1.dylib'),
-    ('guest', guest_rust, res + '/steamac-layer.img:/usr/bin/fx-progress-agent')):
-    url = 'https://github.com/rust-lang/rust/tree/' + version
-    add('rust-runtime-' + kind, version, 'Apache-2.0 OR MIT', location, url,
-        [(license, pinned_text('rust-' + version + '-' + license,
-          'https://raw.githubusercontent.com/rust-lang/rust/' + version + '/' + license))
-         for license in ('LICENSE-APACHE', 'LICENSE-MIT')])
+rust_version = host_rust.group(1)
+add('rust-runtime-host', rust_version, 'Apache-2.0 OR MIT', host + '/libkrun.1.dylib',
+    'https://github.com/rust-lang/rust/tree/' + rust_version,
+    [(license, pinned_text('rust-' + rust_version + '-' + license,
+      'https://raw.githubusercontent.com/rust-lang/rust/' + rust_version + '/' + license))
+     for license in ('LICENSE-APACHE', 'LICENSE-MIT')])
 image = res + '/Image'
 init = res + '/initramfs.cpio.gz'
-layer = res + '/steamac-layer.img'
 kernel_version = '7.2.9'
 archive('linux-kernel', kernel_version, 'GPL-2.0-only WITH Linux-syscall-note', image,
         'https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-' + kernel_version + '.tar.xz',

@@ -6,7 +6,7 @@
 # filesystem to the partition and mounts home (formatted on first boot).
 #
 # No loop devices: mke2fs -d populates the filesystem directly from a staging
-# tree, so this step runs in an unprivileged container.
+# tree. The chroot mounts /proc and binds /dev, so the builder runs privileged.
 set -euo pipefail
 . /src/scripts/config.env
 
@@ -69,6 +69,9 @@ chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin
         ${UBUNTU_PACKAGES:-}
 chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive apt-get clean
 rm -rf "$ST/var/lib/apt/lists"/*
+# Every install must get its own machine-id; NetworkManager writes resolv.conf.
+: > "$ST/etc/machine-id"
+rm -f "$ST/etc/resolv.conf"
 umount "$ST/dev"
 umount "$ST/proc"
 # mke2fs -d cannot create device nodes; devtmpfs supplies them at boot.

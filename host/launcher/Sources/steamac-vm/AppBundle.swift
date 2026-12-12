@@ -139,24 +139,19 @@ enum AppBundle {
         defaultDiskCandidates().first(where: isDiskImage)
     }
 
-    /// Validate the raw GPT, not its suffix: recovery archives and Steam's macOS
-    /// installer are readable files too, but cannot boot (STEAMAC-7Y/7Z).
+    /// A MunnaOS disk: one GPT with a `root` partition followed by the last `home`
+    /// partition. Readable files that are not that shape (archives, installers, SteamOS
+    /// images) cannot boot.
     static func isDiskImage(_ path: String) -> Bool {
         var directory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: path, isDirectory: &directory), !directory.boolValue,
-              let table = try? GPT.read(path: path) else { return false }
-        return DiskLayout.parts(homeGiB: DiskLayout.defaultHomeGiB).allSatisfy { part in
-            var matches = 0
-            for entry in table.entries where entry.name == part.name {
-                guard entry.type == part.type else { return false }
-                matches += 1
-            }
-            return matches == 1
-        }
+              let table = try? GPT.read(path: path),
+              let root = table.entry("root"), let home = table.entry("home") else { return false }
+        return root.firstLBA < home.firstLBA && table.entries.last?.name == "home"
     }
 
     static var invalidDiskMessage: String {
-        String(localized: "Choose a raw SteamOS GPT disk with the SteamOS partitions (including esp, rootfs-A and home), not a recovery archive or Steam's macOS installer. Use Create SteamOS Disk to download and create the correct disk.")
+        String(localized: "Choose a MunnaOS raw GPT disk with a root and a home partition (create one with scripts/run-ubuntu.sh --create-only), not a recovery archive or an installer.")
     }
 
     /// Shared by both disk pickers: do not save a bad selection or silently ignore it.
@@ -210,7 +205,7 @@ enum AppBundle {
             o.needsDisk = true
             return
         }
-        o.disks = [DiskSpec(path: disk, readOnly: false), DiskSpec(path: res + "/steamac-layer.img", readOnly: true)]
+        o.disks = [DiskSpec(path: disk, readOnly: false)]
     }
 
     /// Finder / `open` launch: stdout and stderr are /dev/null, so the guest console and the

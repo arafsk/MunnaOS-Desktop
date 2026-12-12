@@ -1,0 +1,13 @@
+[Unit]
+Description=MunnaOS network check
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 8
+ExecStart=/bin/sh -c 'ip -4 addr show scope global > /dev/console 2>&1; nmcli -t device status > /dev/console 2>&1; ip -4 addr show scope global | grep -q "inet " && echo "munnaos: network up" > /dev/console'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

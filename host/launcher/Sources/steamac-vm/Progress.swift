@@ -178,14 +178,13 @@ final class BootProgress {
         }
         guard state.phase == .boot else { return }
         guard state.stageId != "boot-failed" else { return }
-        if let fatal = line.range(of: "steamac-init: FATAL: ") {
+        if let fatal = line.range(of: "MunnaOS boot failed: ") ?? line.range(of: "steamac-init: FATAL: ") {
             let reason = String(line[fatal.upperBound...])
             var failed = state
             failed.stageId = "boot-failed"
-            failed.title = String(localized: "SteamOS could not start")
-            failed.logTitle = "SteamOS could not start"
+            failed.title = String(localized: "Ubuntu could not start")
+            failed.logTitle = "Ubuntu could not start"
             failed.detail = reason
-            if reason.hasPrefix("no partition labelled ") { failed.detail += "\n" + AppBundle.invalidDiskMessage }
             failed.logDetail = reason
             failed.indeterminate = false
             publish(failed)
@@ -195,9 +194,9 @@ final class BootProgress {
         if let r = line.range(of: "munnaos: switching to ") {
             set(stage: "init", title: "Mounting the system…",
                 localizedTitle: String(localized: "Mounting the system…"), percent: 100)
-        } else if line.contains("Welcome to SteamOS") {
+        } else if line.contains("Welcome to SteamOS") || line.contains("Welcome to Ubuntu") {
             okLines = 0
-            set(stage: "systemd", title: "Starting SteamOS services…", localizedTitle: String(localized: "Starting SteamOS services…"), percent: 0)
+            set(stage: "systemd", title: "Starting Ubuntu services…", localizedTitle: String(localized: "Starting Ubuntu services…"), percent: 0)
         } else if line.contains("Reached target Graphical Interface") {
             set(stage: "graphical", title: "Starting Steam session…", localizedTitle: String(localized: "Starting Steam session…"), percent: 0, indeterminate: true)
         } else if state.stageId == "systemd", let text = BootProgress.okText(line) {

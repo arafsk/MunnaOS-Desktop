@@ -319,22 +319,6 @@
       }
     },
     "%@: not a MunnaOS disk with home as its last partition": {},
-    "%@: not a SteamOS disk with home as its last partition": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@: это не диск SteamOS с разделом home в конце"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@：不是以 home 为最后一个分区的 SteamOS 磁盘"
-          }
-        }
-      }
-    },
     "%lld FPS (1%% low %lld)": {
       "localizations": {
         "en": {
@@ -1455,6 +1439,7 @@
         }
       }
     },
+    "Choose a MunnaOS raw GPT disk with a root and a home partition (create one with scripts/run-ubuntu.sh --create-only), not a recovery archive or an installer.": {},
     "Choose a SteamOS disk image": {
       "localizations": {
         "ru": {
@@ -1483,28 +1468,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "选择要与 SteamOS 共享的文件夹"
-          }
-        }
-      }
-    },
-    "Choose a raw SteamOS GPT disk with the SteamOS partitions (including esp, rootfs-A and home), not a recovery archive or Steam's macOS installer. Use Create SteamOS Disk to download and create the correct disk.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose a raw SteamOS GPT disk with the SteamOS partitions (including esp, rootfs-A and home), not a recovery archive or Steam's macOS installer. Use Create SteamOS Disk to download and create the correct disk."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выберите необработанный GPT-образ диска SteamOS с разделами SteamOS (включая esp, rootfs-A и home), а не архив восстановления или установщик Steam для macOS. Используйте «Создать диск SteamOS», чтобы скачать и создать подходящий диск."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请选择包含 SteamOS 分区（包括 esp、rootfs-A 和 home）的原始 GPT 磁盘，而不是恢复镜像压缩包或 macOS 版 Steam 安装程序。请使用“创建 SteamOS 磁盘”下载并创建正确的磁盘。"
           }
         }
       }
@@ -2154,6 +2117,9 @@
         }
       }
     },
+    "Disk could not be grown": {},
+    "Disk could not be shrunk": {},
+    "Disk enlarged": {},
     "Disk image": {
       "localizations": {
         "ru": {
@@ -4471,22 +4437,7 @@
         }
       }
     },
-    "Off: no port on the Mac and sshd masked in SteamOS. Turning it on generates a password for the user steamos (kept on, but unused, when SSH is off).": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выкл.: на Mac нет открытого порта, а sshd в SteamOS заблокирован. При включении создаётся пароль для пользователя steamos (сохраняется, но не используется, когда SSH отключён)."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "关闭：Mac 上不开放端口，SteamOS 中禁用 sshd。开启后会为 steamos 用户生成密码（关闭 SSH 后保留密码，但不使用）。"
-          }
-        }
-      }
-    },
+    "Off: no port on the Mac. SSH into the Ubuntu guest arrives in M3; the port is reserved now.": {},
     "Off: no virtio-net / gvproxy (offline guest, also no SSH).": {
       "localizations": {
         "ru": {
@@ -6396,22 +6347,6 @@
         }
       }
     },
-    "Start SteamOS to finish growing the home partition and filesystem.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запустите SteamOS, чтобы завершить увеличение раздела home и файловой системы."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "启动 SteamOS 以完成 home 分区和文件系统的扩容。"
-          }
-        }
-      }
-    },
     "Start SteamOS. It will shrink the filesystem in a one-shot boot and power off, then the launcher finishes the partition table. If anything interrupts it, the next start continues.": {
       "localizations": {
         "ru": {
@@ -6428,6 +6363,7 @@
         }
       }
     },
+    "Start the VM to finish growing the home partition and filesystem.": {},
     "Starting Steam": {
       "localizations": {
         "ru": {
@@ -6476,22 +6412,7 @@
         }
       }
     },
-    "Starting SteamOS services…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запуск служб SteamOS…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在启动 SteamOS 服务…"
-          }
-        }
-      }
-    },
+    "Starting Ubuntu services…": {},
     "Starting virtual machine…": {
       "localizations": {
         "ru": {
@@ -6691,22 +6612,6 @@
         }
       }
     },
-    "SteamOS disk could not be grown": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не удалось увеличить диск SteamOS"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无法扩展 SteamOS 磁盘"
-          }
-        }
-      }
-    },
     "SteamOS disk could not be shrunk": {
       "localizations": {
         "ru": {
@@ -6719,22 +6624,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法缩小 SteamOS 磁盘"
-          }
-        }
-      }
-    },
-    "SteamOS disk enlarged": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Диск SteamOS увеличен"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SteamOS 磁盘已扩展"
           }
         }
       }
@@ -7840,6 +7729,7 @@
         }
       }
     },
+    "Ubuntu could not start": {},
     "Undo": {
       "localizations": {
         "ru": {
@@ -8980,22 +8870,7 @@
         }
       }
     },
-    "not a SteamOS disk": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "не диск SteamOS"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "不是 SteamOS 磁盘"
-          }
-        }
-      }
-    },
+    "not a MunnaOS disk": {},
     "not a wmtr executor library": {
       "localizations": {
         "ru": {

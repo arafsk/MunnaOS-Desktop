@@ -25,7 +25,10 @@ enum UbuntuDisk {
     }
 
     /// Create `path` as a sparse GPT disk and copy the ext4 base image into `root`.
-    static func create(path: String, baseImage: String, rootGiB: Int, homeGiB: Int) throws {
+    static func create(path: String, baseImage: String, rootGiB: Int, homeGiB: Int, overwrite: Bool = false) throws {
+        if !overwrite && FileManager.default.fileExists(atPath: path) {
+            throw OptionError("\(path) already exists; pass --force to replace it")
+        }
         let attrs = try FileManager.default.attributesOfItem(atPath: baseImage)
         let baseBytes = (attrs[.size] as? NSNumber)?.uint64Value ?? 0
         guard baseBytes > 0 else { throw OptionError("\(baseImage): empty base image") }
@@ -86,7 +89,7 @@ enum UbuntuDiskSelfTest {
             try data.write(to: URL(fileURLWithPath: base))
 
             let disk = dir + "/disk.img"
-            try UbuntuDisk.create(path: disk, baseImage: base, rootGiB: 1, homeGiB: 1)
+            try UbuntuDisk.create(path: disk, baseImage: base, rootGiB: 1, homeGiB: 1, overwrite: true)
             let table = try GPT.read(path: disk)
             guard table.entries.count == 2,
                   let root = table.entry("root"), let home = table.entry("home") else {
@@ -97,6 +100,9 @@ enum UbuntuDiskSelfTest {
             }
             guard root.lastLBA + 1 == home.firstLBA else { throw OptionError("root/home are not adjacent") }
             guard table.entries.last?.name == "home" else { throw OptionError("home is not last") }
+
+            guard AppBundle.isDiskImage(disk) else { throw OptionError("AppBundle rejects the MunnaOS disk") }
+            guard !AppBundle.isDiskImage(base) else { throw OptionError("AppBundle accepts a non-GPT base image") }
 
             let fd = open(disk, O_RDONLY)
             guard fd >= 0 else { throw OptionError("open \(disk)") }

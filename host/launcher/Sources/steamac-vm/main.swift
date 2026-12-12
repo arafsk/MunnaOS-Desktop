@@ -65,7 +65,7 @@ if options.selftestUbuntuDisk { UbuntuDiskSelfTest.run() }
 if let path = options.createUbuntuDisk {
     do {
         guard let base = options.ubuntuBaseImage else { throw OptionError("--create-ubuntu-disk requires --base-image PATH") }
-        try UbuntuDisk.create(path: path, baseImage: base, rootGiB: options.ubuntuRootGiB, homeGiB: options.ubuntuHomeGiB)
+        try UbuntuDisk.create(path: path, baseImage: base, rootGiB: options.ubuntuRootGiB, homeGiB: options.ubuntuHomeGiB, overwrite: options.force)
         print("created \(path) (root \(options.ubuntuRootGiB) GiB + home \(options.ubuntuHomeGiB) GiB)")
         exit(0)
     } catch {
@@ -77,7 +77,7 @@ if let disk = options.growDisk {
     do {
         guard options.explicit.contains("--home-gib") else { throw OptionError("--grow-disk requires --home-gib N") }
         try DiskGrower.grow(DiskGrower.request(path: disk, homeGiB: options.createHomeGiB))
-        print("Disk enlarged. Start SteamOS to grow home to \(options.createHomeGiB) GiB.")
+        print("Disk enlarged. Start the VM to grow home to \(options.createHomeGiB) GiB.")
         exit(0)
     } catch {
         FileHandle.standardError.write("grow-disk: \(error)\n".data(using: .utf8)!)

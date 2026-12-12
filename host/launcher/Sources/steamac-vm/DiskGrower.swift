@@ -34,11 +34,20 @@ enum DiskGrower {
         let checked = try request(path: r.path, homeGiB: r.homeGiB)
         guard checked.diskGUID == r.diskGUID else { throw OptionError("the selected disk has changed; choose its size again", localized: String(localized: "the selected disk has changed; choose its size again")) }
         var table = try GPT.read(path: r.path)
-        let bytes = table.entries.last!.firstLBA * 512 + UInt64(r.homeGiB) * (1 << 30) + DiskLayout.mib
+        let targetSectors = UInt64(r.homeGiB) * (1 << 30) / UbuntuDisk.sector
+        let index = table.entries.count - 1
+        var home = table.entries[index]
+        home.lastLBA = home.firstLBA + targetSectors - 1
+        table.entries[index] = home
+        let bytes = (home.lastLBA + 1) * UbuntuDisk.sector + UbuntuDisk.mib
+        guard bytes / 512 > table.sectors else {
+            throw OptionError("this image already has room for that home size; start the VM to finish growing it",
+                              localized: String(localized: "this image already has room for that home size; start the VM to finish growing it"))
+        }
         guard ftruncate(fd, off_t(bytes)) == 0 else { throw OptionError("grow \(r.path): \(String(cString: strerror(errno)))") }
         table.sectors = bytes / 512
-        // Retain all partition extents and GUIDs. Relocate the backup first, then publish
-        // the primary header. The guest, not the host, owns partition/filesystem growth.
+        // Publish the larger home extent, then relocate the backup and rewrite the
+        // primary header. The guest grows ext4 itself.
         try GPT.pwriteAll(fd, table.backupBytes(), at: (table.sectors - 1 - GPT.entryArraySectors) * 512)
         guard fsync(fd) == 0 else { throw OptionError("sync \(r.path): \(String(cString: strerror(errno)))") }
         try GPT.pwriteAll(fd, table.primaryBytes(), at: 0)

@@ -6,6 +6,6 @@ if ! id munnaos >/dev/null 2>&1; then
     echo 'munnaos:munnaos' | chpasswd
 fi
 hostnamectl set-hostname munnaos 2>/dev/null || true
-systemctl enable gdm3 2>/dev/null || true
+systemctl enable gdm 2>/dev/null || true
 mkdir -p /var/lib/munnaos
 date -u +%FT%TZ > /var/lib/munnaos/firstboot-done

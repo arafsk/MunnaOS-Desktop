@@ -152,7 +152,7 @@ enum Supervisor {
                 try DiskGrower.applyPending(runDir: dir, disks: o.disks)
             } catch {
                 log("grow-disk: \(error)")
-                MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("SteamOS disk could not be grown", error.localizedDescription) }
+                MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("Disk could not be grown", error.localizedDescription) }
                 cleanup()
                 exit(1)
             }
@@ -164,7 +164,7 @@ enum Supervisor {
                 shrinkBoot = try DiskShrinker.resume(runDir: dir, disks: o.disks) == .guestPass
             } catch {
                 log("shrink-disk: \(error)")
-                MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("SteamOS disk could not be shrunk", error.localizedDescription) }
+                MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("Disk could not be shrunk", error.localizedDescription) }
                 cleanup()
                 exit(1)
             }
@@ -233,14 +233,14 @@ enum Supervisor {
                         let detail = reason.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "The shrink boot finished without fitting the filesystem to the chosen size. Check the log, free space inside SteamOS, or try again.")
                         log("shrink-disk: \(detail); starting SteamOS with the original partition table")
                         MainActor.assumeIsolated {
-                            AppBundle.alertIfLaunchedFromFinder("SteamOS disk could not be shrunk", detail)
+                            AppBundle.alertIfLaunchedFromFinder("Disk could not be shrunk", detail)
                         }
                     }
                 } catch {
                     let detail = [reason, error.localizedDescription].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
                     log("shrink-disk: \(detail)")
                     MainActor.assumeIsolated {
-                        AppBundle.alertIfLaunchedFromFinder("SteamOS disk could not be shrunk", detail)
+                        AppBundle.alertIfLaunchedFromFinder("Disk could not be shrunk", detail)
                     }
                     cleanup()
                     exit(1)

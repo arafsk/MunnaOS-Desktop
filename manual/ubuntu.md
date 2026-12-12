@@ -1,0 +1,51 @@
+# Ubuntu guest (M1)
+
+MunnaOS Desktop boots a locally built Ubuntu 26.04 LTS arm64 root filesystem.
+
+## Build
+
+```sh
+./build.sh                      # host stack, guest kernel, Ubuntu base, initramfs
+./scripts/build-image.sh desktop  # optional GDM flavour (ubuntu-desktop-minimal)
+```
+
+## Disk layout
+
+A MunnaOS disk is one GPT with two ext4 partitions:
+
+| Partition | Size | Purpose |
+|---|---|---|
+| `root` (vda1) | 32 GiB | Ubuntu base image, grown to the partition on boot |
+| `home` (vda2) | rest | user data; formatted on first boot, grown by the initramfs |
+
+The host never formats ext4. `scripts/run-ubuntu.sh` creates the sparse disk and
+copies the base image into `root`; the guest initramfs formats a blank `home`,
+runs `e2fsck` + `resize2fs` on both partitions, and `switch_root`s to systemd.
+
+## Run
+
+```sh
+./scripts/run-ubuntu.sh            # console
+./scripts/run-ubuntu.sh --desktop  # GDM (software rendering)
+./scripts/run-ubuntu.sh --reset    # recreate the disk (asks first)
+```
+
+The dev user is `munnaos` / `munnaos` (created by `munnaos-firstboot`).
+
+## Grow
+
+`Settings → Advanced → Grow Disk…` (or `--grow-disk PATH --home-gib N`) extends
+the image and the `home` partition; the next boot grows ext4.
+
+## In-app installer
+
+Arrives in M3. In M1, first launch without a disk shows a placeholder; create a
+disk with `scripts/run-ubuntu.sh --create-only` and select it in Settings.
+
+## Tests
+
+```sh
+bash scripts/test/ubuntu-boot.sh
+bash scripts/test/ubuntu-gdm.sh
+bash scripts/test/ubuntu-boot-negative.sh
+```

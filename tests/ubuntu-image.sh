@@ -19,7 +19,8 @@ grep -q '^VERSION_ID="26.04"' <<<"$os_release" || { echo "not Ubuntu 26.04"; exi
 for p in /usr/lib/systemd/systemd /usr/bin/systemctl /usr/bin/apt-get \
          /etc/NetworkManager/conf.d/munnaos.conf /etc/gdm3/custom.conf \
          /usr/local/sbin/munnaos-firstboot /etc/netplan/50-munnaos.yaml \
-         /etc/systemd/system/multi-user.target.wants/munnaos-firstboot.service; do
+         /etc/systemd/system/multi-user.target.wants/munnaos-firstboot.service \
+         /etc/systemd/system/munnaos-network-check.service; do
     "$debugfs" -R "stat $p" "$img" 2>/dev/null | grep -q 'Inode:' \
         || { echo "missing $p"; exit 1; }
 done

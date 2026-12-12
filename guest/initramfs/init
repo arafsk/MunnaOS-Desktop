@@ -17,7 +17,7 @@ export PATH
 
 log() { echo "munnaos: $*" >/dev/console; }
 fail() {
-    log "boot failed: $*"
+    log "MunnaOS boot failed: $*"
     exec /bin/sh
 }
 
@@ -46,10 +46,20 @@ done
 [ -b /dev/vda1 ] || fail "root partition /dev/vda1 did not appear"
 [ -b /dev/vda2 ] || fail "home partition /dev/vda2 did not appear"
 
-if [ "$PROVISION" = 1 ]; then
+# A blank home has no ext4 superblock magic at 0x438. Detect it rather than
+# trusting a cmdline flag: a disk created by --create-only boots later without
+# the flag and must still format home once.
+home_magic=$(dd if=/dev/vda2 bs=1 skip=1080 count=2 2>/dev/null | od -An -tx1 | tr -d ' \n')
+if [ "$PROVISION" = 1 ] || [ "$home_magic" != 53ef ]; then
     log "formatting home partition"
     /bin/e2fsprogs/mke2fs -q -F -t ext4 -L home /dev/vda2 || fail "cannot format home"
 fi
+
+# Grow home to the partition after a host-side grow (idempotent).
+rc=0
+/bin/e2fsprogs/e2fsck -pf /dev/vda2 >/dev/console 2>&1 || rc=$?
+[ $rc -lt 4 ] || fail "e2fsck on home failed ($rc)"
+/bin/e2fsprogs/resize2fs /dev/vda2 >/dev/console 2>&1 || fail "resize2fs on home failed"
 
 if [ "$RESIZE" = 1 ]; then
     log "checking and growing root filesystem"

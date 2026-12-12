@@ -55,10 +55,10 @@ enum DiskShrinker {
         guard (8...4096).contains(homeGiB) else {
             throw OptionError("home size must be 8..4096 GiB", localized: String(localized: "home size must be 8..4096 GiB"))
         }
-        guard let home = table.entries.last, home.name == "home", home.type == DiskLayout.typeHome,
+        guard let home = table.entries.last, home.name == "home",
               table.entries.dropLast().allSatisfy({ $0.lastLBA < home.firstLBA }) else {
-            throw OptionError("\(path): not a SteamOS disk with home as its last partition",
-                              localized: String(localized: "\(path): not a SteamOS disk with home as its last partition"))
+            throw OptionError("\(path): not a MunnaOS disk with home as its last partition",
+                              localized: String(localized: "\(path): not a MunnaOS disk with home as its last partition"))
         }
         try requireJournalSpace(table)
         let target = UInt64(homeGiB) * (1 << 30)
@@ -303,7 +303,7 @@ enum DiskShrinker {
         var table = try GPT.readStrict(fd: fd, path: path)
         try requireJournalSpace(table)
         guard table.diskGUID == j.diskGUID, table.sectors == j.oldSectors,
-              let home = table.entries.last, home.name == "home", home.type == DiskLayout.typeHome,
+              let home = table.entries.last, home.name == "home",
               home.firstLBA == j.homeFirstLBA else { throw diskChanged }
         let newHomeLast = j.newSectors - DiskLayout.mib / 512 - 1
         guard newHomeLast < home.lastLBA else { throw diskChanged }

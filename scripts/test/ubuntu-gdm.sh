@@ -27,15 +27,20 @@ pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 
 for _ in $(seq 1 240); do
-    if grep -qE 'gnome-shell|gdm|Reached target graphical' "$LOG" 2>/dev/null; then
-        sleep 5
-        kill -USR1 "$pid" 2>/dev/null || true
-        sleep 2
-        if [[ -s $FRAME ]]; then
-            echo "ubuntu-gdm: PASS (desktop reached, frame $(sips -g pixelWidth -g pixelHeight "$FRAME" 2>/dev/null | tail -2 | tr -d ' ' | tr '\n' ' '))"
-        else
-            echo "ubuntu-gdm: PASS (desktop reached; no frame dumped)"
+    if grep -q 'gdm-greeter' "$LOG" 2>/dev/null; then
+        sleep 20
+        for _ in $(seq 1 60); do
+            kill -USR1 "$pid" 2>/dev/null || true
+            sleep 1
+            [[ $(wc -c < "$FRAME" 2>/dev/null | tr -d " ") -ge 20000 ]] && break
+        done
+        bytes=$(wc -c < "$FRAME" 2>/dev/null | tr -d " " || echo 0)
+        if [[ $bytes -lt 20000 ]]; then
+            echo "ubuntu-gdm: FAIL (no usable greeter frame; ${bytes} bytes)"
+            tail -30 "$LOG"
+            exit 1
         fi
+        echo "ubuntu-gdm: PASS (gnome-shell, frame ${bytes} bytes, $(sips -g pixelWidth -g pixelHeight "$FRAME" 2>/dev/null | tail -2 | tr -d ' ' | tr '\n' ' '))"
         exit 0
     fi
     if grep -q 'MunnaOS boot failed' "$LOG" 2>/dev/null; then

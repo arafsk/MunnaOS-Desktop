@@ -149,6 +149,7 @@ struct Options {
     var ubuntuBaseImage: String?
     var ubuntuRootGiB = 32
     var ubuntuHomeGiB = 64
+    var force = false
     var selftestMetalCache = false
     /// --no-crash-reports / STEAMAC_SENTRY=0: no Sentry for this run (CrashReporting).
     var noCrashReports = false
@@ -280,6 +281,7 @@ struct Options {
                            image and exit (no VM)
       --ubuntu-root-gib N  root partition size in GiB (default 32)
       --ubuntu-home-gib N  home partition size in GiB (default 64)
+      --force              replace an existing --create-ubuntu-disk target
       --grow-disk PATH     grow an existing disk's home capacity to --home-gib N (grow only).
                            The VM must be stopped; partition and filesystem grow on its next boot.
       --shrink-disk PATH   shrink home capacity to --home-gib N (VM stopped). Refuses when used
@@ -471,6 +473,7 @@ struct Options {
             case "--ubuntu-home-gib":
                 guard let n = Int(try value(a)), n >= 8, n <= 4096 else { throw OptionError("--ubuntu-home-gib must be 8..4096") }
                 o.ubuntuHomeGiB = n
+            case "--force": o.force = true
             case "--grow-disk": o.growDisk = try value(a)
             case "--shrink-disk": o.shrinkDisk = try value(a)
             case "--home-gib": o.createHomeGiB = try int(a)
