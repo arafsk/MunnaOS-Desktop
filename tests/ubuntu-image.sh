@@ -16,8 +16,14 @@ fi
 
 os_release=$("$debugfs" -R 'cat /usr/lib/os-release' "$img" 2>/dev/null)
 grep -q '^VERSION_ID="26.04"' <<<"$os_release" || { echo "not Ubuntu 26.04"; exit 1; }
-for p in /usr/lib/systemd/systemd /usr/bin/systemctl /usr/bin/apt-get; do
+for p in /usr/lib/systemd/systemd /usr/bin/systemctl /usr/bin/apt-get \
+         /etc/NetworkManager/conf.d/munnaos.conf /etc/gdm3/custom.conf \
+         /usr/local/sbin/munnaos-firstboot /etc/netplan/50-munnaos.yaml \
+         /etc/systemd/system/multi-user.target.wants/munnaos-firstboot.service; do
     "$debugfs" -R "stat $p" "$img" 2>/dev/null | grep -q 'Inode:' \
         || { echo "missing $p"; exit 1; }
 done
+fstab=$("$debugfs" -R 'cat /etc/fstab' "$img" 2>/dev/null)
+grep -q 'LABEL=home' <<<"$fstab" || { echo "fstab lacks home"; exit 1; }
+grep -q 'LABEL=munnaos-root' <<<"$fstab" || { echo "fstab lacks root"; exit 1; }
 echo "ubuntu-base: ok"

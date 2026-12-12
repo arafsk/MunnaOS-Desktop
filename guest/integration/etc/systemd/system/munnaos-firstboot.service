@@ -1,0 +1,12 @@
+[Unit]
+Description=MunnaOS first boot
+After=network.target
+ConditionPathExists=!/var/lib/munnaos/firstboot-done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/munnaos-firstboot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -58,7 +58,7 @@ chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin
 chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin \
     apt-get install -y --no-install-recommends \
         systemd-sysv udev dbus netplan.io network-manager iproute2 iputils-ping \
-        e2fsprogs ca-certificates tzdata locales console-setup keyboard-configuration
+        e2fsprogs ca-certificates tzdata locales console-setup keyboard-configuration passwd sudo
 chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive apt-get clean
 rm -rf "$ST/var/lib/apt/lists"/*
 umount "$ST/dev"

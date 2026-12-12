@@ -1,0 +1,2 @@
+LABEL=munnaos-root /     ext4 defaults,noatime 0 1
+LABEL=home         /home ext4 defaults,noatime 0 2
