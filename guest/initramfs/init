@@ -48,15 +48,15 @@ done
 
 if [ "$PROVISION" = 1 ]; then
     log "formatting home partition"
-    mke2fs -q -F -t ext4 -L home /dev/vda2 || fail "cannot format home"
+    /bin/e2fsprogs/mke2fs -q -F -t ext4 -L home /dev/vda2 || fail "cannot format home"
 fi
 
 if [ "$RESIZE" = 1 ]; then
     log "checking and growing root filesystem"
     rc=0
-    e2fsck -pf /dev/vda1 >/dev/console 2>&1 || rc=$?
+    /bin/e2fsprogs/e2fsck -pf /dev/vda1 >/dev/console 2>&1 || rc=$?
     [ $rc -lt 4 ] || fail "e2fsck on root failed ($rc)"
-    resize2fs /dev/vda1 >/dev/console 2>&1 || fail "resize2fs on root failed"
+    /bin/e2fsprogs/resize2fs /dev/vda1 >/dev/console 2>&1 || fail "resize2fs on root failed"
 fi
 
 mount -o rw /dev/vda1 /newroot || fail "cannot mount root"

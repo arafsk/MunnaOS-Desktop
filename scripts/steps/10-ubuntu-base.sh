@@ -57,7 +57,7 @@ trap 'umount "$ST/dev" 2>/dev/null || true; umount "$ST/proc" 2>/dev/null || tru
 chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin \
     apt-get update
 chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin \
-    apt-get install -y --no-install-recommends \
+    apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confold \
         systemd-sysv udev dbus netplan.io network-manager iproute2 iputils-ping \
         e2fsprogs ca-certificates tzdata locales console-setup keyboard-configuration passwd sudo \
         ${UBUNTU_PACKAGES:-}

@@ -17,7 +17,8 @@ done
 rm -f "$IMG" "$LOG"
 "$VM" --create-ubuntu-disk "$IMG" --base-image "$BASE" --ubuntu-root-gib 32 --ubuntu-home-gib 8 >/dev/null
 
-"$VM" --kernel "$KERNEL" --initrd "$INITRD" --disk "$IMG" --headless \
+PORT=$((2200 + $$ % 500))
+"$VM" --kernel "$KERNEL" --initrd "$INITRD" --disk "$IMG" --headless --ssh-port "$PORT" \
     --log "$LOG" --cmdline "console=hvc0 loglevel=4 rootwait root=/dev/vda1 rw munnaos.provision=1" \
     >/tmp/munnaos-boot-stderr.log 2>&1 &
 pid=$!

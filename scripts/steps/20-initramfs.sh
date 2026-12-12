@@ -57,10 +57,11 @@ ln -s bin "$ST/sbin"
 install -m 0755 /src/guest/initramfs/init "$ST/init"
 mknod -m 0600 "$ST/dev/console" c 5 1
 mknod -m 0666 "$ST/dev/null" c 1 3
+# Private path: busybox ships an mke2fs applet that would shadow these names.
+mkdir -p "$ST/bin/e2fsprogs"
 for t in "$E2FS/mke2fs" "$E2FS/e2fsck" "$E2FS/resize2fs"; do
-    rm -f "$ST/bin/${t##*/}"
-    install -m 0755 "$t" "$ST/bin/${t##*/}"
-    strip "$ST/bin/${t##*/}"
+    install -m 0755 "$t" "$ST/bin/e2fsprogs/${t##*/}"
+    strip "$ST/bin/e2fsprogs/${t##*/}"
 done
 install -m 0644 /etc/mke2fs.conf "$ST/etc/mke2fs.conf"
 
@@ -68,7 +69,7 @@ for a in sh mount umount switch_root sleep mkdir cat echo test true sync powerof
     [[ -e $ST/bin/$a ]] || { echo "busybox lacks applet $a" >&2; exit 1; }
 done
 for t in mke2fs e2fsck resize2fs; do
-    [[ -x $ST/bin/$t ]] || { echo "missing $t" >&2; exit 1; }
+    [[ -x $ST/bin/e2fsprogs/$t ]] || { echo "missing e2fsprogs/$t" >&2; exit 1; }
 done
 "$ST/bin/sh" -n "$ST/init"
 
