@@ -52,7 +52,7 @@ enum ProvisionSelfTest {
             let executables = contents.appendingPathComponent("MacOS")
             try fm.createDirectory(at: resources, withIntermediateDirectories: true)
             try fm.createDirectory(at: executables, withIntermediateDirectories: true)
-            let info = ["CFBundleIdentifier": "es.fxgam.steamac.fixture", "CFBundleExecutable": "fixture",
+            let info = ["CFBundleIdentifier": "com.arafsk.munnaos.fixture", "CFBundleExecutable": "fixture",
                         "CFBundlePackageType": "APPL", "CFBundleVersion": "1"]
             try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
                 .write(to: contents.appendingPathComponent("Info.plist"))
@@ -111,7 +111,7 @@ enum ProvisionSelfTest {
             guard chmod(helper.path, 0o700) == 0 else { throw OptionError("chmod usable desync fixture") }
             check(try DiskCreator.requireDesync(bundleURL: bundle) == helper.path,
                   "usable bundled desync is found without developer-tree fallback")
-            check(AppBundle.isTranslocated(URL(fileURLWithPath: "/private/var/folders/test/AppTranslocation/id/d/FX Steam Launcher.app"))
+            check(AppBundle.isTranslocated(URL(fileURLWithPath: "/private/var/folders/test/AppTranslocation/id/d/MunnaOS Desktop.app"))
                   && !AppBundle.isTranslocated(URL(fileURLWithPath: "/Applications/NotAppTranslocation.app")),
                   "translocation diagnostic uses an exact path component")
             try fm.removeItem(at: resources)
@@ -124,7 +124,7 @@ enum ProvisionSelfTest {
             check(absentBundle.diagnostics["bundle_presence"] == "missing"
                   && absentBundle.diagnostics["contents_presence"] == "missing"
                   && absentBundle.diagnostics["resources_presence"] == "missing"
-                  && absentBundle.localizedDescription.contains(String(localized: "Quit FX Steam Launcher completely before replacing or moving it, then open the copy in Applications.")),
+                  && absentBundle.localizedDescription.contains(String(localized: "Quit MunnaOS Desktop completely before replacing or moving it, then open the copy in Applications.")),
                   "moved/deleted app preserves parent-directory evidence and tells the user to quit and reopen (STEAMAC-AE)")
         }
         // hvc0 is available before fx.progress (the initramfs can fail before the agent starts).
@@ -756,7 +756,7 @@ enum ProvisionSelfTest {
             let back = try GPT.read(path: tmp)
             check(back == table, "GPT write/read round trip (CRCs, backup = primary)")
             check(AppBundle.isDiskImage(tmp), "SteamOS GPT accepted regardless of file name")
-            let domain = "es.fxgam.steamac.selftest-disk-\(UUID().uuidString)"
+            let domain = "com.arafsk.munnaos.selftest-disk-\(UUID().uuidString)"
             let previousDomain = getenv("STEAMAC_DEFAULTS_DOMAIN").map { String(cString: $0) }
             setenv("STEAMAC_DEFAULTS_DOMAIN", domain, 1)
             let settings = LauncherSettings()

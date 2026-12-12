@@ -130,10 +130,10 @@ final class Gvproxy {
     struct NoSpace: LocalizedError, CustomStringConvertible {
         let path: String
         var description: String {
-            "Cannot create the VM's network socket \(path): no space left on the Mac's startup disk. Free some space on the startup disk, then start FX Steam Launcher again."
+            "Cannot create the VM's network socket \(path): no space left on the Mac's startup disk. Free some space on the startup disk, then start MunnaOS Desktop again."
         }
         var errorDescription: String? {
-            String(localized: "Cannot create the VM's network socket \(path): no space left on the Mac's startup disk. Free some space on the startup disk, then start FX Steam Launcher again.")
+            String(localized: "Cannot create the VM's network socket \(path): no space left on the Mac's startup disk. Free some space on the startup disk, then start MunnaOS Desktop again.")
         }
     }
 

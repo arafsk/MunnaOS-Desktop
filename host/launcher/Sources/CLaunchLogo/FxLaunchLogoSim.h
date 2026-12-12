@@ -31,7 +31,7 @@ typedef enum FxLogoSparkStyle
     /// Непрерывное направление, дёргается каждый шаг — рваные молнии.
     FxLogoSparkRagged = 3,
     /// Continuous direction under gravity: sparks fly out, arc over and fall, bouncing off the floor
-    /// (FX Steam Launcher).
+    /// (MunnaOS Desktop).
     FxLogoSparkGravity = 4,
 } FxLogoSparkStyle;
 

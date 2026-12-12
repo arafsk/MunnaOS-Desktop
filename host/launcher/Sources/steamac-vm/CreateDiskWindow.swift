@@ -403,7 +403,7 @@ private struct WelcomeStep: View {
             }
             .frame(width: 84, height: 84)
             .shadow(color: Palette.accent.opacity(0.35), radius: 24, y: 6)
-            StepHeader(title: String(localized: "Welcome to FX Steam Launcher"),
+            StepHeader(title: String(localized: "Welcome to MunnaOS Desktop"),
                        subtitle: String(localized: "Play your Steam library on Valve's SteamOS, running in a lightweight virtual machine on your Mac. First, it needs a SteamOS disk."))
             if !model.settings.diskImage.isEmpty {
                 HStack(alignment: .top, spacing: 10) {
@@ -438,7 +438,7 @@ private struct WelcomeStep: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 4)
             } label: {
-                Text("Where FX Steam Launcher looked for a disk")
+                Text("Where MunnaOS Desktop looked for a disk")
             }
             .font(.system(size: 11.5))
             .foregroundStyle(.secondary)
@@ -812,7 +812,7 @@ final class CreateDiskWindowController: NSObject, NSWindowDelegate {
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 620, height: 680),
                           styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
         super.init()
-        window.title = firstRun ? String(localized: "Welcome to FX Steam Launcher") : String(localized: "Create SteamOS Disk")
+        window.title = firstRun ? String(localized: "Welcome to MunnaOS Desktop") : String(localized: "Create SteamOS Disk")
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isMovableByWindowBackground = true

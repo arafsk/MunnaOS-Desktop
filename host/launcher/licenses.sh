@@ -344,7 +344,7 @@ if own_docs:
     add('steamac', '2026', 'Apache-2.0', res + '/licenses',
         'https://github.com/fxgl/steamac', own_docs)
 
-index = ['Third-party license notices for FX Steam Launcher',
+index = ['Third-party license notices for MunnaOS Desktop',
          'Each listed directory contains the upstream license, copyright and notice files for this component.',
          'The SteamOS root filesystem acquired by the launcher is distributed separately by Valve.', '']
 for name, version, license_id, location, url in sorted(entries):

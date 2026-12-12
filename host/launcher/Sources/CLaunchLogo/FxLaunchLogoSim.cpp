@@ -88,7 +88,7 @@ constexpr float SmoothSplitMin = 0.35f;      // половина угла биф
 constexpr float SmoothSplitMax = 0.8f;
 constexpr float RaggedSplitMin = 0.5f;
 constexpr float RaggedSplitMax = 1.2f;
-// Gravity style (FX Steam Launcher): speed in cells per spark step (60 Hz), pull towards the bottom.
+// Gravity style (MunnaOS Desktop): speed in cells per spark step (60 Hz), pull towards the bottom.
 constexpr float GravityPerStep = 0.045f;
 constexpr float GravityMaxSpeed = 4.0f;
 constexpr float GravityBounce = 0.55f;      // speed kept after hitting the floor or a letter

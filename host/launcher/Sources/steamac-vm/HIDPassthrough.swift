@@ -236,7 +236,7 @@ final class HIDPassthrough {
         didSet { if needsInputMonitoring != oldValue { onPermissionNeededChange?(needsInputMonitoring) } }
     }
     var onPermissionNeededChange: ((Bool) -> Void)?
-    private let io = DispatchQueue(label: "es.fxgam.steamac.hid-passthrough")
+    private let io = DispatchQueue(label: "com.arafsk.munnaos.hid-passthrough")
     private var failedOpenCount = 0
     private var loggedOpenFailures = false
 

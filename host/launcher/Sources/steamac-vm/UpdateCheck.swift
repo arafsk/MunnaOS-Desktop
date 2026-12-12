@@ -649,7 +649,7 @@ struct UpdateView: View {
                         Button("Cancel") { actions.dismiss() }.keyboardShortcut(.cancelAction)
                     }
                 case .available(let r, let current):
-                    Text("FX Steam Launcher \(r.versionString) is available — you have \(current)")
+                    Text("MunnaOS Desktop \(r.versionString) is available — you have \(current)")
                         .font(.headline)
                         .fixedSize(horizontal: false, vertical: true)
                     if let subtitle = subtitle(r) {
@@ -678,7 +678,7 @@ struct UpdateView: View {
                     }
                 case .upToDate(let current, let note):
                     Text("You're up to date").font(.headline)
-                    Text("FX Steam Launcher \(current) is the newest version available.")
+                    Text("MunnaOS Desktop \(current) is the newest version available.")
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if let note {
@@ -694,7 +694,7 @@ struct UpdateView: View {
                     Text("Couldn't check for updates").font(.headline)
                     failure(message)
                 case .downloading(let r, let received, let expected):
-                    Text("Downloading FX Steam Launcher \(r.versionString)…").font(.headline)
+                    Text("Downloading MunnaOS Desktop \(r.versionString)…").font(.headline)
                     if expected > 0 {
                         ProgressView(value: Double(min(received, expected)), total: Double(expected)).progressViewStyle(.linear)
                         Text("\(bytes(received)) of \(bytes(expected))").font(.caption).foregroundStyle(.secondary)
@@ -710,15 +710,15 @@ struct UpdateView: View {
                         Button("Hide") { actions.dismiss() }.keyboardShortcut(.defaultAction)
                     }
                 case .preparing(let r, let progress):
-                    Text("Preparing FX Steam Launcher \(r.versionString)…").font(.headline)
+                    Text("Preparing MunnaOS Desktop \(r.versionString)…").font(.headline)
                     ProgressView(value: progress).progressViewStyle(.linear)
                     HStack {
                         Spacer()
                         Button("Hide") { actions.dismiss() }.keyboardShortcut(.defaultAction)
                     }
                 case .ready(let r):
-                    Text("FX Steam Launcher \(r.versionString) is ready to install").font(.headline)
-                    Text("Install and Relaunch shuts SteamOS down cleanly (as Shut Down SteamOS does), installs the update and opens FX Steam Launcher again. Install on Quit installs it when you quit FX Steam Launcher or SteamOS restarts.")
+                    Text("MunnaOS Desktop \(r.versionString) is ready to install").font(.headline)
+                    Text("Install and Relaunch shuts SteamOS down cleanly (as Shut Down SteamOS does), installs the update and opens MunnaOS Desktop again. Install on Quit installs it when you quit MunnaOS Desktop or SteamOS restarts.")
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack {
@@ -727,8 +727,8 @@ struct UpdateView: View {
                         Button("Install and Relaunch") { actions.installNow() }.keyboardShortcut(.defaultAction)
                     }
                 case .installing(let r):
-                    Text("Installing FX Steam Launcher \(r.versionString)…").font(.headline)
-                    Text("SteamOS is shutting down. FX Steam Launcher opens again once the update is installed.")
+                    Text("Installing MunnaOS Desktop \(r.versionString)…").font(.headline)
+                    Text("SteamOS is shutting down. MunnaOS Desktop opens again once the update is installed.")
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack {

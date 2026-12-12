@@ -41,7 +41,7 @@ if [[ ${1:-} == --local ]]; then
     shift 2
 fi
 [[ -x $SPARKLE_BIN/generate_appcast ]] || die "missing $SPARKLE_BIN (run host/launcher/build.sh)"
-app="$DIST/FX Steam Launcher.app"
+app="$DIST/MunnaOS Desktop.app"
 [[ -d $app ]] || die "missing $app (run host/launcher/dist.sh)"
 plist="$app/Contents/Info.plist"
 version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")
@@ -71,7 +71,7 @@ else
     dir="$OUT/updates-local"
     prefix=$local_prefix
     mkdir -p "$dir"
-    printf '## FX Steam Launcher %s\n\nLocal test feed.\n' "$version" >"$dir/$notes"
+    printf '## MunnaOS Desktop %s\n\nLocal test feed.\n' "$version" >"$dir/$notes"
 fi
 rm -f "$dir/$dmg_name"
 cp -c "$dmg" "$dir/$dmg_name" 2>/dev/null || cp "$dmg" "$dir/$dmg_name"
@@ -119,9 +119,9 @@ PY
     rm -f "$before"
 fi
 
-# Deltas: "FX Steam Launcher<new>-<old>.delta" -> "FX.Steam.Launcher<new>-<old>.delta".
+# Deltas: "MunnaOS Desktop<new>-<old>.delta" -> "FX.Steam.Launcher<new>-<old>.delta".
 deltas=()
-for d in "$dir/FX Steam Launcher$version-"*.delta; do
+for d in "$dir/MunnaOS Desktop$version-"*.delta; do
     [[ -e $d ]] || continue
     base=$(basename "$d")
     dotted=${base// /.}

@@ -18,7 +18,7 @@ enum OverlayPreview {
         let presenter = Presenter(display: display, renderer: renderer)
         display.sink = presenter
         let W = o.displayWidth, H = o.displayHeight
-        let wc = WindowController(title: "FX Steam Launcher — boot preview", width: W, height: H, renderer: renderer,
+        let wc = WindowController(title: "MunnaOS Desktop — boot preview", width: W, height: H, renderer: renderer,
                                   inputs: nil, mouseMode: .auto)
         presenter.view = wc.view
         wc.onCloseRequest = { exit(0) }

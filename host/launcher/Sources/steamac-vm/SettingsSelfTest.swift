@@ -16,7 +16,7 @@ import SwiftUI
 enum SettingsSelfTest {
     /// Use a private preferences domain, like ProvisionSelfTest's disk-selection checks.
     private static func sharedLibrarySelfCheck() -> [String] {
-        let domain = "es.fxgam.steamac.selftest-share-library-\(UUID().uuidString)"
+        let domain = "com.arafsk.munnaos.selftest-share-library-\(UUID().uuidString)"
         let previousDomain = getenv("STEAMAC_DEFAULTS_DOMAIN").map { String(cString: $0) }
         setenv("STEAMAC_DEFAULTS_DOMAIN", domain, 1)
         let settings = LauncherSettings()

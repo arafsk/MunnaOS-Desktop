@@ -166,7 +166,7 @@ enum OverlaySelfTest {
         exit(0)
     }
 
-    static let windowTitleForTest = "FX Steam Launcher"
+    static let windowTitleForTest = "MunnaOS Desktop"
 
     private static func captureIntro(_ overlay: OverlayView, in outDir: String) -> [String] {
         guard let capture = overlay.makeIntroCapture() else { return ["intro: no GPU launch effect"] }
