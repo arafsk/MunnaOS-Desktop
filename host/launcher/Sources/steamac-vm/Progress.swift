@@ -125,6 +125,7 @@ final class BootProgress {
     var onProfilesOK: ((_ hash: String, _ pending: Bool) -> Void)?
 
     private var sawConsole = false
+    private var consoleReady = false
     private var okLines = 0
     private var stopLines = 0
     private var hostRequestedPowerOff = false
@@ -176,6 +177,14 @@ final class BootProgress {
             shutdownConsoleLine(line)
             return
         }
+        if !consoleReady, !isShrinking,
+           line.contains("Graphical Interface")
+           || line.contains("Multi-User System")
+           || line.contains("munnaos login:") {
+            consoleReady = true
+            log("boot: ready (console)")
+            onReady?()
+        }
         guard state.phase == .boot else { return }
         guard state.stageId != "boot-failed" else { return }
         if let fatal = line.range(of: "MunnaOS boot failed: ") ?? line.range(of: "steamac-init: FATAL: ") {
@@ -197,8 +206,8 @@ final class BootProgress {
         } else if line.contains("Welcome to SteamOS") || line.contains("Welcome to Ubuntu") {
             okLines = 0
             set(stage: "systemd", title: "Starting Ubuntu services…", localizedTitle: String(localized: "Starting Ubuntu services…"), percent: 0)
-        } else if line.contains("Reached target Graphical Interface") {
-            set(stage: "graphical", title: "Starting Steam session…", localizedTitle: String(localized: "Starting Steam session…"), percent: 0, indeterminate: true)
+        } else if line.contains("Graphical Interface") {
+            set(stage: "graphical", title: "Starting the desktop…", localizedTitle: String(localized: "Starting the desktop…"), percent: 0, indeterminate: true)
         } else if state.stageId == "systemd", let text = BootProgress.okText(line) {
             okLines += 1
             // ~120 [ OK ] lines on a SteamOS boot; approach 95% of the stage asymptotically.

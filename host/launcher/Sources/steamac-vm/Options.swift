@@ -21,7 +21,7 @@ enum MouseMode: String {
 struct Options {
     var kernel: String = ""
     var initrd: String?
-    var cmdline = "console=hvc0 loglevel=4 rootwait"
+    var cmdline = "console=hvc0 loglevel=4 rootwait root=/dev/vda1 rw"
     var disks: [DiskSpec] = []
     /// --share DIR / Settings > Advanced "Shared folder": a Mac folder exposed to the guest as the
     /// virtio-fs device tagged `Options.shareTag` (VM.init). nil = no share.

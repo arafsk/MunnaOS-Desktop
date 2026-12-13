@@ -22,6 +22,15 @@ The host never formats ext4. `scripts/run-ubuntu.sh` creates the sparse disk and
 copies the base image into `root`; the guest initramfs formats a blank `home`,
 runs `e2fsck` + `resize2fs` on both partitions, and `switch_root`s to systemd.
 
+## Use it today
+
+```sh
+./scripts/use-today.sh
+```
+
+Creates the disk in Application Support (where the app looks) and opens the app;
+log in as `munnaos` / `munnaos`.
+
 ## Run
 
 ```sh

@@ -20,6 +20,21 @@ on Apple silicon.
 - Window, input, audio, clipboard, shared folder and disk management from the
   engine; SteamOS installation, RAUC, A/B slots and Valve image handling removed.
 
+## Use it today (dev preview)
+
+```sh
+./scripts/use-today.sh
+```
+
+It prepares a 32 GiB-root / 32 GiB-home disk at
+`~/Library/Application Support/com.arafsk.munnaos/munnaos.img` from the desktop
+image and opens **MunnaOS Desktop**. Log in as **munnaos / munnaos**.
+
+Requires `work/out/Image`, `work/out/initramfs.cpio.gz`,
+`work/out/munnaos-desktop.img` and the app bundle (see *Build and run*).
+Rendering is software (llvmpipe) until M2; the window, keyboard, mouse, audio,
+clipboard and disk are live.
+
 ## Requirements
 
 - Apple silicon Mac, macOS 15 or newer.

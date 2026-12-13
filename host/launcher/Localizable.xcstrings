@@ -6396,23 +6396,8 @@
         }
       }
     },
-    "Starting Steam session…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запуск сеанса Steam…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在启动 Steam 会话…"
-          }
-        }
-      }
-    },
     "Starting Ubuntu services…": {},
+    "Starting the desktop…": {},
     "Starting virtual machine…": {
       "localizations": {
         "ru": {
