@@ -3,10 +3,10 @@
 A macOS app that runs a full Ubuntu LTS desktop in a lightweight virtual machine
 on Apple silicon.
 
-> **Status: M1 — Ubuntu boots.** The inheriting engine now boots a locally built
-> Ubuntu 26.04 root filesystem to a console and to GDM (software rendering). The
-> in-app installer, first-boot desktop setup, Venus acceleration and reset flow
-> are M2–M3. Use the dev scripts below until then.
+> **Status: M2 — accelerated desktop.** Ubuntu 26.04 boots to GDM and GNOME runs
+> on the Mac's GPU through Venus (zink → patched Venus ICD → MoltenVK). The
+> in-app installer, first-boot desktop setup and reset flow are M3. Use the dev
+> scripts below until then.
 
 ## What works in M1
 
@@ -17,6 +17,9 @@ on Apple silicon.
 - Boot through the host-provided kernel and a minimal initramfs
   (mount → grow root → switch_root to systemd) with a recovery shell on failure.
 - A dev desktop flavour with `ubuntu-desktop-minimal` reaching GDM.
+- **Acceleration (M2):** GNOME on zink over `Virtio-GPU Venus (Apple M6)`;
+  Ubuntu's Mesa stays in place, only the Venus ICD is replaced (Mesa 26.3.0-devel
+  + venus-protocol 1.1.3, the host's pair). llvmpipe remains the fallback.
 - Window, input, audio, clipboard, shared folder and disk management from the
   engine; SteamOS installation, RAUC, A/B slots and Valve image handling removed.
 
@@ -46,8 +49,9 @@ clipboard and disk are live.
 ## Build and run
 
 ```sh
-./build.sh                      # host stack + guest kernel + Ubuntu base image + initramfs
-./scripts/build-image.sh desktop  # optional: 16 GiB GDM flavour (about 1.5 GB of packages)
+./build.sh                        # host stack + guest kernel + Ubuntu base + initramfs
+./guest/mesa/build.sh fetch aarch64  # patched Venus ICD for the desktop flavour
+./scripts/build-image.sh desktop  # 16 GiB GDM flavour (about 1.5 GB of packages)
 
 ./scripts/run-ubuntu.sh           # console VM
 ./scripts/run-ubuntu.sh --desktop # GDM VM
@@ -65,6 +69,7 @@ bash tests/ubuntu-image.sh          # base image contents
 bash scripts/test/kernel-config.sh  # Ubuntu/snap kernel requirements
 bash scripts/test/ubuntu-boot.sh    # boot to a login prompt
 bash scripts/test/ubuntu-gdm.sh     # desktop flavour reaches GDM
+bash scripts/test/ubuntu-venus.sh   # a Virtio Venus device is present
 ```
 
 ## Design and plan

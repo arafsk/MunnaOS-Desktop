@@ -46,6 +46,26 @@ The dev user is `munnaos` / `munnaos` (created by `munnaos-firstboot`).
 `Settings → Advanced → Grow Disk…` (or `--grow-disk PATH --home-gib N`) extends
 the image and the `home` partition; the next boot grows ext4.
 
+## Acceleration (M2)
+
+The desktop image ships the patched Venus ICD from `guest/mesa`:
+
+```sh
+./guest/mesa/build.sh fetch aarch64
+./scripts/build-image.sh desktop
+```
+
+The ICD lives at `/opt/munnaos/mesa/lib/libvulkan_virtio.so`; Ubuntu's Mesa,
+EGL and zink remain in place. `VK_ICD_FILENAMES` selects it and
+`MESA_LOADER_DRIVER_OVERRIDE=zink` puts GNOME on Venus. `scripts/test/ubuntu-venus.sh`
+prints `Virtio-GPU Venus (Apple M6)` / `driverName = venus`.
+
+A disk created before M2 keeps its old image; recreate it (`./scripts/run-ubuntu.sh --reset`)
+after rebuilding the desktop image.
+
+Fallback: remove `/usr/share/vulkan/icd.d/99_munnaos_venus.json` and
+`/etc/environment.d/90-munnaos-gpu.conf`; GNOME returns to llvmpipe and still boots.
+
 ## In-app installer
 
 Arrives in M3. In M1, first launch without a disk shows a placeholder; create a
