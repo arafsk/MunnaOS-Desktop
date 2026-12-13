@@ -50,14 +50,23 @@ if ! DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
 fi
 
 log "80 Configuring"
-id "$user" >/dev/null 2>&1 || useradd -m -s /bin/bash "$user"
-echo "$user:$password" | chpasswd
-[ -n "$hostname" ] && hostnamectl set-hostname "$hostname"
-[ -n "$timezone" ] && timedatectl set-timezone "$timezone"
-[ -n "$keymap" ] && localectl set-x11-keymap "$keymap" 2>/dev/null || true
-[ -n "$locale" ] && update-locale LANG="$locale"
-[ -n "$marker" ] && printf '%s\n' "$marker" > "/home/$user/reset-marker" && chown "$user:$user" "/home/$user/reset-marker"
-systemctl enable gdm >/dev/null 2>&1 || true
+if ! id "$user" >/dev/null 2>&1; then
+    if [ -d "/home/$user" ]; then
+        useradd -M -d "/home/$user" -s /bin/bash "$user" || fail "useradd"
+    else
+        useradd -m -s /bin/bash "$user" || fail "useradd"
+    fi
+fi
+echo "$user:$password" | chpasswd || fail "chpasswd"
+if [ -n "$hostname" ]; then hostnamectl set-hostname "$hostname" || log "warn hostname"; fi
+if [ -n "$timezone" ]; then timedatectl set-timezone "$timezone" || log "warn timezone"; fi
+if [ -n "$keymap" ]; then localectl set-x11-keymap "$keymap" 2>/dev/null || log "warn keymap"; fi
+if [ -n "$locale" ]; then update-locale LANG="$locale" || log "warn locale"; fi
+if [ -n "$marker" ]; then
+    printf '%s\n' "$marker" > "/home/$user/reset-marker" && chown "$user:$user" "/home/$user/reset-marker" \
+        || log "warn marker"
+fi
+systemctl enable gdm >/dev/null 2>&1 || log "warn gdm enable"
 rm -f "$cfg"
 
 log "95 Finalizing"
