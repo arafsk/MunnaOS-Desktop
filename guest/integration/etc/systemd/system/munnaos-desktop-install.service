@@ -1,0 +1,14 @@
+[Unit]
+Description=MunnaOS desktop install
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/dev/vdb
+ConditionPathExists=!/var/lib/munnaos/desktop-installed
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/munnaos-desktop-install
+TimeoutStartSec=infinity
+
+[Install]
+WantedBy=multi-user.target

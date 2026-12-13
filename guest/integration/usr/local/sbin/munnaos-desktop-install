@@ -1,0 +1,64 @@
+#!/bin/sh
+# First boot with a config disk: install the Ubuntu desktop, create the user,
+# enable GDM, mark the image installed and reboot.
+set -eu
+log() { echo "munnaos-install: $*" > /dev/console; }
+fail() { log "failed $*"; exit 1; }
+
+MARK=/var/lib/munnaos/desktop-installed
+[ -e "$MARK" ] && exit 0
+
+log "5 Preparing"
+. /etc/os-release
+SUITE=$VERSION_CODENAME
+rm -f /etc/apt/sources.list.d/*
+cat > /etc/apt/sources.list <<LIST
+deb http://archive.ubuntu.com/ubuntu $SUITE main restricted universe multiverse
+deb http://archive.ubuntu.com/ubuntu $SUITE-updates main restricted universe multiverse
+deb http://security.ubuntu.com/ubuntu $SUITE-security main restricted universe multiverse
+LIST
+ok=0
+for _ in 1 2 3; do
+    apt-get update && ok=1 && break
+    sleep 5
+done
+[ "$ok" = 1 ] || fail "apt update"
+
+log "30 Installing desktop"
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    ubuntu-desktop-minimal mesa-vulkan-drivers vulkan-tools mesa-utils mesa-utils-extra \
+    || fail "desktop packages"
+
+log "80 Configuring"
+cfg=/run/munnaos-config.json
+if [ -b /dev/vdb ]; then
+    magic=$(dd if=/dev/vdb bs=1 count=8 2>/dev/null || true)
+    if [ "$magic" = "MUNNAOS1" ]; then
+        len=$(dd if=/dev/vdb bs=1 skip=8 count=4 2>/dev/null | od -An -tu4 --endian=big | tr -d ' ')
+        case $len in ''|*[!0-9]*) fail "config length" ;; esac
+        [ "$len" -gt 0 ] && [ "$len" -lt 1048576 ] || fail "config length"
+        dd if=/dev/vdb bs=1 skip=12 count="$len" 2>/dev/null > "$cfg" || fail "config read"
+    fi
+fi
+[ -s "$cfg" ] || fail "no config"
+j() { jq -r --arg k "$1" '.[$k] // empty' "$cfg"; }
+user=$(j user); password=$(j password); hostname=$(j hostname)
+timezone=$(j timezone); keymap=$(j keymap); locale=$(j locale); marker=$(j test_marker)
+[ -n "$user" ] && [ -n "$password" ] || fail "config user/password"
+
+id "$user" >/dev/null 2>&1 || useradd -m -s /bin/bash "$user"
+echo "$user:$password" | chpasswd
+[ -n "$hostname" ] && hostnamectl set-hostname "$hostname"
+[ -n "$timezone" ] && timedatectl set-timezone "$timezone"
+[ -n "$keymap" ] && localectl set-x11-keymap "$keymap" 2>/dev/null || true
+[ -n "$locale" ] && update-locale LANG="$locale"
+[ -n "$marker" ] && printf '%s\n' "$marker" > "/home/$user/reset-marker" && chown "$user:$user" "/home/$user/reset-marker"
+systemctl enable gdm >/dev/null 2>&1 || true
+rm -f "$cfg"
+
+log "95 Finalizing"
+mkdir -p /var/lib/munnaos
+touch "$MARK"
+sync
+log "done"
+systemctl reboot

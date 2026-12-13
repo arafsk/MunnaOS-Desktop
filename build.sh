@@ -26,6 +26,7 @@ host() {
 
 guest() {
     guest/kernel/build.sh
+    guest/mesa/build.sh fetch aarch64
     scripts/build-image.sh builder base initramfs
 }
 

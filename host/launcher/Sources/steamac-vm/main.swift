@@ -62,6 +62,7 @@ if options.selftestStream { StreamSelfTest.run() }
 if options.selftestPointer { PointerSelfTest.run() }
 if options.selftestGameLayers { GameLayerSelfTest.run() }
 if options.selftestUbuntuDisk { UbuntuDiskSelfTest.run() }
+if options.selftestUbuntuConfig { UbuntuConfigDiskSelfTest.run() }
 if let path = options.createUbuntuDisk {
     do {
         guard let base = options.ubuntuBaseImage else { throw OptionError("--create-ubuntu-disk requires --base-image PATH") }

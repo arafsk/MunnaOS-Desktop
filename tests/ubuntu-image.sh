@@ -20,7 +20,12 @@ for p in /usr/lib/systemd/systemd /usr/bin/systemctl /usr/bin/apt-get \
          /etc/NetworkManager/conf.d/munnaos.conf /etc/gdm3/custom.conf \
          /usr/local/sbin/munnaos-firstboot /etc/netplan/50-munnaos.yaml \
          /etc/systemd/system/multi-user.target.wants/munnaos-firstboot.service \
-         /etc/systemd/system/munnaos-network-check.service; do
+         /etc/systemd/system/munnaos-network-check.service \
+         /usr/local/sbin/munnaos-desktop-install /usr/bin/jq \
+         /opt/munnaos/mesa/lib/libvulkan_virtio.so \
+         /usr/share/vulkan/icd.d/99_munnaos_venus.json \
+         /usr/lib/systemd/user-environment-generators/90-munnaos-gpu \
+         /etc/systemd/system/multi-user.target.wants/munnaos-desktop-install.service; do
     "$debugfs" -R "stat $p" "$img" 2>/dev/null | grep -q 'Inode:' \
         || { echo "missing $p"; exit 1; }
 done

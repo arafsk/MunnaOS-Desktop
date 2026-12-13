@@ -65,19 +65,17 @@ chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin
 chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin \
     apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confold \
         systemd-sysv udev dbus netplan.io network-manager iproute2 iputils-ping \
-        e2fsprogs ca-certificates tzdata locales console-setup keyboard-configuration passwd sudo \
+        e2fsprogs ca-certificates tzdata locales console-setup keyboard-configuration passwd sudo jq \
         ${UBUNTU_PACKAGES:-}
 chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive apt-get clean
 rm -rf "$ST/var/lib/apt/lists"/*
 # Desktop flavour: patched Venus/zink selected by our ICD/EGL files (M2).
-if [ "${UBUNTU_ACCEL:-0}" = 1 ]; then
-    [ -x /work/out/mesa-venus/usr/lib/libvulkan_virtio.so ] \
-        || { echo "desktop image needs the patched Venus ICD: run guest/mesa/build.sh fetch aarch64" >&2; exit 1; }
-    MESA_TREE=/work/out/mesa-venus sh /src/guest/mesa/install-ubuntu.sh "$ST"
-    [ -f "$ST/usr/share/vulkan/icd.d/99_munnaos_venus.json" ] \
-        || { echo "install-ubuntu.sh did not write the ICD" >&2; exit 1; }
-    log "installed patched Venus ICD"
-fi
+[ -x /work/out/mesa-venus/usr/lib/libvulkan_virtio.so ] \
+    || { echo "base image needs the patched Venus ICD: run guest/mesa/build.sh fetch aarch64" >&2; exit 1; }
+MESA_TREE=/work/out/mesa-venus sh /src/guest/mesa/install-ubuntu.sh "$ST"
+[ -f "$ST/usr/share/vulkan/icd.d/99_munnaos_venus.json" ] \
+    || { echo "install-ubuntu.sh did not write the ICD" >&2; exit 1; }
+log "installed patched Venus ICD"
 
 # Every install must get its own machine-id; NetworkManager writes resolv.conf.
 : > "$ST/etc/machine-id"

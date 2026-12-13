@@ -1,6 +1,8 @@
 #!/bin/sh
 # MunnaOS first boot: create the desktop user and record completion.
 set -eu
+# With a config disk the desktop installer owns user creation.
+[ -b /dev/vdb ] && exit 0
 if ! id munnaos >/dev/null 2>&1; then
     useradd -m -s /bin/bash -G sudo,adm munnaos
     echo 'munnaos:munnaos' | chpasswd
