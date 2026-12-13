@@ -42,7 +42,10 @@ enum UbuntuConfigDisk {
     }
 
     static func write(path: String, config: Config) throws {
-        try data(for: config).write(to: URL(fileURLWithPath: path), options: .atomic)
+        var payload = try data(for: config)
+        // A block device the kernel can attach: at least one 4 KiB sector.
+        if payload.count < 4096 { payload.append(Data(repeating: 0, count: 4096 - payload.count)) }
+        try payload.write(to: URL(fileURLWithPath: path), options: .atomic)
         guard chmod(path, 0o600) == 0 else {
             throw OptionError("config disk: chmod \(path): \(String(cString: strerror(errno)))")
         }

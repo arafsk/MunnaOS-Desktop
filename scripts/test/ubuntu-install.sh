@@ -20,7 +20,9 @@ cfg = {"user":"munnaos","password":"munnaos","hostname":"munnaos",
        "timezone":"UTC","keymap":"us","locale":"en_US.UTF-8",
        "test_marker":"m3-reset-marker"}
 data = json.dumps(cfg).encode()
-open(sys.argv[1], "wb").write(b"MUNNAOS1" + struct.pack(">I", len(data)) + data)
+payload = b"MUNNAOS1" + struct.pack(">I", len(data)) + data
+payload += b"\0" * max(0, 4096 - len(payload))
+open(sys.argv[1], "wb").write(payload)
 PY
 
 start() { # log, config?
