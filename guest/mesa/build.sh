@@ -34,7 +34,7 @@ set +a
 
 OUT=$REPO/work/out/mesa-venus
 WORK=$REPO/work/build/mesa-venus
-STEAMOS_BUILDID=$(. "$REPO/scripts/config.env" && echo "$STEAMOS_BUILDID")
+STEAMOS_BUILDID=$(. "$REPO/scripts/config.env" && echo "${STEAMOS_BUILDID:-}")
 ROOTFS_IMG=${ROOTFS_IMG:-$REPO/work/cache/rootfs/$STEAMOS_BUILDID/rootfs.img}
 SRC_VOLUME=steamac-mesa-src
 

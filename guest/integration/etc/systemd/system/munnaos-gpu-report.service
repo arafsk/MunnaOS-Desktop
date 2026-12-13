@@ -1,0 +1,13 @@
+[Unit]
+Description=MunnaOS GPU report
+After=graphical.target
+ConditionPathExists=/usr/bin/vulkaninfo
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 5
+ExecStart=/usr/local/sbin/munnaos-gpu-report
+RemainAfterExit=yes
+
+[Install]
+WantedBy=graphical.target

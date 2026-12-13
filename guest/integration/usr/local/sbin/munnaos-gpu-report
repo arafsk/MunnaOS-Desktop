@@ -1,0 +1,10 @@
+#!/bin/sh
+# Report the guest GPU/Vulkan state on the console for the M2 Venus test.
+log() { echo "munnaos-gpu: $*" > /dev/console; }
+log "dri $(ls /dev/dri 2>/dev/null | tr '\n' ' ')"
+vulkaninfo --summary 2>/dev/null | awk '/deviceName|driverName/' | while IFS= read -r line; do
+    log "vulkan $line"
+done
+EGL_PLATFORM=surfaceless eglinfo -B 2>/dev/null | awk -F': ' '/OpenGL renderer|EGL vendor/ {print $2}' | while IFS= read -r line; do
+    log "gl $line"
+done
