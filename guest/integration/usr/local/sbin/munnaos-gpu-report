@@ -2,15 +2,17 @@
 # Report the guest GPU/Vulkan state on the console for the M2 Venus test.
 log() { echo "munnaos-gpu: $*" > /dev/console; }
 log "dri $(ls /dev/dri 2>/dev/null | tr '\n' ' ')"
-vulkaninfo --summary 2>/dev/null | awk '/deviceName|driverName/' | while IFS= read -r line; do
+out=$(VK_DRIVER_FILES=/usr/share/vulkan/icd.d/99_munnaos_venus.json vulkaninfo --summary 2>&1)
+printf '%s\n' "$out" | awk '/deviceName|driverName/' | while IFS= read -r line; do
     log "vulkan $line"
 done
 for proc in /proc/[0-9]*; do
     [ -r "$proc/environ" ] || continue
     [ "$(cat "$proc/comm" 2>/dev/null)" = "gnome-shell" ] || continue
-    envs=$(tr '\0' '\n' < "$proc/environ" 2>/dev/null | grep -E '^(MESA_LOADER_DRIVER_OVERRIDE|VK_ICD_FILENAMES)=' | tr '\n' ' ')
-    log "shell $proc $envs"
+    cmd=$(tr '\0' ' ' < "$proc/cmdline" 2>/dev/null)
+    envs=$(tr '\0' '\n' < "$proc/environ" 2>/dev/null | grep -E '^(MESA_LOADER_DRIVER_OVERRIDE|VK_ICD_FILENAMES|VK_DRIVER_FILES)=' | tr '\n' ' ')
+    log "shell $proc $cmd|$envs"
 done
-EGL_PLATFORM=surfaceless eglinfo -B 2>/dev/null | awk -F': ' '/OpenGL renderer|EGL vendor/ {print $2}' | while IFS= read -r line; do
-    log "gl $line"
-done
+out=$(VK_DRIVER_FILES=/usr/share/vulkan/icd.d/99_munnaos_venus.json MESA_LOADER_DRIVER_OVERRIDE=zink \
+      EGL_PLATFORM=surfaceless eglinfo 2>&1)
+printf '%s\n' "$out" | grep -iE "renderer" | head -3 | while IFS= read -r line; do log "gl $line"; done

@@ -32,9 +32,9 @@ missing GPU device.
 
 ## Decision
 
-Use **steamac's patched Mesa** from `guest/mesa` (aarch64 only) in a private
-prefix (`/opt/munnaos/mesa`), selected with a Vulkan ICD JSON and an EGL vendor
-JSON, leaving Ubuntu's own Mesa installed as the software fallback.
+Use **steamac's patched Mesa ICD** from `guest/mesa` (aarch64 only) in a
+private prefix (`/opt/munnaos/mesa`), selected with a Vulkan ICD JSON only.
+Ubuntu's Mesa/EGL/zink stay installed; no EGL vendor file is added.
 
 ## Consequences
 

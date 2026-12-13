@@ -58,13 +58,14 @@ The desktop image ships the patched Venus ICD from `guest/mesa`:
 The ICD lives at `/opt/munnaos/mesa/lib/libvulkan_virtio.so`; Ubuntu's Mesa,
 EGL and zink remain in place. `VK_ICD_FILENAMES` selects it and
 `MESA_LOADER_DRIVER_OVERRIDE=zink` puts GNOME on Venus. `scripts/test/ubuntu-venus.sh`
-prints `Virtio-GPU Venus (Apple M6)` / `driverName = venus`.
+requires a `Virtio-GPU Venus` device and zink in the greeter.
 
 A disk created before M2 keeps its old image; recreate it (`./scripts/run-ubuntu.sh --reset`)
 after rebuilding the desktop image.
 
-Fallback: remove `/usr/share/vulkan/icd.d/99_munnaos_venus.json` and
-`/etc/environment.d/90-munnaos-gpu.conf`; GNOME returns to llvmpipe and still boots.
+Fallback: remove or rename `/usr/share/vulkan/icd.d/99_munnaos_venus.json`.
+The user-environment generator probes for a Venus device and then exports nothing,
+so GNOME returns to llvmpipe and still boots.
 
 ## In-app installer
 

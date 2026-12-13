@@ -17,7 +17,7 @@ on Apple silicon.
 - Boot through the host-provided kernel and a minimal initramfs
   (mount → grow root → switch_root to systemd) with a recovery shell on failure.
 - A dev desktop flavour with `ubuntu-desktop-minimal` reaching GDM.
-- **Acceleration (M2):** GNOME on zink over `Virtio-GPU Venus (Apple M6)`;
+- **Acceleration (M2):** GNOME on zink over a `Virtio-GPU Venus` device;
   Ubuntu's Mesa stays in place, only the Venus ICD is replaced (Mesa 26.3.0-devel
   + venus-protocol 1.1.3, the host's pair). llvmpipe remains the fallback.
 - Window, input, audio, clipboard, shared folder and disk management from the
@@ -35,8 +35,8 @@ image and opens **MunnaOS Desktop**. Log in as **munnaos / munnaos**.
 
 Requires `work/out/Image`, `work/out/initramfs.cpio.gz`,
 `work/out/munnaos-desktop.img` and the app bundle (see *Build and run*).
-Rendering is software (llvmpipe) until M2; the window, keyboard, mouse, audio,
-clipboard and disk are live.
+GNOME runs on Venus when the patched ICD is present and Venus enumerates;
+otherwise it falls back to llvmpipe.
 
 ## Requirements
 
@@ -69,7 +69,8 @@ bash tests/ubuntu-image.sh          # base image contents
 bash scripts/test/kernel-config.sh  # Ubuntu/snap kernel requirements
 bash scripts/test/ubuntu-boot.sh    # boot to a login prompt
 bash scripts/test/ubuntu-gdm.sh     # desktop flavour reaches GDM
-bash scripts/test/ubuntu-venus.sh   # a Virtio Venus device is present
+bash scripts/test/ubuntu-venus.sh   # Virtio Venus device + zink in the greeter
+bash tests/ubuntu-desktop-image.sh # desktop image ships the patched ICD
 ```
 
 ## Design and plan

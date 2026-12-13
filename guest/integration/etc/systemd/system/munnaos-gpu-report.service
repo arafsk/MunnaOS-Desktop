@@ -1,6 +1,6 @@
 [Unit]
 Description=MunnaOS GPU report
-After=graphical.target
+After=graphical.target gdm.service
 ConditionPathExists=/usr/bin/vulkaninfo
 
 [Service]

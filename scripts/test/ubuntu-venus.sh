@@ -19,8 +19,12 @@ pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 for _ in $(seq 1 300); do
     if grep -aq 'munnaos-gpu: vulkan' "$LOG" 2>/dev/null; then
-        lines=$(grep -a 'munnaos-gpu:' "$LOG" | tail -20)
-        if grep -qi 'venus' <<<"$lines" && grep -q 'dri.*card0' <<<"$lines"; then
+        lines=$(grep -a 'munnaos-gpu:' "$LOG" | tail -30)
+        if grep -qi 'venus' <<<"$lines" && grep -q 'dri.*card0' <<<"$lines" \
+           && grep -a 'shell ' "$LOG" | grep -q -- '--mode=gdm' \
+           && grep -a 'shell ' "$LOG" | grep -q 'MESA_LOADER_DRIVER_OVERRIDE=zink' \
+           && grep -a 'shell ' "$LOG" | grep -q 'VK_.*99_munnaos_venus.json' \
+           && grep -a 'munnaos-gpu: gl ' "$LOG" | grep -qiE 'zink|venus'; then
             echo "ubuntu-venus: PASS"
             echo "$lines"
             exit 0

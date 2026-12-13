@@ -12,7 +12,7 @@ LIB=$MESA/usr/lib/libvulkan_virtio.so
 mkdir -p "$ST/opt/munnaos/mesa/lib" "$ST/usr/share/vulkan/icd.d"
 cp "$LIB" "$ST/opt/munnaos/mesa/lib/libvulkan_virtio.so"
 # Ubuntu's stock virtio ICD speaks a different Venus protocol; ours wins.
-rm -f "$ST/usr/share/vulkan/icd.d/virtio_icd.json" "$ST/usr/share/vulkan/icd.d/virtio_icd.aarch64.json"
+rm -f "$ST"/usr/share/vulkan/icd.d/virtio_icd*.json
 cat > "$ST/usr/share/vulkan/icd.d/99_munnaos_venus.json" <<'JSON'
 {"file_format_version":"1.0.1","ICD":{"api_version":"1.4.363","library_path":"/opt/munnaos/mesa/lib/libvulkan_virtio.so"}}
 JSON

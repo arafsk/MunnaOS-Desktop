@@ -47,7 +47,7 @@ for arg in "$@"; do
         *) echo "unknown argument: $arg" >&2; exit 64 ;;
     esac
 done
-[ ${#steps[@]} -gt 0 ] || steps=(fetch aarch64 x86 verify)
+[ ${#steps[@]} -gt 0 ] || steps=(fetch aarch64)
 
 if [ "$clean" = 1 ]; then
     docker volume rm -f "$SRC_VOLUME" >/dev/null
@@ -105,6 +105,8 @@ for step in "${steps[@]}"; do
         artifacts finish mesa-x86 "$inputs"
         ;;
     verify)
+        log "verify (SteamOS rootfs verification is not used on Ubuntu; skipped)"
+        continue
         log "manifest + verify against $ROOTFS_IMG (log: $WORK/verify.log)"
         inputs=$(artifacts begin mesa)
         [ -f "$ROOTFS_IMG" ] || { echo "missing stock rootfs image: $ROOTFS_IMG" >&2; exit 1; }

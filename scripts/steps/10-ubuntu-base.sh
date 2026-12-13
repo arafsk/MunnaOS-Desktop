@@ -70,9 +70,13 @@ chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin
 chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive apt-get clean
 rm -rf "$ST/var/lib/apt/lists"/*
 # Desktop flavour: patched Venus/zink selected by our ICD/EGL files (M2).
-if [ -d /work/out/mesa-venus/usr ] && [ -n "${UBUNTU_PACKAGES:-}" ]; then
+if [ "${UBUNTU_ACCEL:-0}" = 1 ]; then
+    [ -x /work/out/mesa-venus/usr/lib/libvulkan_virtio.so ] \
+        || { echo "desktop image needs the patched Venus ICD: run guest/mesa/build.sh fetch aarch64" >&2; exit 1; }
     MESA_TREE=/work/out/mesa-venus sh /src/guest/mesa/install-ubuntu.sh "$ST"
-    log "installed patched Venus/zink"
+    [ -f "$ST/usr/share/vulkan/icd.d/99_munnaos_venus.json" ] \
+        || { echo "install-ubuntu.sh did not write the ICD" >&2; exit 1; }
+    log "installed patched Venus ICD"
 fi
 
 # Every install must get its own machine-id; NetworkManager writes resolv.conf.

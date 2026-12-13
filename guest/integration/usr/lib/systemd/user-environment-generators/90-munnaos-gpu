@@ -1,7 +1,10 @@
 #!/bin/sh
-# Select zink over the patched Venus ICD only when both exist; otherwise leave
-# Mesa's default (llvmpipe) so GNOME still starts without a GPU driver.
-[ -e /usr/share/vulkan/icd.d/99_munnaos_venus.json ] || exit 0
+# Select zink over the patched Venus ICD only when it can actually enumerate a
+# Venus device; otherwise leave Mesa's default (llvmpipe) so GNOME still starts.
+ICD=/usr/share/vulkan/icd.d/99_munnaos_venus.json
+[ -e "$ICD" ] || exit 0
 [ -e /dev/dri/renderD128 ] || exit 0
-echo VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/99_munnaos_venus.json
+VK_DRIVER_FILES=$ICD VK_ICD_FILENAMES=$ICD vulkaninfo --summary 2>/dev/null | grep -qi venus || exit 0
+echo VK_DRIVER_FILES=$ICD
+echo VK_ICD_FILENAMES=$ICD
 echo MESA_LOADER_DRIVER_OVERRIDE=zink
