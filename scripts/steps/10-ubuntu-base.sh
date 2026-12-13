@@ -69,6 +69,12 @@ chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin
         ${UBUNTU_PACKAGES:-}
 chroot "$ST" /usr/bin/env DEBIAN_FRONTEND=noninteractive apt-get clean
 rm -rf "$ST/var/lib/apt/lists"/*
+# Desktop flavour: patched Venus/zink selected by our ICD/EGL files (M2).
+if [ -d /work/out/mesa-venus/usr ] && [ -n "${UBUNTU_PACKAGES:-}" ]; then
+    MESA_TREE=/work/out/mesa-venus sh /src/guest/mesa/install-ubuntu.sh "$ST"
+    log "installed patched Venus/zink"
+fi
+
 # Every install must get its own machine-id; NetworkManager writes resolv.conf.
 : > "$ST/etc/machine-id"
 rm -f "$ST/etc/resolv.conf"
