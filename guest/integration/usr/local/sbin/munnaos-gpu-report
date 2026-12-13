@@ -5,6 +5,12 @@ log "dri $(ls /dev/dri 2>/dev/null | tr '\n' ' ')"
 vulkaninfo --summary 2>/dev/null | awk '/deviceName|driverName/' | while IFS= read -r line; do
     log "vulkan $line"
 done
+for proc in /proc/[0-9]*; do
+    [ -r "$proc/environ" ] || continue
+    [ "$(cat "$proc/comm" 2>/dev/null)" = "gnome-shell" ] || continue
+    envs=$(tr '\0' '\n' < "$proc/environ" 2>/dev/null | grep -E '^(MESA_LOADER_DRIVER_OVERRIDE|VK_ICD_FILENAMES)=' | tr '\n' ' ')
+    log "shell $proc $envs"
+done
 EGL_PLATFORM=surfaceless eglinfo -B 2>/dev/null | awk -F': ' '/OpenGL renderer|EGL vendor/ {print $2}' | while IFS= read -r line; do
     log "gl $line"
 done

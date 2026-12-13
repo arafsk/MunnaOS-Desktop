@@ -48,3 +48,10 @@ JSON, leaving Ubuntu's own Mesa installed as the software fallback.
 
 If no Venus device is available, GNOME stays on llvmpipe (M1 behaviour); GDM and
 console boot must still pass.
+
+## Selection at runtime
+
+A systemd user-environment generator (`90-munnaos-gpu`) exports
+`VK_ICD_FILENAMES` and `MESA_LOADER_DRIVER_OVERRIDE=zink` only when the patched
+ICD and `/dev/dri/renderD128` exist. Without them, GNOME keeps Mesa's default
+(llvmpipe), so a missing Venus device degrades instead of breaking the session.

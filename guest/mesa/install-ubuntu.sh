@@ -9,14 +9,10 @@ MESA=${MESA_TREE:-/work/out/mesa-venus}
 LIB=$MESA/usr/lib/libvulkan_virtio.so
 [ -f "$LIB" ] || { echo "missing $LIB (run guest/mesa/build.sh fetch aarch64)" >&2; exit 1; }
 
-mkdir -p "$ST/opt/munnaos/mesa/lib" "$ST/usr/share/vulkan/icd.d" "$ST/etc/environment.d"
+mkdir -p "$ST/opt/munnaos/mesa/lib" "$ST/usr/share/vulkan/icd.d"
 cp "$LIB" "$ST/opt/munnaos/mesa/lib/libvulkan_virtio.so"
 # Ubuntu's stock virtio ICD speaks a different Venus protocol; ours wins.
 rm -f "$ST/usr/share/vulkan/icd.d/virtio_icd.json" "$ST/usr/share/vulkan/icd.d/virtio_icd.aarch64.json"
 cat > "$ST/usr/share/vulkan/icd.d/99_munnaos_venus.json" <<'JSON'
 {"file_format_version":"1.0.1","ICD":{"api_version":"1.4.363","library_path":"/opt/munnaos/mesa/lib/libvulkan_virtio.so"}}
 JSON
-cat > "$ST/etc/environment.d/90-munnaos-gpu.conf" <<'ENV'
-VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/99_munnaos_venus.json
-MESA_LOADER_DRIVER_OVERRIDE=zink
-ENV

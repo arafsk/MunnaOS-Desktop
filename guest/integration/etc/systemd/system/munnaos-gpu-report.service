@@ -5,7 +5,7 @@ ConditionPathExists=/usr/bin/vulkaninfo
 
 [Service]
 Type=oneshot
-ExecStartPre=/bin/sleep 5
+ExecStartPre=/bin/sleep 10
 ExecStart=/usr/local/sbin/munnaos-gpu-report
 RemainAfterExit=yes
 
