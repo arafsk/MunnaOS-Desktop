@@ -22,6 +22,20 @@ cd host/launcher && swift build
 The launcher links `work/out/host/lib/libkrun*.dylib`; `swift build` alone is not
 enough on a clean checkout.
 
+## Working with AI agents
+
+Project skills live in `skills/` (registered for OpenCode via `opencode.json`,
+so they can be invoked as `@munnaos-resume`, `@munnaos-build`, …). A fresh
+session should start with:
+
+```text
+@munnaos-resume Continue where you left off
+```
+
+The live handoff state is `skills/munnaos-resume/STATE.md`; keep it updated
+when you finish work. The other skills cover architecture, build, tests, guest
+integration, host changes, releases and troubleshooting.
+
 ## Pull requests
 
 - One logical change per PR; keep the diff reviewable.

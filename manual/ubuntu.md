@@ -102,7 +102,7 @@ manifest test fails until you do).
 ## Tests
 
 ```sh
-bash scripts/test/ubuntu-image.sh          # download/verify/sparse-write, quick
+./work/out/steamac-vm --selftest-ubuntu-image   # download/verify/sparse-write, quick
 bash scripts/test/ubuntu-install-cli.sh    # CLI install; SLOW=1 boots to GDM
 bash scripts/test/ubuntu-installer-ui.sh   # installer screens, no Steam words
 bash scripts/test/ubuntu-reset.sh          # reset keeps home; SLOW=1 boots

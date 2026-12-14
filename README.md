@@ -83,7 +83,7 @@ bash scripts/test/ubuntu-boot.sh    # boot to a login prompt
 bash scripts/test/ubuntu-gdm.sh     # desktop flavour reaches GDM
 bash scripts/test/ubuntu-venus.sh   # Virtio Venus device + zink in the greeter
 bash tests/ubuntu-desktop-image.sh # desktop image ships the patched ICD
-bash scripts/test/ubuntu-image.sh   # download/verify/sparse-write selftests
+./work/out/steamac-vm --selftest-ubuntu-image   # download/verify/sparse-write selftest
 bash scripts/test/ubuntu-install-cli.sh   # CLI install (SLOW=1 for the full boot)
 bash scripts/test/ubuntu-installer-ui.sh  # installer screens + branding
 bash scripts/test/ubuntu-reset.sh         # reset keeps home (SLOW=1 boots)
