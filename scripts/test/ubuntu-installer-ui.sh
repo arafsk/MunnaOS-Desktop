@@ -12,6 +12,17 @@ LOG="$OUT/selftest.log"
 
 "$VM" --selftest-settings --selftest-out "$OUT" >"$LOG" 2>&1 || true
 
+# Settings: exactly the six Ubuntu-facing tabs (no Streaming/Games/Shaders).
+for tab in general display mouse controller sound advanced; do
+    grep -aq "settings-$tab.png .* distinct sample colours" "$LOG" \
+        || { echo "installer-ui: FAIL (settings tab $tab did not render)"; exit 1; }
+done
+for stale in streaming games shaders; do
+    if grep -aq "settings-$stale.png" "$LOG"; then
+        echo "installer-ui: FAIL (the $stale settings tab is still there)"; exit 1
+    fi
+done
+
 for state in welcome form download first-boot failure; do
     grep -aq "settings-installer-$state.png .* distinct sample colours" "$LOG" \
         || { echo "installer-ui: FAIL ($state did not render)"; grep -a "installer-" "$LOG" | tail -5; exit 1; }

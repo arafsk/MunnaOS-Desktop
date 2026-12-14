@@ -38,6 +38,14 @@ plist_words=$(grep -rInE 'SteamOS|Valve|Moonlight|Steam Link' \
     host/launcher/Info.plist host/launcher/InfoPlist.xcstrings || true)
 if [[ -n $plist_words ]]; then say "Steam words in permission strings:"; echo "$plist_words"; fi
 
+# --- Settings copy -------------------------------------------------------------
+# The Settings/installer/reset UI speaks Ubuntu: no inherited product vocabulary.
+hits=$(grep -nE 'String\(localized: "[^"]*(SteamOS|Moonlight|DXMT)' \
+    host/launcher/Sources/steamac-vm/SettingsWindow.swift \
+    host/launcher/Sources/steamac-vm/InstallWindow.swift \
+    host/launcher/Sources/steamac-vm/ResetWindow.swift || true)
+if [[ -n $hits ]]; then say "Steam/Moonlight/DXMT in visible settings copy:"; echo "$hits"; fi
+
 # --- Telemetry endpoints -------------------------------------------------------
 hits=$(grep -rInE 'sentry\.fxgam\.es' \
     --include='*.swift' --include='*.sh' --include='Package.swift' \

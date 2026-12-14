@@ -160,6 +160,9 @@ enum SettingsSelfTest {
         if context.showsInputMonitoringWarning { failures.append("Input Monitoring warning: permission not needed") }
         settings.virtualPad = savedVirtualPad
         settings.padType = savedPadType
+        let expectedTabs = ["General", "Display", "Mouse", "Controller", "Sound", "Advanced"]
+        let actualTabs = SettingsWindowController.Tab.allCases.map(\.title)
+        if actualTabs != expectedTabs { failures.append("tabs: \(actualTabs), expected \(expectedTabs)") }
         var tabs = SettingsWindowController.Tab.allCases[...]
 
         func capture(_ name: String, _ rep: NSBitmapImageRep?, minimumColours: Int = 8) {
@@ -458,67 +461,6 @@ enum SettingsSelfTest {
             }
         }
 
-        /// Exercise the real SwiftUI field, including clearing and reopening it: an example
-        /// assignment in the empty-field prompt looked like a forced title default (STEAMAC-8X).
-        func profileLaunchOptions(then done: @escaping () -> Void) {
-            func fields(_ view: NSView) -> [NSTextField] {
-                (view as? NSTextField).map { [$0] } ?? view.subviews.flatMap(fields)
-            }
-            // Find the fixture by its unique initial value, not by the user's game-name order.
-            let initialFields = sw.window.contentView.map { fields($0).filter(\.isEditable) } ?? []
-            guard let fieldIndex = initialFields.firstIndex(where: { $0.stringValue == profileTestEnv }) else {
-                failures.append("profiles: launch options fixture field missing")
-                return done()
-            }
-            func launchField() -> NSTextField? {
-                let current = sw.window.contentView.map { fields($0).filter(\.isEditable) } ?? []
-                return current.indices.contains(fieldIndex) ? current[fieldIndex] : nil
-            }
-            var values = ["", "VKD3D_CONFIG=dxr", "", "PROTON_LOG=1", ""]
-            func step() {
-                guard let field = launchField() else {
-                    failures.append("profiles: launch options field missing")
-                    return done()
-                }
-                if field.placeholderString?.contains("VKD3D_CONFIG=dxr") == true {
-                    failures.append("profiles: empty launch options look like a forced DXR assignment")
-                }
-                guard !values.isEmpty else {
-                    sw.show(tab: .general)
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                        sw.show(tab: .games)
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                            let reopened = launchField()
-                            if reopened?.stringValue != "" || settings.profile(for: profileID).env != "" {
-                                failures.append("profiles: cleared launch options changed after reopening Games")
-                            }
-                            done()
-                        }
-                    }
-                    return
-                }
-                let value = values.removeFirst()
-                field.selectText(nil)
-                guard let editor = field.currentEditor() as? NSTextView else {
-                    failures.append("profiles: launch options field editor missing")
-                    return done()
-                }
-                editor.selectAll(nil)
-                editor.insertText(value, replacementRange: editor.selectedRange())
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                    // The normal domain is Bundle.main's identifier and uses .standard;
-                    // reopening it as a suite is rejected by UserDefaults.
-                    let data = settings.defaults.data(forKey: "profile.\(profileID)")
-                    let stored = data.flatMap { try? JSONDecoder().decode(GameProfile.self, from: $0) }
-                    if settings.profile(for: profileID).env != value || stored?.env != value {
-                        failures.append("profiles: launch options edit did not persist: \(value) (model=\(settings.profile(for: profileID).env), stored=\(stored?.env ?? "<missing>"))")
-                    }
-                    step()
-                }
-            }
-            step()
-        }
-
         func next() {
             guard let tab = tabs.popFirst() else {
                 // The "What is sent" popover content, in a plain window.
@@ -542,11 +484,7 @@ enum SettingsSelfTest {
             // Let the tab switch animation and SwiftUI layout settle.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                 capture(tab.name, sw.snapshot())
-                if tab == .games && popups(in: sw.window.contentView).count < 3 {
-                    failures.append("profiles: graphics/driver/rating pickers not rendered")
-                }
-                if tab == .games { profileLaunchOptions(then: next) }
-                else { next() }
+                next()
             }
         }
         DispatchQueue.main.async { app.activate(); next() }

@@ -87,6 +87,15 @@ if let path = options.installUbuntu {
         exit(1)
     }
 }
+if let path = options.resetUbuntu {
+    do {
+        try UbuntuReset.run(path: path, manifestPath: options.ubuntuImageManifest, configJSON: options.installConfig)
+        exit(0)
+    } catch {
+        FileHandle.standardError.write("reset-ubuntu: \(error)\n".data(using: .utf8)!)
+        exit(1)
+    }
+}
 if let disk = options.growDisk {
     do {
         guard options.explicit.contains("--home-gib") else { throw OptionError("--grow-disk requires --home-gib N") }
@@ -126,7 +135,6 @@ if !Supervisor.isChild {
 }
 /// The in-app installer (first run without a disk): kept for first-boot progress and cleanup.
 var installer: InstallerWindowController?
-var installedConfigDisk: String?
 
 if options.needsDisk {
     let manifest: UbuntuImageManifest
@@ -145,7 +153,6 @@ if options.needsDisk {
         exit(0)
     }
     installer = controller
-    installedConfigDisk = installed.config
     settings.diskImage = installed.disk
     options.disks = [DiskSpec(path: installed.disk, readOnly: false),
                      DiskSpec(path: installed.config, readOnly: true)]
@@ -352,6 +359,23 @@ final class Lifecycle: NSObject, NSApplicationDelegate {
     @objc func menuOverlay() { window?.toggleOverlay() }
     @objc func menuMetalHUD() { window?.toggleMetalHUD() }
     @objc func menuSettings() { if requireShrinkFinished() { settingsWindow?.show() } }
+
+    /// Settings "Reset System (keep files)": queue the account and restart. The supervisor
+    /// rebuilds root once this VM is off; the next boot reinstalls the desktop, keeping /home.
+    func resetSystem(_ config: UbuntuConfigDisk.Config) {
+        guard requireShrinkFinished(), let dir = Supervisor.runDir else { return }
+        do {
+            try UbuntuReset.queue(config: config, runDir: dir)
+        } catch {
+            log("reset: cannot queue: \(error)")
+            MainActor.assumeIsolated {
+                AppBundle.alertIfLaunchedFromFinder("The system could not be reset", error.localizedDescription)
+            }
+            return
+        }
+        log("reset: queued; restarting so the system is rebuilt while the VM is stopped")
+        if requestedAt == nil { requestRestart() }
+    }
     @objc func menuReport() { report?() }
     @objc func menuCheckForUpdates() { if requireShrinkFinished() { UpdateChecker.shared.menuAction() } }
 }
@@ -420,10 +444,11 @@ do {
         progress.consoleLine(line)
         installer?.consoleLine(line)
         // The transient config disk carries the password: delete it once the guest installed.
-        if line.contains("munnaos-install: done"), let config = installedConfigDisk {
-            try? FileManager.default.removeItem(atPath: config)
-            installedConfigDisk = nil
-            log("install: first boot done; the config disk is removed")
+        if line.contains("munnaos-install: done") {
+            for disk in options.disks where disk.readOnly && disk.path.hasSuffix(".config") {
+                try? FileManager.default.removeItem(atPath: disk.path)
+                log("install: first boot done; the config disk is removed")
+            }
         }
         CrashReporting.consoleLine(line)
         GameSessionTracker.consoleLine(line)
@@ -686,6 +711,7 @@ do {
     settingsContext.requestInputMonitoring = {
         gamepad?.requestInputMonitoring()
     }
+    settingsContext.resetSystem = { config in lifecycle.resetSystem(config) }
     let settingsWindow = SettingsWindowController(context: settingsContext)
     lifecycle.settingsContext = settingsContext
     lifecycle.settingsWindow = settingsWindow

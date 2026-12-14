@@ -113,16 +113,6 @@ enum UbuntuImage {
                       progress: ((Double) -> Void)? = nil) throws {
         let table = UbuntuDisk.table(rootGiB: rootGiB, homeGiB: homeGiB)
         guard let root = table.entry("root") else { throw OptionError("internal: no root partition") }
-        let rootBytes = root.sectors * UbuntuDisk.sector
-
-        let src = open(base, O_RDONLY)
-        guard src >= 0 else { throw OptionError("open \(base): \(String(cString: strerror(errno)))") }
-        defer { close(src) }
-
-        let expected = frameContentSize(src)
-        if let expected, expected > rootBytes {
-            throw OptionError("\(base): \(expected) bytes does not fit the \(rootGiB) GiB root partition")
-        }
 
         let fd = open(path, O_RDWR | O_CREAT | O_TRUNC, 0o644)
         guard fd >= 0 else { throw OptionError("create \(path): \(String(cString: strerror(errno)))") }
@@ -134,11 +124,34 @@ enum UbuntuImage {
         try GPT.pwriteAll(fd, table.backupBytes(), at: (table.sectors - 1 - GPT.entryArraySectors) * UbuntuDisk.sector)
         guard fsync(fd) == 0 else { throw OptionError("sync \(path): \(String(cString: strerror(errno)))") }
 
+        let written = try decompress(base: base, into: fd, root: root, progress: progress)
+        guard written > 0 else { throw OptionError("image: \(base) is empty") }
+        guard fsync(fd) == 0 else { throw OptionError("sync \(path): \(String(cString: strerror(errno)))") }
+        try GPT.pwriteAll(fd, table.primaryBytes(), at: 0)
+        guard fsync(fd) == 0 else { throw OptionError("sync \(path): \(String(cString: strerror(errno)))") }
+        progress?(1)
+    }
+
+    /// Stream the compressed base image into the open disk's `root` partition, skipping zero
+    /// blocks, and return the uncompressed size. Shared by install (fresh disk) and reset.
+    static func decompress(base: String, into fd: Int32, root: GPT.Entry,
+                           progress: ((Double) -> Void)? = nil) throws -> UInt64 {
+        let rootBytes = root.sectors * UbuntuDisk.sector
+        let rootOffset = root.firstLBA * UbuntuDisk.sector
+
+        let src = open(base, O_RDONLY)
+        guard src >= 0 else { throw OptionError("open \(base): \(String(cString: strerror(errno)))") }
+        defer { close(src) }
+
+        let expected = frameContentSize(src)
+        if let expected, expected > rootBytes {
+            throw OptionError("\(base): \(expected) bytes does not fit the root partition")
+        }
+
         let stream = czstd_stream_open()
         guard let stream else { throw OptionError("image: cannot allocate the zstd decoder") }
         defer { czstd_stream_close(stream) }
 
-        let rootOffset = root.firstLBA * UbuntuDisk.sector
         var input = [UInt8](repeating: 0, count: blockSize)
         var output = [UInt8](repeating: 0, count: blockSize)
         var inputPos = 0
@@ -177,7 +190,7 @@ enum UbuntuImage {
 
             if dstUsed > 0 {
                 guard written + UInt64(dstUsed) <= rootBytes else {
-                    throw OptionError("\(base): decompresses past the \(rootGiB) GiB root partition")
+                    throw OptionError("\(base): decompresses past the root partition")
                 }
                 if output[0..<dstUsed].contains(where: { $0 != 0 }) {
                     try output.withUnsafeBytes { raw in
@@ -196,11 +209,7 @@ enum UbuntuImage {
             }
         }
         guard ended else { throw OptionError("image: \(base) ended before the zstd frame did") }
-
-        guard fsync(fd) == 0 else { throw OptionError("sync \(path): \(String(cString: strerror(errno)))") }
-        try GPT.pwriteAll(fd, table.primaryBytes(), at: 0)
-        guard fsync(fd) == 0 else { throw OptionError("sync \(path): \(String(cString: strerror(errno)))") }
-        progress?(1)
+        return written
     }
 
     // MARK: - Downloads
@@ -417,7 +426,7 @@ enum UbuntuImageSelfTest {
             try compressedData.prefix(1000).write(to: URL(fileURLWithPath: part))
 
             var fractions: [Double] = []
-            let downloaded = try wait {
+            let downloaded = try blockingAwait {
                 try await UbuntuImage.download(manifest: manifest, to: target) { fractions.append($0) }
             }
             guard downloaded.path == target else { throw OptionError("download returned \(downloaded.path)") }
@@ -477,7 +486,7 @@ enum UbuntuImageSelfTest {
             let poisonedTarget = dir + "/poisoned.img.zst"
             var rejected = false
             do {
-                _ = try wait { try await UbuntuImage.download(manifest: poisoned, to: poisonedTarget) }
+                _ = try blockingAwait { try await UbuntuImage.download(manifest: poisoned, to: poisonedTarget) }
             } catch { rejected = true }
             guard rejected else { throw OptionError("corrupt image passed the hash check") }
             guard !FileManager.default.fileExists(atPath: poisonedTarget),
@@ -493,17 +502,6 @@ enum UbuntuImageSelfTest {
         }
     }
 
-    /// Run an async body to completion from the synchronous self-test entry point.
-    private static func wait<T>(_ body: @escaping () async throws -> T) throws -> T {
-        var result: Result<T, Error>!
-        let done = DispatchSemaphore(value: 0)
-        Task {
-            do { result = .success(try await body()) } catch { result = .failure(error) }
-            done.signal()
-        }
-        done.wait()
-        return try result.get()
-    }
 
     /// Self-test fixture compression: the app only decompresses, so the test uses the `zstd` CLI.
     private enum ZstdCLI {

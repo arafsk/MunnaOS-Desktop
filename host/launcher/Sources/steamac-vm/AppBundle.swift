@@ -206,6 +206,11 @@ enum AppBundle {
             return
         }
         o.disks = [DiskSpec(path: disk, readOnly: false)]
+        // A pending first boot (install or reset) attaches its transient config disk as vdb.
+        let config = disk + ".config"
+        if FileManager.default.fileExists(atPath: config) {
+            o.disks.append(DiskSpec(path: config, readOnly: true))
+        }
     }
 
     /// Finder / `open` launch: stdout and stderr are /dev/null, so the guest console and the

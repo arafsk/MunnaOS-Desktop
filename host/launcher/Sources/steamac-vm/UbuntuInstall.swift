@@ -76,7 +76,7 @@ enum UbuntuInstall {
         }
 
         report(0)
-        let installed = try runBlocking {
+        let installed = try blockingAwait {
             try await prepare(diskPath: path, manifest: manifest, config: config,
                               rootGiB: rootGiB, homeGiB: homeGiB, force: force) { step, fraction in
                 switch step {
@@ -91,15 +91,4 @@ enum UbuntuInstall {
         print("config: \(installed.config)")
     }
 
-    /// Run an async body to completion from the synchronous CLI entry point.
-    private static func runBlocking<T>(_ body: @escaping () async throws -> T) throws -> T {
-        var result: Result<T, Error>!
-        let done = DispatchSemaphore(value: 0)
-        Task {
-            do { result = .success(try await body()) } catch { result = .failure(error) }
-            done.signal()
-        }
-        done.wait()
-        return try result.get()
-    }
 }

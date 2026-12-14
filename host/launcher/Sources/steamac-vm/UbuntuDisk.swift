@@ -71,6 +71,48 @@ enum UbuntuDisk {
         }
         guard fsync(fd) == 0 else { throw OptionError("sync \(path): \(String(cString: strerror(errno)))") }
     }
+
+    /// Reset (keep files): rebuild only the `root` partition from `baseImage`. The GPT (and so
+    /// every PARTUUID the guest mounts) and the `home` partition are left byte-for-byte alone.
+    /// The disk is locked for the rewrite, which refuses while a VM is running.
+    static func resetRoot(path: String, baseImage: String, progress: ((Double) -> Void)? = nil) throws {
+        let fd = try DiskLock.lock(path, writable: true)
+        defer { close(fd) }
+        let table = try GPT.readStrict(fd: fd, path: path)
+        guard table.entries.count == 2,
+              let root = table.entry("root"), let home = table.entry("home"),
+              table.entries.last?.name == "home",
+              root.firstLBA == mib / sector,
+              home.firstLBA == root.lastLBA + 1 else {
+            throw OptionError("\(path): not a MunnaOS disk (root, then home); nothing was changed")
+        }
+        let rootBytes = root.sectors * sector
+
+        // `baseImage` is the compressed release image; only the root partition is rewritten.
+        let written = try UbuntuImage.decompress(base: baseImage, into: fd, root: root,
+                                                 progress: progress.map { p in { p($0 * 0.9) } })
+        // Everything after the base image was the old system (resized ext4, old files): free it.
+        try discard(fd, from: root.firstLBA * sector + written, length: rootBytes - written)
+        guard fsync(fd) == 0 else { throw OptionError("sync \(path): \(String(cString: strerror(errno)))") }
+        progress?(1)
+    }
+
+    /// Free `length` bytes at `offset` on APFS (sparse, old data gone); zero them on volumes
+    /// without hole punching (exFAT, network volumes) so no old system data survives.
+    private static func discard(_ fd: Int32, from offset: UInt64, length: UInt64) throws {
+        guard length > 0 else { return }
+        var range = fpunchhole_t(fp_flags: 0, reserved: 0, fp_offset: off_t(offset), fp_length: off_t(length))
+        if fcntl(fd, F_PUNCHHOLE, &range) == 0 { return }
+        let zeros = [UInt8](repeating: 0, count: 1 << 20)
+        var done: UInt64 = 0
+        while done < length {
+            let n = Int(min(UInt64(zeros.count), length - done))
+            try zeros.withUnsafeBytes { raw in
+                try GPT.pwriteAll(fd, UnsafeRawBufferPointer(rebasing: raw[0..<n]), at: offset + done)
+            }
+            done += UInt64(n)
+        }
+    }
 }
 
 /// `--selftest-ubuntu-disk`: writes a small disk, then checks the GPT and the copied bytes.

@@ -156,6 +156,31 @@ enum Supervisor {
                 cleanup()
                 exit(1)
             }
+            // Reset System (keep files): Settings queued the account; the guest is off now, so
+            // rebuild root from the base image and attach the fresh config disk for the next boot.
+            if let config = UbuntuReset.pending(runDir: dir) {
+                UbuntuReset.clearPending(runDir: dir)
+                do {
+                    guard let disk = o.disks.first(where: { !$0.readOnly }) else {
+                        throw OptionError("reset: no writable disk is configured")
+                    }
+                    let manifest = try UbuntuImage.pinnedManifest()
+                    log("reset: rebuilding \(disk.path) from the base image; /home is kept")
+                    try UbuntuReset.reset(disk: disk.path, manifest: manifest, config: config) { _ in }
+                    let configPath = disk.path + ".config"
+                    if !o.disks.contains(where: { $0.path == configPath }) {
+                        o.disks.append(DiskSpec(path: configPath, readOnly: true))
+                    }
+                    log("reset: done; the next boot reinstalls the desktop")
+                } catch {
+                    log("reset: \(error)")
+                    MainActor.assumeIsolated {
+                        AppBundle.alertIfLaunchedFromFinder("The system could not be reset", error.localizedDescription)
+                    }
+                    cleanup()
+                    exit(1)
+                }
+            }
             // A Shrink Disk on one of the disks: continue it from the journal on the disk (queued
             // by Settings, or left by a launcher that went away). An unfinished filesystem
             // phase gets one offline pass before the supervisor decides whether it can boot.

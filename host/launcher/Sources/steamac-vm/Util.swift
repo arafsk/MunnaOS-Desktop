@@ -99,3 +99,16 @@ enum PNG {
         guard CGImageDestinationFinalize(dest) else { throw OptionError("cannot write \(path)") }
     }
 }
+
+/// Run an async body to completion from a synchronous entry point (CLI install/reset and the
+/// self-tests). The body runs on the cooperative pool, never on the calling thread.
+func blockingAwait<T>(_ body: @escaping () async throws -> T) throws -> T {
+    var result: Result<T, Error>!
+    let done = DispatchSemaphore(value: 0)
+    Task {
+        do { result = .success(try await body()) } catch { result = .failure(error) }
+        done.signal()
+    }
+    done.wait()
+    return try result.get()
+}

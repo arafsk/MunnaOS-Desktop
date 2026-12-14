@@ -152,6 +152,8 @@ struct Options {
     /// --install-ubuntu PATH --image-manifest FILE --config JSON (no VM): download, verify and
     /// write a fresh disk plus its transient first-boot config disk, then exit.
     var installUbuntu: String?
+    /// --reset-ubuntu PATH --image-manifest FILE --config JSON (no VM): rebuild root, keep home.
+    var resetUbuntu: String?
     var ubuntuImageManifest: String?
     var installConfig: String?
     var ubuntuRootGiB = 32
@@ -192,7 +194,7 @@ struct Options {
 
     Without a flag, next-start values come from the Settings window (defaults domain com.arafsk.munnaos):
     vCPUs, RAM, SSH port, network, sound, virtual pad, refresh, window size, physical size (DPI),
-    fullscreen, perf stats, Steam client, Vulkan driver, Mac time zone and 12/24-hour format
+    fullscreen, perf stats, Vulkan driver, Mac time zone and 12/24-hour format
     (Settings > General: adds steamac.tz= and steamac.clock24= unless --cmdline sets them).
     Inside MunnaOS Desktop.app, --kernel/--initrd/--disk default to the bundled Image, initramfs and
     layer plus the disk image chosen in Settings > Advanced.
@@ -202,11 +204,11 @@ struct Options {
       --cmdline STR        kernel command line (default: "console=hvc0 loglevel=4 rootwait"; fsck.repair=yes,
                            steamac.ssh/steam_client/tz are added unless STR sets them)
       --disk PATH[:ro]     raw virtio-blk disk; repeatable, order = vda, vdb, ...
-      --share DIR          expose the Mac folder DIR to SteamOS as the virtio-fs device tagged "macshare"
+      --share DIR          expose the Mac folder DIR to Ubuntu as the virtio-fs device tagged "macshare"
                            (default: Settings > Advanced "Shared folder", none unless chosen). virtio-fs does
-                           not confine the guest to DIR: root in SteamOS may reach what this Mac user can read
-      --share-mount PATH   where SteamOS mounts the shared folder (default: Settings > Advanced "Mount point in
-                           SteamOS", /home/steamos/MacShare): a subdirectory of /home/steamos/;
+                           not confine the guest to DIR: root in Ubuntu may reach what this Mac user can read
+      --share-mount PATH   where Ubuntu mounts the shared folder (default: Settings > Advanced "Mount point in
+                           Ubuntu", /home/steamos/MacShare): a subdirectory of /home/steamos/;
                            kernel cmdline steamac.share=PATH, the initramfs creates a mount unit for it on every boot
       --no-share           no shared folder this run
       --share-library      create SteamLibrary in the shared folder on next start and register it in Steam
@@ -233,7 +235,7 @@ struct Options {
       --log FILE           also append the hvc0 console to FILE
       -AppleLanguages '(L)' UI language for this run: en, ru or zh-Hans (default: the macOS language)
       --no-net             no virtio-net / gvproxy
-      --lan-remote-play    expose Steam Remote Play on the LAN (Settings > Advanced; off by default)
+      --lan-remote-play    expose remote play on the LAN (Settings > Advanced; off by default)
       --no-lan-remote-play disable the LAN discovery relay and Remote Play forwards for this boot
       --no-sound           no virtio-snd (default: guest audio plays on the Mac's default output
                            device and follows it when it changes; guest recording uses the default
@@ -254,10 +256,10 @@ struct Options {
                            setting, menu Mouse > Auto-Capture Mouse in Games; per-game overrides apply)
       --no-gamepad         no virtual gamepad this run (default: Settings > Controller "Virtual
                            controller", which applies while the VM runs)
-      --pad TYPE           what the virtual gamepad is in SteamOS this run (default: Settings >
+      --pad TYPE           what the virtual gamepad is in Ubuntu this run (default: Settings >
                            Controller): auto: the same kind as the controller that drives it
                            (DualSense, DualShock 4, else Xbox 360), with a Steam Controller passed
-                           through as itself; steamcontroller: a Steam Controller goes to SteamOS
+                           through as itself; steamcontroller: a Steam Controller goes to Ubuntu
                            as itself, any other controller drives an
                            Xbox 360 pad; xbox360: Microsoft X-Box 360 pad (xpad); dualsense,
                            dualshock4: Sony pad as the Linux hid-playstation / hid-sony drivers
@@ -272,14 +274,14 @@ struct Options {
                            kosmickrisp: Mesa's KosmicKrisp on Metal 4 (macOS 26 or newer, builds that
                            include it: host/kosmickrisp);
                            moltenvk: MoltenVK with steamac's patches (every Mac).
-                           Switching makes Steam and games rebuild their shader caches.
+                           Switching makes games rebuild their shader caches.
       --wmtr-lib PATH      experimental: offer the guest the wmtr virtio-gpu context type (capset 30), DXMT's
                            winemetal calls run on this Mac's Metal by the executor library PATH
                            (default: Settings > Advanced "Allow DXMT", off unless changed)
       --no-wmtr            the guest gets no wmtr context type for this run
-      --no-free-page-replace  keep the RAM that SteamOS frees charged to this Mac (libkrun's default
+      --no-free-page-replace  keep the RAM that Ubuntu frees charged to this Mac (libkrun's default
                            madvise()); by default it is replaced with fresh memory and given back
-      --no-memory-reclaim  SteamOS keeps its page cache; by default, while macOS is under memory pressure
+      --no-memory-reclaim  Ubuntu keeps its page cache; by default, while macOS is under memory pressure
                            and no game runs (also 15 s after the last game quits), it drops it and
                            compacts memory, so free page reporting gives that RAM back to the Mac
 
@@ -292,6 +294,9 @@ struct Options {
       --install-ubuntu PATH --image-manifest FILE --config JSON
                            download and verify the pinned base image, write a fresh sparse disk
                            and the first-boot config disk, print install: <pct> and exit (no VM)
+      --reset-ubuntu PATH --image-manifest FILE --config JSON
+                           rebuild only root from the base image (home and the GPT stay), write a
+                           fresh config disk, print reset: <pct> and exit (the VM must be stopped)
       --grow-disk PATH     grow an existing disk's home capacity to --home-gib N (grow only).
                            The VM must be stopped; partition and filesystem grow on its next boot.
       --shrink-disk PATH   shrink home capacity to --home-gib N (VM stopped). Refuses when used
@@ -482,6 +487,7 @@ struct Options {
             case "--create-ubuntu-disk": o.createUbuntuDisk = try value(a)
             case "--base-image": o.ubuntuBaseImage = try value(a)
             case "--install-ubuntu": o.installUbuntu = try value(a)
+            case "--reset-ubuntu": o.resetUbuntu = try value(a)
             case "--image-manifest": o.ubuntuImageManifest = try value(a)
             case "--config": o.installConfig = try value(a)
             case "--ubuntu-root-gib":
@@ -527,6 +533,7 @@ struct Options {
             || selftestUbuntuImage
             || createUbuntuDisk != nil
             || installUbuntu != nil
+            || resetUbuntu != nil
             || growDisk != nil
             || shrinkDisk != nil
     }

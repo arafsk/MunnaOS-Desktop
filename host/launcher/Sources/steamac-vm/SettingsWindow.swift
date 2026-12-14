@@ -23,6 +23,8 @@ final class SettingsContext: ObservableObject {
     let compactDisk: DiskCompact?
     /// Opens Report a Problem over the Settings window (nil without a VM; set after the window exists).
     @Published var reportProblem: (() -> Void)?
+    /// "Reset System (keep files)": queues the account and restarts into the rebuild (nil without a VM).
+    var resetSystem: ((UbuntuConfigDisk.Config) -> Void)?
     @Published var restartRequested = false
     /// HID could not open a Steam Controller / composite device: Settings > Controller shows a warning.
     @Published var needsInputMonitoring = false
@@ -45,7 +47,7 @@ final class SettingsContext: ObservableObject {
     }
 }
 
-/// Compaction runs while SteamOS is alive. Never enter an AppKit modal loop here: progress
+/// Compaction runs while Ubuntu is alive. Never enter an AppKit modal loop here: progress
 /// heartbeats and StallMonitor polling both arrive on the main dispatch queue (STEAMAC-8).
 final class DiskCompactAlert: NSObject {
     private static var standalone: [DiskCompactAlert] = []
@@ -97,7 +99,7 @@ final class DiskCompactAlert: NSObject {
             if reclaimed > 1 << 20 {
                 done.informativeText = String(localized: "Allocated size went from \(DiskCompact.gb(o.beforeAllocated)) to \(DiskCompact.gb(o.afterAllocated)) (about \(DiskCompact.gb(UInt64(reclaimed))) less). APFS clones and snapshots may retain this space on the Mac.")
             } else {
-                done.informativeText = String(localized: "SteamOS trimmed free blocks. Allocated size is still about \(DiskCompact.gb(o.afterAllocated)); little or nothing changed this time. The image may already be compact.")
+                done.informativeText = String(localized: "Ubuntu trimmed free blocks. Allocated size is still about \(DiskCompact.gb(o.afterAllocated)); little or nothing changed this time. The image may already be compact.")
             }
         case .failure(let error):
             done.messageText = String(localized: "Could not reclaim disk space")
@@ -110,7 +112,7 @@ final class DiskCompactAlert: NSObject {
 /// App menu "MunnaOS Desktop → Settings…" (Cmd+,): toolbar-style tabs, one SwiftUI form each.
 final class SettingsWindowController: NSObject, NSWindowDelegate {
     enum Tab: Int, CaseIterable {
-        case general, display, mouse, controller, sound, streaming, games, shaders, advanced
+        case general, display, mouse, controller, sound, advanced
 
         var name: String {
             switch self {
@@ -119,9 +121,6 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             case .mouse: return "mouse"
             case .controller: return "controller"
             case .sound: return "sound"
-            case .streaming: return "streaming"
-            case .games: return "games"
-            case .shaders: return "shaders"
             case .advanced: return "advanced"
             }
         }
@@ -133,9 +132,6 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             case .mouse: return String(localized: "Mouse")
             case .controller: return String(localized: "Controller")
             case .sound: return String(localized: "Sound")
-            case .streaming: return String(localized: "Streaming")
-            case .games: return String(localized: "Games", comment: "Settings tab: game statistics")
-            case .shaders: return String(localized: "Shaders", comment: "Settings tab: shader compilation and cache")
             case .advanced: return String(localized: "Advanced")
             }
         }
@@ -147,9 +143,6 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             case .mouse: return "computermouse"
             case .controller: return "gamecontroller"
             case .sound: return "speaker.wave.2"
-            case .streaming: return "antenna.radiowaves.left.and.right"
-            case .games: return "chart.bar.xaxis"
-            case .shaders: return "square.stack.3d.up"
             case .advanced: return "slider.horizontal.3"
             }
         }
@@ -162,9 +155,6 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             case .mouse: return 470
             case .controller: return 620
             case .sound: return 440
-            case .streaming: return 560
-            case .games: return 620
-            case .shaders: return 780
             case .advanced: return 720
             }
         }
@@ -277,9 +267,6 @@ private struct SettingsTabRoot: View {
                 case .mouse: MouseTab()
                 case .controller: ControllerTab()
                 case .sound: SoundTab()
-                case .streaming: StreamingTab()
-                case .games: GamesTab()
-                case .shaders: ShadersTab()
                 case .advanced: AdvancedTab()
                 }
             }
@@ -343,89 +330,9 @@ private struct ExperimentalBadge: View {
     }
 }
 
-private struct StreamingTab: View {
-    @EnvironmentObject var context: SettingsContext
-
-    var body: some View {
-        if let host = context.streamHost {
-            StreamingHostForm(host: host)
-        } else {
-            Form {
-                Section {
-                    Text("Moonlight streaming is available while SteamOS is running in a window. It is unavailable in headless mode or without a running VM.")
-                        .foregroundStyle(.secondary)
-                }
-            }
-        }
-    }
-}
-
-private struct StreamingHostForm: View {
-    @ObservedObject var host: GameStreamHost
-    @EnvironmentObject var settings: LauncherSettings
-    @State private var revokeClient: StreamClient?
-
-    private var status: String {
-        switch host.status {
-        case .off: return String(localized: "Off")
-        case .listening: return String(localized: "Listening as \(StreamPairingPrompt.hostName)")
-        case .failed(let reason): return String(localized: "Failed: \(reason)")
-        case .streaming(let session):
-            let codec = session.codec == .h264 ? "H.264" : "HEVC"
-            return String(localized: "Streaming to \(session.clientName) at \(session.width)×\(session.height)@\(session.fps) \(codec)")
-        }
-    }
-
-    var body: some View {
-        Form {
-            Section {
-                Toggle(isOn: $settings.streamingHost) {
-                    Label2(title: "Enable Moonlight streaming",
-                           detail: String(localized: "Stream SteamOS and its games directly from this Mac. Off by default; only enabled hosts listen on the network."),
-                           now: true)
-                }
-                LabeledContent("Status") { Text(verbatim: status).textSelection(.enabled) }
-                if case .streaming = host.status {
-                    Button("End stream") { host.endSession() }
-                }
-            }
-            Section("Pair a device") {
-                Text("Open Moonlight on your device and select this Mac. Enter the four-digit PIN Moonlight shows in the pairing window on this Mac, then choose SteamOS.")
-                Text("Allow Local Network access when macOS asks. Streaming stops while SteamOS is suspended or asleep and can be started again after it resumes.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            Section("Paired clients") {
-                if host.clients.isEmpty {
-                    Text("No paired clients").foregroundStyle(.secondary)
-                }
-                ForEach(host.clients) { client in
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text(verbatim: client.name)
-                            Text("Paired \(client.pairedAt.formatted(date: .abbreviated, time: .shortened))")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Button("Revoke", role: .destructive) { revokeClient = client }
-                    }
-                }
-            }
-        }
-        .confirmationDialog("Revoke this client's access?", isPresented: Binding(
-            get: { revokeClient != nil }, set: { if !$0 { revokeClient = nil } }
-        ), titleVisibility: .visible) {
-            Button("Revoke", role: .destructive) {
-                if let client = revokeClient { host.revoke(fingerprint: client.fingerprint) }
-                revokeClient = nil
-            }
-            Button("Cancel", role: .cancel) { revokeClient = nil }
-        } message: {
-            Text("The device must pair again to connect. Its current stream will end.")
-        }
-    }
-}
 
 /// Kept with the Settings views so the launcher's string extraction includes the pairing UI.
+
 struct StreamPairingView: View {
     let request: StreamPairingRequest
     @State private var pin = ""
@@ -469,7 +376,7 @@ private struct RestartBar: View {
                     Text(verbatim: context.restartRequested ? String(localized: "Restarting the VM…") : String(localized: "Some changes apply on the next start."))
                         .font(.callout.weight(.medium))
                     Text(verbatim: context.restart == nil ? String(localized: "No VM is running in this window.")
-                         : String(localized: "SteamOS shuts down cleanly and boots again with the new settings."))
+                         : String(localized: "Ubuntu shuts down cleanly and boots again with the new settings."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -502,11 +409,11 @@ private struct GeneralTab: View {
             Section {
                 Toggle(isOn: $settings.showOverlay) {
                     Label2(title: "Show boot and shutdown overlay",
-                           detail: String(localized: "Full-window FX progress while SteamOS starts, restarts and shuts down. Off, or after a click: a small progress pill."), now: true)
+                           detail: String(localized: "Full-window FX progress while Ubuntu starts, restarts and shuts down. Off, or after a click: a small progress pill."), now: true)
                 }
                 Toggle(isOn: $settings.showStallIndicator) {
                     Label2(title: "Show indicator when the GPU goes idle",
-                           detail: String(localized: "\"Still working\" card over the picture after 2 s without GPU work from SteamOS (loading, shader compiles)."),
+                           detail: String(localized: "\"Still working\" card over the picture after 2 s without GPU work from Ubuntu (loading, shader compiles)."),
                            now: true)
                 }
                 Toggle(isOn: $settings.openFullscreen) {
@@ -515,30 +422,30 @@ private struct GeneralTab: View {
             }
             Section {
                 Picker(selection: $settings.closeAction) {
-                    Text("Shut down SteamOS").tag(LauncherSettings.CloseAction.shutDown)
+                    Text("Shut down Ubuntu").tag(LauncherSettings.CloseAction.shutDown)
                     Text("Suspend (keep running in the background)").tag(LauncherSettings.CloseAction.suspend)
                 } label: {
                     Label2(title: "When closing the window",
-                           detail: String(localized: "Suspend freezes SteamOS and the running game at once and keeps them in memory; click the Dock icon or Resume in the menu bar to continue where you left off. Suspended state is kept while MunnaOS Desktop is running: quitting the app or restarting the Mac shuts SteamOS down."),
+                           detail: String(localized: "Suspend freezes Ubuntu and the running game at once and keeps them in memory; click the Dock icon or Resume in the menu bar to continue where you left off. Suspended state is kept while MunnaOS Desktop is running: quitting the app or restarting the Mac shuts Ubuntu down."),
                            now: true)
                 }
             }
             Section {
                 Toggle(isOn: $settings.followMacTime) {
                     Label2(title: "Use the Mac's time zone and clock format",
-                           detail: String(localized: "SteamOS gets the Mac's time zone and 12/24-hour format at every start, until you change each in SteamOS or Steam."),
+                           detail: String(localized: "Ubuntu gets the Mac's time zone and 12/24-hour format at every start, until you change each in Ubuntu or Steam."),
                            now: false, key: .followMacTime)
                 }
                 Toggle(isOn: $settings.followMacKeyboard) {
                     Label2(title: "Use the Mac's keyboard layouts in Desktop Mode",
-                           detail: String(localized: "Desktop Mode follows the Mac's keyboard layouts (Fn/Globe, Control-Space) until you change the layouts in SteamOS. The first sync replaces existing layouts; later user edits win."),
+                           detail: String(localized: "Desktop Mode follows the Mac's keyboard layouts (Fn/Globe, Control-Space) until you change the layouts in Ubuntu. The first sync replaces existing layouts; later user edits win."),
                            now: true, key: .followMacKeyboard)
                 }
             }
             Section {
                 Toggle(isOn: $settings.shareClipboard) {
-                    Label2(title: "Share clipboard with SteamOS",
-                           detail: String(localized: "Text and images copied on the Mac can be pasted in SteamOS (Ctrl+V) and the other way round; up to 1 MB of text and 16 MB images. Desktop Mode included."),
+                    Label2(title: "Share clipboard with Ubuntu",
+                           detail: String(localized: "Text and images copied on the Mac can be pasted in Ubuntu (Ctrl+V) and the other way round; up to 1 MB of text and 16 MB images. Desktop Mode included."),
                            now: true)
                 }
                 Toggle(isOn: $settings.shareConcealedClipboard) {
@@ -554,7 +461,7 @@ private struct GeneralTab: View {
                 }
                 Toggle(isOn: $settings.pauseInBackground) {
                     Label2(title: "Pause the game",
-                           detail: String(localized: "Freezes the focused game (Steam, downloads and updates keep running). Online games may disconnect while paused."),
+                           detail: String(localized: "Freezes the focused game (downloads and updates keep running). Online games may disconnect while paused."),
                            now: true)
                 }
             } header: {
@@ -744,13 +651,13 @@ private struct MouseTab: View {
                            now: true, key: .autoCaptureGames)
                 }
                 LabeledContent("Release the mouse") { Text("Ctrl+Option  (Ctrl+Cmd+G toggles)").foregroundStyle(.secondary) }
-                LabeledContent("Steam UI and desktop") {
+                LabeledContent("Ubuntu and the desktop") {
                     Text("pointer follows the Mac cursor 1:1 (fixed)").foregroundStyle(.secondary)
                 }
             }
             Section {
                 if settings.games.isEmpty {
-                    Text("Games appear here after you play them in SteamOS.")
+                    Text("Games appear here after you play them in Ubuntu.")
                         .foregroundStyle(.secondary)
                 }
                 ForEach(settings.games) { g in
@@ -831,7 +738,7 @@ private struct ControllerTab: View {
                 }
                 Toggle(isOn: $settings.virtualPad) {
                     Label2(title: "Virtual controller",
-                           detail: String(localized: "SteamOS gets a gamepad while a controller is connected."),
+                           detail: String(localized: "Ubuntu gets a gamepad while a controller is connected."),
                            now: true, key: .virtualPad)
                 }
                 Picker(selection: $settings.padType) {
@@ -841,14 +748,14 @@ private struct ControllerTab: View {
                     Text("DualShock 4").tag(LauncherSettings.PadType.dualShock4)
                     Text("Steam Controller").tag(LauncherSettings.PadType.steamController)
                 } label: {
-                    Label2(title: "Appears in SteamOS as",
-                           detail: String(localized: "Button glyphs and layout in Steam. Automatic: the same kind as the controller that drives it (DualSense, DualShock 4, else Xbox 360); a Steam Controller goes to SteamOS as itself. Steam Controller: only a Steam Controller (Bluetooth or its Puck) is passed through as itself, with trackpads, gyro and back buttons; other controllers appear as Xbox 360. Buttons, sticks, triggers and rumble (no touchpad, gyro or lightbar unless a DualSense is passed through). Automatic also passes generic HID joysticks and gamepads unsupported by macOS through as themselves, on a free HID-capable player. They yield to GameController controllers; multi-axis devices are not matched. Turn off Virtual controller to disable this; configure their layout and calibration in SteamOS."),
+                    Label2(title: "Appears in Ubuntu as",
+                           detail: String(localized: "Button glyphs and layout in games. Automatic: the same kind as the controller that drives it (DualSense, DualShock 4, else Xbox 360); a Steam Controller passes through as itself. Steam Controller: only a Steam Controller (Bluetooth or its Puck) is passed through as itself, with trackpads, gyro and back buttons; other controllers appear as Xbox 360. Buttons, sticks, triggers and rumble (no touchpad, gyro or lightbar unless a DualSense is passed through). Automatic also passes generic HID joysticks and gamepads unsupported by macOS through as themselves, on a free HID-capable player. They yield to GameController controllers; multi-axis devices are not matched. Turn off Virtual controller to disable this; configure their layout and calibration in Ubuntu."),
                            now: true, key: .padType)
                 }
                 .disabled(!settings.virtualPad)
                 Toggle(isOn: $settings.dualSensePassthrough) {
                     Label2(title: "Pass a DualSense through",
-                           detail: String(localized: "When a DualSense appears as a DualSense, SteamOS gets the controller itself: touchpad, motion sensors, lightbar, mute button and its light, rumble and adaptive triggers, as on a Steam Deck. Swap and deadzone below do not apply to it."),
+                           detail: String(localized: "When a DualSense appears as a DualSense, Ubuntu gets the controller itself: touchpad, motion sensors, lightbar, mute button and its light, rumble and adaptive triggers, as on a Steam Deck. Swap and deadzone below do not apply to it."),
                            now: true)
                 }
                 .disabled(!settings.virtualPad)
@@ -867,7 +774,7 @@ private struct ControllerTab: View {
                 }
                 Toggle(isOn: $settings.additionalPads) {
                     Label2(title: "Additional controllers",
-                           detail: String(localized: "Further connected controllers are players 2 to 4 in SteamOS, each with a gamepad of its own, for local co-op. A player keeps their controller until it disconnects. Off: only one controller is used."),
+                           detail: String(localized: "Further connected controllers are players 2 to 4 in Ubuntu, each with a gamepad of its own, for local co-op. A player keeps their controller until it disconnects. Off: only one controller is used."),
                            now: true)
                 }
                 .disabled(!settings.virtualPad)
@@ -1114,151 +1021,6 @@ private struct SoundTab: View {
 
 /// Shader compilation (the card, asynchronous compiles) and the shader store: its size, what it
 /// holds by game and by graphics path, clearing all of it or one game's share.
-private struct ShadersTab: View {
-    @EnvironmentObject var settings: LauncherSettings
-    @State private var stats = ShaderStore.Stats()
-    @State private var apps: [(app: Int, usage: ShaderStore.Usage)] = []
-    @State private var paths: [(namespace: String, usage: ShaderStore.Usage)] = []
-    @State private var confirmClear = false
-    @State private var clearApp: Int?
-
-    private func refresh() {
-        let (s, a, p) = (ShaderStore.stats(), ShaderStore.usageByApp(), ShaderStore.usageByNamespace())
-        stats = s; apps = a; paths = p
-    }
-
-    private func gameTitle(_ app: Int) -> String {
-        app == 0 ? String(localized: "Steam and SteamOS")
-            : settings.gameName(app) ?? String(localized: "App \(app)")
-    }
-
-    private func pathTitle(_ namespace: String) -> String {
-        switch namespace {
-        case "kk-msl": return String(localized: "KosmicKrisp: translated shaders (MSL)")
-        case "kk-mtl4": return String(localized: "KosmicKrisp: compiled Metal pipelines")
-        case "dxmt": return "DXMT"
-        case "mvk-msl": return "MoltenVK"
-        default: return namespace
-        }
-    }
-
-    private func share(_ usage: ShaderStore.Usage) -> some View {
-        HStack(spacing: 8) {
-            ProgressView(value: Double(usage.bytes), total: Double(max(stats.bytes, 1)))
-                .frame(width: 90)
-            Text(verbatim: ShaderStore.displaySize(usage.bytes))
-                .monospacedDigit().foregroundStyle(.secondary).frame(minWidth: 64, alignment: .trailing)
-        }
-    }
-
-    var body: some View {
-        Form {
-            Section {
-                Toggle(isOn: $settings.showShaderCompiles) {
-                    Label2(title: "Show indicator while shaders compile",
-                           detail: String(localized: "\"Compiling shaders…\" card in the upper left with its progress (compiled/total, %), while the KosmicKrisp driver compiles new shaders (first runs, new areas)."),
-                           now: true)
-                }
-                Toggle(isOn: $settings.shaderCompilesBackground) {
-                    Label2(title: "Include background pre-compilation",
-                           detail: String(localized: "The card also counts shaders compiled ahead of time: Steam's shader pre-caching for installed games, and windows not on screen. Off: only shaders the screen is waiting for."),
-                           now: true)
-                }
-                .disabled(!settings.showShaderCompiles)
-                Toggle(isOn: $settings.asyncShaderCompile) {
-                    Label2(title: "Compile shaders without stopping the game",
-                           detail: String(localized: "With KosmicKrisp, a draw whose shader is still compiling is left out of that frame instead of SteamOS waiting for it: no freezes, but an object or effect can be missing for a moment. Off: every draw waits, and a game's first run freezes while it compiles."),
-                           now: false, key: .asyncShaderCompile)
-                }
-            }
-            Section {
-                Picker(selection: $settings.shaderCacheGiB) {
-                    ForEach(ShaderStore.budgetChoices, id: \.self) { gb in Text("\(gb) GB").tag(gb) }
-                } label: {
-                    Label2(title: "Shader cache size",
-                           detail: String(localized: "Shaders every game and graphics path compiled, kept between starts so a game does not compile them again. When it is full, the ones used least recently go first."),
-                           now: true, key: .shaderCacheGiB)
-                }
-                if ShaderStore.isOpen {
-                    VStack(alignment: .leading, spacing: 4) {
-                        ProgressView(value: Double(min(stats.bytes, stats.budget)), total: Double(max(stats.budget, 1)))
-                        Text(verbatim: String(localized: "\(ShaderStore.displaySize(stats.bytes)) of \(ShaderStore.displaySize(stats.budget)) used by \(stats.entries) shaders"))
-                            .font(.callout).foregroundStyle(.secondary)
-                        Text(verbatim: String(localized: "This session: \(stats.hits) found in the cache, \(stats.misses) not, \(stats.evicted) removed to make room"))
-                            .font(.callout).foregroundStyle(.secondary)
-                    }
-                } else {
-                    Text("The shader cache opens with SteamOS.").font(.callout).foregroundStyle(.secondary)
-                }
-            } header: {
-                Text("Cache")
-            }
-            if !apps.isEmpty {
-                Section {
-                    ForEach(apps, id: \.app) { row in
-                        HStack {
-                            Text(verbatim: gameTitle(row.app)).lineLimit(1).truncationMode(.tail)
-                            Spacer()
-                            share(row.usage)
-                            Button("Clear") { clearApp = row.app }
-                        }
-                    }
-                } header: {
-                    Text("By game")
-                } footer: {
-                    Text("A shader belongs to the game that used it last.").font(.footnote).foregroundStyle(.secondary)
-                }
-            }
-            if !paths.isEmpty {
-                Section {
-                    ForEach(paths, id: \.namespace) { row in
-                        HStack {
-                            Text(verbatim: pathTitle(row.namespace))
-                            Spacer()
-                            share(row.usage)
-                        }
-                    }
-                } header: {
-                    Text("By graphics path")
-                }
-            }
-            Section {
-                HStack {
-                    Spacer()
-                    Button("Clear Shader Cache…", role: .destructive) { confirmClear = true }
-                        .disabled(!ShaderStore.isOpen || stats.entries == 0)
-                }
-            }
-        }
-        .task {
-            // While the tab is open: a game compiling and the store evicting change it
-            while !Task.isCancelled {
-                refresh()
-                try? await Task.sleep(for: .seconds(3))
-            }
-        }
-        .onChange(of: settings.shaderCacheGiB) {
-            ShaderStore.setBudget(gib: settings.shaderCacheGiB)
-            refresh()
-        }
-        .confirmationDialog("Clear the shader cache?", isPresented: $confirmClear) {
-            Button("Clear", role: .destructive) { ShaderStore.clear(); refresh() }
-        } message: {
-            Text("Games compile their shaders again when they need them.")
-        }
-        .confirmationDialog(Text(verbatim: String(localized: "Clear the shaders of \(clearApp.map(gameTitle) ?? "")?")),
-                            isPresented: Binding(get: { clearApp != nil }, set: { if !$0 { clearApp = nil } })) {
-            Button("Clear", role: .destructive) {
-                if let app = clearApp { ShaderStore.clear(app: app) }
-                clearApp = nil
-                refresh()
-            }
-        } message: {
-            Text("It compiles them again when it needs them.")
-        }
-    }
-}
-
 // MARK: - Advanced
 
 private struct AdvancedTab: View {
@@ -1304,15 +1066,6 @@ private struct AdvancedTab: View {
         if mountTextValid { settings.sharedMount = mountText }
     }
 
-    /// The executor library the next start offers (bundled unless chosen) and whether it loads.
-    private var wmtrStatus: (String, Bool) {
-        let path = LauncherSettings.Wmtr.path(for: settings.wmtrLibrary)
-        let shown = settings.wmtrLibrary.isEmpty
-            ? String(localized: "Bundled: \(LauncherSettings.Wmtr.bundledLibrary)")
-            : (settings.wmtrLibrary as NSString).abbreviatingWithTildeInPath
-        guard let reason = LauncherSettings.Wmtr.localizedUnavailableReason(path) else { return (shown, true) }
-        return (String(localized: "\(shown): \(reason); SteamOS gets no wmtr channel."), false)
-    }
 
     var body: some View {
         Form {
@@ -1384,7 +1137,7 @@ private struct AdvancedTab: View {
                 }
                 Toggle(isOn: $settings.lanRemotePlay) {
                     Label2(title: "LAN Remote Play",
-                           detail: String(localized: "Let Steam Link discover this VM on the same subnet. Opens UDP 27031–27036 and TCP 27036–27037 on the Mac. Allow Local Network access; quit Mac Steam if it uses these ports."),
+                           detail: String(localized: "Let the streaming host discover this VM on the same subnet. Opens UDP 27031–27036 and TCP 27036–27037 on the Mac. Allow Local Network access; quit Mac Steam if it uses these ports."),
                            now: false, key: .lanRemotePlay)
                 }
                 .disabled(!settings.network)
@@ -1411,10 +1164,15 @@ private struct AdvancedTab: View {
                         Button("Reclaim Disk Space…") { reclaimDiskSpace() }
                             .disabled(context.compactDisk == nil || context.diskPath == nil || context.diskPath != nextDisk)
                     }
+                    HStack {
+                        Spacer()
+                        Button("Reset System (keep files)…") { resetSystem() }
+                            .disabled(nextDisk == nil || context.resetSystem == nil)
+                    }
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     Label2(title: "Shared folder",
-                           detail: String(localized: "A Mac folder SteamOS reads and writes in place (virtio-fs, no copy), mounted at the path below on every boot. Games stored there load at the Mac disk's speed. Security: virtio-fs does not confine SteamOS to this folder; with a share set, root in SteamOS can potentially read anything your Mac user can. Share only with a SteamOS you trust."),
+                           detail: String(localized: "A Mac folder Ubuntu reads and writes in place (virtio-fs, no copy), mounted at the path below on every boot. Games stored there load at the Mac disk's speed. Security: virtio-fs does not confine Ubuntu to this folder; with a share set, root in Ubuntu can potentially read anything your Mac user can. Share only with a Ubuntu you trust."),
                            now: false, key: .sharedFolder)
                     HStack {
                         Text(verbatim: shareStatus.0)
@@ -1424,15 +1182,9 @@ private struct AdvancedTab: View {
                         Button("Choose Folder…") { chooseSharedFolder() }
                         Button("None") { settings.sharedFolder = "" }.disabled(settings.sharedFolder.isEmpty)
                     }
-                    Toggle(isOn: $settings.sharedLibrary) {
-                        Label2(title: "Use as a Steam library",
-                               detail: String(localized: "Creates SteamLibrary in the shared folder on the next start and adds it to Steam once per path, so you can remove it later in Steam. Proton requires symbolic link support: APFS is recommended; exFAT is unsupported. Shares without symbolic link support are not registered automatically."),
-                               now: false, key: .sharedLibrary)
-                    }
-                    .disabled(settings.sharedFolder.isEmpty)
                     HStack {
-                        Label2(title: "Mount point in SteamOS",
-                               detail: String(localized: "A new subdirectory of /home/steamos/ (letters, digits, / _ . -). Saved when you press Return or leave the field."),
+                        Label2(title: "Mount point in Ubuntu",
+                               detail: String(localized: "A new subdirectory of the user's home folder (letters, digits, / _ . -). Saved when you press Return or leave the field."),
                                now: false, key: .sharedMount)
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
@@ -1464,31 +1216,6 @@ private struct AdvancedTab: View {
                 }
             }
             Section {
-                Toggle(isOn: $settings.wmtr) {
-                    Label2(title: "Allow DXMT (D3D11 on the Mac's Metal)",
-                           detail: GameProfile.securityText,
-                           now: false, key: .wmtr, experimental: true)
-                }
-                if settings.wmtr {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Label2(title: "Executor library",
-                               detail: String(localized: "The bundled libwmtr_host.dylib runs DXMT's Metal calls on the Mac. Choose another executor library only if you trust it."),
-                               now: false, key: .wmtrLibrary)
-                        HStack {
-                            Text(verbatim: wmtrStatus.0)
-                                .font(.callout).foregroundStyle(wmtrStatus.1 ? Color.secondary : Color.red)
-                                .lineLimit(2).truncationMode(.middle).textSelection(.enabled)
-                            Spacer()
-                        }
-                        HStack {
-                            Spacer()
-                            Button("Choose Library…") { chooseWmtrLibrary() }
-                            Button("Use Bundled") { settings.wmtrLibrary = "" }.disabled(settings.wmtrLibrary.isEmpty)
-                        }
-                    }
-                }
-            }
-            Section {
                 HStack {
                     Spacer()
                     Button("Reset All Settings…", role: .destructive) { confirmReset = true }
@@ -1509,12 +1236,12 @@ private struct AdvancedTab: View {
             guard let home = table.entries.last, home.name == "home" else { throw OptionError("not a MunnaOS disk", localized: String(localized: "not a MunnaOS disk")) }
             let current = Double(home.sectors * 512) / Double(1 << 30)
             let alert = NSAlert()
-            alert.messageText = String(localized: "Grow SteamOS Disk")
+            alert.messageText = String(localized: "Grow Ubuntu Disk")
             let running = context.diskPath == path && context.restart != nil
             let capacity = String(format: "%.1f", current)
-            alert.informativeText = String(localized: "Games currently have \(capacity) GiB. Enter a larger home capacity in GiB (up to 4096). This never shrinks or deletes your disk. APFS / Mac OS Extended use space only as SteamOS writes; exFAT takes the full added size immediately and needs that much free space.")
-                + " " + (running ? String(localized: "SteamOS will shut down normally, the image will be enlarged while it is stopped, then restart.")
-                   : String(localized: "SteamOS must be stopped. The partition and filesystem grow on its next boot."))
+            alert.informativeText = String(localized: "Games currently have \(capacity) GiB. Enter a larger home capacity in GiB (up to 4096). This never shrinks or deletes your disk. APFS / Mac OS Extended use space only as Ubuntu writes; exFAT takes the full added size immediately and needs that much free space.")
+                + " " + (running ? String(localized: "Ubuntu will shut down normally, the image will be enlarged while it is stopped, then restart.")
+                   : String(localized: "Ubuntu must be stopped. The partition and filesystem grow on its next boot."))
             let field = NSTextField(string: String(min(4096, Int(ceil(current)) + 64)))
             field.frame = NSRect(x: 0, y: 0, width: 180, height: 24)
             alert.accessoryView = field
@@ -1550,13 +1277,13 @@ private struct AdvancedTab: View {
             guard let home = table.entries.last, home.name == "home" else { throw OptionError("not a MunnaOS disk", localized: String(localized: "not a MunnaOS disk")) }
             let current = Double(home.sectors * 512) / Double(1 << 30)
             let alert = NSAlert()
-            alert.messageText = String(localized: "Shrink SteamOS Disk")
+            alert.messageText = String(localized: "Shrink Ubuntu Disk")
             let running = context.diskPath == path && context.restart != nil
             let capacity = String(format: "%.1f", current)
             alert.informativeText = String(localized: "Games currently have \(capacity) GiB of capacity. Enter a smaller home size in GiB (at least 8). Shrink refuses when the data already on /home would not fit. This rewrites the disk image; keep a backup if the games matter.")
                 + " " + (running
-                   ? String(localized: "SteamOS will shut down, run a one-shot boot to shrink the filesystem if needed, then truncate the image and restart.")
-                   : String(localized: "SteamOS must be stopped. A one-shot boot shrinks the filesystem when needed, then the image is truncated."))
+                   ? String(localized: "Ubuntu will shut down, run a one-shot boot to shrink the filesystem if needed, then truncate the image and restart.")
+                   : String(localized: "Ubuntu must be stopped. A one-shot boot shrinks the filesystem when needed, then the image is truncated."))
             let field = NSTextField(string: String(max(8, Int(floor(current)) - 64)))
             field.frame = NSRect(x: 0, y: 0, width: 180, height: 24)
             alert.accessoryView = field
@@ -1577,21 +1304,26 @@ private struct AdvancedTab: View {
             switch try DiskShrinker.apply(request) {
             case .completed:
                 let done = NSAlert()
-                done.messageText = String(localized: "SteamOS disk shrunk")
+                done.messageText = String(localized: "Ubuntu disk shrunk")
                 done.informativeText = String(localized: "Home capacity is now \(size) GiB.")
                 done.runModal()
             case .guestPass, .idle:
                 let next = NSAlert()
                 next.messageText = String(localized: "Shrink boot queued")
-                next.informativeText = String(localized: "Start SteamOS. It will shrink the filesystem in a one-shot boot and power off, then the launcher finishes the partition table. If anything interrupts it, the next start continues.")
+                next.informativeText = String(localized: "Start Ubuntu. It will shrink the filesystem in a one-shot boot and power off, then the launcher finishes the partition table. If anything interrupts it, the next start continues.")
                 next.runModal()
             }
         } catch {
             let alert = NSAlert()
-            alert.messageText = String(localized: "SteamOS disk could not be shrunk")
+            alert.messageText = String(localized: "Ubuntu disk could not be shrunk")
             alert.informativeText = error.localizedDescription
             alert.runModal()
         }
+    }
+
+    /// Rebuild Ubuntu from the base image; files and settings in /home stay.
+    private func resetSystem() {
+        ResetPrompt.present(reset: context.resetSystem)
     }
 
     private func reclaimDiskSpace() {
@@ -1608,14 +1340,14 @@ private struct AdvancedTab: View {
         let before = DiskCompact.allocatedBytes(path).map(DiskCompact.gb) ?? "?"
         let confirm = NSAlert()
         confirm.messageText = String(localized: "Reclaim Disk Space")
-        confirm.informativeText = String(localized: "Trim free blocks inside SteamOS to reduce the sparse disk image's allocated size. Games and saves are not deleted. Capacity stays the same. This works only when the image is on APFS; clones and snapshots may retain space on the Mac. Currently \(before) allocated. This can take several minutes.")
+        confirm.informativeText = String(localized: "Trim free blocks inside Ubuntu to reduce the sparse disk image's allocated size. Games and saves are not deleted. Capacity stays the same. This works only when the image is on APFS; clones and snapshots may retain space on the Mac. Currently \(before) allocated. This can take several minutes.")
         confirm.addButton(withTitle: String(localized: "Reclaim"))
         confirm.addButton(withTitle: String(localized: "Cancel"))
         DiskCompactAlert.present(confirm, for: parent) { response in
             guard response == .alertFirstButtonReturn else { return }
             let waiting = NSAlert()
             waiting.messageText = String(localized: "Reclaiming disk space…")
-            waiting.informativeText = String(localized: "SteamOS is trimming free blocks. Keep SteamOS running until this finishes.")
+            waiting.informativeText = String(localized: "Ubuntu is trimming free blocks. Keep Ubuntu running until this finishes.")
             if let parent {
                 // Non-blocking: the sheet stays until the guest replies (or times out).
                 waiting.beginSheetModal(for: parent) { _ in }
@@ -1644,7 +1376,7 @@ private struct AdvancedTab: View {
 
     private func chooseSharedFolder() {
         let panel = NSOpenPanel()
-        panel.title = String(localized: "Choose a folder to share with SteamOS")
+        panel.title = String(localized: "Choose a folder to share with Ubuntu")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
@@ -1652,17 +1384,6 @@ private struct AdvancedTab: View {
         if panel.runModal() == .OK, let url = panel.url { settings.sharedFolder = url.path }
     }
 
-    private func chooseWmtrLibrary() {
-        let panel = NSOpenPanel()
-        panel.title = String(localized: "Choose a wmtr executor library")
-        panel.canChooseFiles = true
-        panel.canChooseDirectories = false
-        panel.allowsMultipleSelection = false
-        if !settings.wmtrLibrary.isEmpty {
-            panel.directoryURL = URL(fileURLWithPath: (settings.wmtrLibrary as NSString).deletingLastPathComponent)
-        }
-        if panel.runModal() == .OK, let url = panel.url { settings.wmtrLibrary = url.path }
-    }
 }
 
 /// Advanced tab: an inline warning under a custom VM size.
