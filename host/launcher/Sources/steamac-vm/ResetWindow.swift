@@ -15,11 +15,13 @@ enum ResetPrompt {
         let user = NSTextField(string: "")
         let password = NSSecureTextField(string: "")
         let confirm = NSSecureTextField(string: "")
+        let keymap = NSTextField(string: "us")
         let typed = NSTextField(string: "")
         let grid = NSGridView(views: [
             [NSTextField(labelWithString: String(localized: "User name")), user],
             [NSTextField(labelWithString: String(localized: "Password")), password],
             [NSTextField(labelWithString: String(localized: "Repeat password")), confirm],
+            [NSTextField(labelWithString: String(localized: "Keyboard layout")), keymap],
             [NSTextField(labelWithString: String(localized: "Type RESET to confirm")), typed],
         ])
         grid.column(at: 0).xPlacement = .trailing
@@ -58,7 +60,8 @@ enum ResetPrompt {
                                           password: password.stringValue,
                                           hostname: InstallerModel.accountName(ProcessInfo.processInfo.hostName),
                                           timezone: TimeZone.current.identifier,
-                                          keymap: "us",
+                                          keymap: keymap.stringValue.trimmingCharacters(in: .whitespaces).isEmpty
+                                              ? "us" : keymap.stringValue.trimmingCharacters(in: .whitespaces),
                                           locale: InstallerModel.posixLocale(Locale.current.identifier),
                                           testMarker: nil))
             return

@@ -124,7 +124,7 @@ if let disk = options.shrinkDisk {
 let hostEnvironment = VM.HostEnvironment.current
 log("virtualization host: \(hostEnvironment.diagnostic)")
 if let reason = hostEnvironment.rejection {
-    log("SteamOS startup refused: \(reason)")
+    log("Ubuntu startup refused: \(reason)")
     MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("The VM could not start", reason) }
     exit(CrashReporting.startupRejectedStatus)
 }
@@ -189,7 +189,7 @@ final class Lifecycle: NSObject, NSApplicationDelegate {
     var gameProfiles: GameProfileController?
     var report: (() -> Void)?
     private var requestedAt: Date?
-    /// SteamOS can take ~2 min to stop (systemd stop-job timeouts) before libkrun exits.
+    /// Ubuntu can take ~2 min to stop (systemd stop-job timeouts) before libkrun exits.
     static let gracePeriod: TimeInterval = 180
 
     private var shrinkingHome: Bool { progress?.isShrinking == true }
@@ -247,13 +247,13 @@ final class Lifecycle: NSObject, NSApplicationDelegate {
         requestShutdown()
     }
 
-    /// Sparkle's Install and Relaunch (SparkleUpdates): SteamOS powers off as with Shut Down
+    /// Sparkle's Install and Relaunch (SparkleUpdates): Ubuntu powers off as with Shut Down
     /// (power key, grace period, never a force quit); Sparkle installs once the launcher is gone.
     /// A shutdown or restart already under way serves (a restart became the update's relaunch).
     func shutdownForUpdate() {
         guard requireShrinkFinished() else { return }
-        if requestedAt != nil { log("update: SteamOS is already shutting down"); return }
-        if let progress, case .shutdown = progress.state.phase { log("update: SteamOS is already shutting down"); return }
+        if requestedAt != nil { log("update: Ubuntu is already shutting down"); return }
+        if let progress, case .shutdown = progress.state.phase { log("update: Ubuntu is already shutting down"); return }
         requestShutdown()
     }
 
@@ -287,14 +287,14 @@ final class Lifecycle: NSObject, NSApplicationDelegate {
     }
 
     /// Window close button / Cmd+W: Settings > General "When closing the window" (also while
-    /// SteamOS sleeps: Suspend hides the window, Shut Down wakes it to power off). Closing again
-    /// while SteamOS shuts down force-quits (requestShutdown).
+    /// Ubuntu sleeps: Suspend hides the window, Shut Down wakes it to power off). Closing again
+    /// while Ubuntu shuts down force-quits (requestShutdown).
     func windowCloseRequested() {
         if requestedAt == nil, LauncherSettings.shared.closeAction == .suspend, suspend(origin: "window close") { return }
         requestShutdown()
     }
 
-    /// The VM may be paused (suspend, guest sleep): not while SteamOS shuts down or restarts (it
+    /// The VM may be paused (suspend, guest sleep): not while Ubuntu shuts down or restarts (it
     /// must run to finish).
     var canPause: Bool {
         !shrinkingHome && requestedAt == nil && (progress.map { if case .shutdown = $0.state.phase { return false } else { return true } } ?? true)
@@ -320,10 +320,10 @@ final class Lifecycle: NSObject, NSApplicationDelegate {
     /// later without a modal loop); logout / restart / shutdown of the Mac does not.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard requireShrinkFinished() else { return .terminateCancel }
-        // Sparkle's installer asks the app to quit once the update is handed over; SteamOS's
+        // Sparkle's installer asks the app to quit once the update is handed over; Ubuntu's
         // shutdown for it is under way (shutdownForUpdate): another request would force-quit.
         if Lifecycle.quitByUpdater {
-            log("update: quit request from Sparkle's installer: SteamOS's shutdown for the update is under way")
+            log("update: quit request from Sparkle's installer: Ubuntu's shutdown for the update is under way")
             return .terminateCancel
         }
         if requestedAt == nil, let suspender, suspender.suspended, !Lifecycle.quitBySystem {
@@ -433,7 +433,7 @@ do {
         guard !options.headless, let window = lifecycle.window?.window else { return }
         let alert = NSAlert()
         alert.alertStyle = .critical
-        alert.messageText = String(localized: "SteamOS could not start")
+        alert.messageText = String(localized: "Ubuntu could not start")
         alert.informativeText = detail
         alert.beginSheetModal(for: window)
     }
@@ -514,7 +514,7 @@ do {
                     clockPort: clockPort, sleepPort: sleepPort, padPorts: padPorts, clipboardPort: clipboardPort,
                     inputs: inputs, netSocket: Supervisor.netSocket)
     lifecycle.vm = vm
-    // SteamOS drops its page cache while macOS is short of memory and no game runs.
+    // Ubuntu drops its page cache while macOS is short of memory and no game runs.
     let previousGameEvent = progress.onGameEvent
     progress.onGameEvent = { e in previousGameEvent?(e); memoryReclaim.gameEvent(e) }
     memoryReclaim.start()
@@ -639,7 +639,7 @@ do {
     // "Compiling shaders…" while the Vulkan driver compiles Metal programs (KosmicKrisp).
     let compiles = ShaderCompileMonitor(view: wc.compileView)
     wc.attach(compiles: compiles)
-    // After `ready`: "Waiting for SteamOS to draw…" when the window shows no / a black picture.
+    // After `ready`: "Waiting for Ubuntu to draw…" when the window shows no / a black picture.
     let noPicture = NoPictureGuard { presenter.scanout.probe(sampleIfNewerThan: $0) }
     wc.attach(noPicture: noPicture)
     // Settings > General "Pause the game" in the background; no GPU-idle card while frozen.
@@ -649,7 +649,7 @@ do {
     let gameStats = GameSessionTracker(options: options, progress: progress) { [weak wc] in wc?.window }
     DebugControl.gameStats = gameStats
     gamePause.onConfirmedChange = { [weak wc] in wc?.gamePaused($0); gameStats.gamePaused($0) }
-    // Settings > General "Share clipboard with SteamOS" (fx.clipboard).
+    // Settings > General "Share clipboard with Ubuntu" (fx.clipboard).
     let clipboard = clipboardPort.map { ClipboardSync(port: $0, settings: settings) }
     // Settings > General "Use the Mac's keyboard layouts in Desktop Mode" (fx.progress).
     let keyboardLayouts = KeyboardLayoutSync(settings: settings) { progressPort.send($0) }
@@ -745,7 +745,7 @@ do {
                            detail: String(localized: "Did it close by itself? Report it with the logs of this session."),
                            link: String(localized: "Report…"), duration: 12) {
             openReport("game", on: wc.window,
-                       text: String(localized: "\(title) (Steam app \(String(id))) closed by itself after \(minutes) min of play."))
+                       text: String(localized: "\(title) (\(String(id))) closed by itself after \(minutes) min of play."))
         }
     }
     // A game starting while macOS is under memory pressure: the VM's RAM gets compressed and
@@ -768,7 +768,7 @@ do {
                      overlay: #selector(Lifecycle.menuOverlay), metalHUD: #selector(Lifecycle.menuMetalHUD))
     wc.installMouseMenu()
     log("input: mouse \(options.mouseMode.rawValue), \(settings.mouseSummary)")
-    // Nothing reaches a paused VM; while SteamOS sleeps (window up) a button press wakes it.
+    // Nothing reaches a paused VM; while Ubuntu sleeps (window up) a button press wakes it.
     gamepad?.intercept = { pressed in
         guard suspender.paused else { return false }
         if pressed && suspender.asleep && !suspender.suspended { suspender.resume(origin: "controller button") }

@@ -136,7 +136,7 @@ final class LauncherSettings: ObservableObject {
         static let preferred: VulkanDriver = kosmickrisp.unavailableReason == nil ? .kosmickrisp : .moltenvk
 
         /// Switching changes the Venus driver identity: Steam and games rebuild their shader caches.
-        static let switchNote = String(localized: "Switching makes Steam and games rebuild their shader caches.")
+        static let switchNote = String(localized: "Switching makes games rebuild their shader caches.")
 
         /// The dylib virglrenderer opens through @rpath (the app's Frameworks, work/out/host/lib).
         var library: String {
@@ -226,7 +226,7 @@ final class LauncherSettings: ObservableObject {
     }
 
     static let sizePresets: [SizePreset] = [
-        .init(width: 1280, height: 800, label: String(localized: "Steam Deck, 16:10")), .init(width: 1280, height: 720, label: "16:9"),
+        .init(width: 1280, height: 800, label: String(localized: "Handheld, 16:10")), .init(width: 1280, height: 720, label: "16:9"),
         .init(width: 1440, height: 900, label: "16:10"), .init(width: 1600, height: 900, label: "16:9"),
         .init(width: 1680, height: 1050, label: "16:10"), .init(width: 1920, height: 1080, label: String(localized: "Full HD, 16:9")),
         .init(width: 1920, height: 1200, label: "16:10"), .init(width: 2560, height: 1440, label: "QHD, 16:9"),

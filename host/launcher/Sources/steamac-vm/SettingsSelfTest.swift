@@ -130,6 +130,7 @@ enum SettingsSelfTest {
             + SteamControllerRouting.selfCheck() + GenericHIDRouting.selfCheck() + PadPort.coalesceSelfCheck()
             + Ext4Probe.selfCheck() + DiskShrinker.selfCheck()
             + sharedLibrarySelfCheck()
+            + UbuntuFirstBootSelfCheck.run()
             + GameSessionTracker.selfCheck()
             + MemoryReclaim.selfCheck()
         var lowDPI = Options()

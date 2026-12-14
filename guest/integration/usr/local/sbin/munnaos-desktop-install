@@ -35,28 +35,45 @@ deb http://security.ubuntu.com/ubuntu $SUITE-security main restricted universe m
 LIST
 ok=0
 for _ in 1 2 3; do
-    apt-get update && ok=1 && break
+    apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 && ok=1 && break
     sleep 5
 done
 [ "$ok" = 1 ] || fail "apt update"
 
 log "30 Installing desktop"
-if ! DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        -o Dpkg::Options::=--force-confold \
-        ubuntu-desktop-minimal mesa-vulkan-drivers vulkan-tools mesa-utils mesa-utils-extra \
-        > /var/log/munnaos-install.log 2>&1; then
-    tail -30 /var/log/munnaos-install.log > /dev/console
+apt_log=/var/log/munnaos-install.log
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    -o Dpkg::Options::=--force-confold -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
+    ubuntu-desktop-minimal mesa-vulkan-drivers vulkan-tools mesa-utils mesa-utils-extra \
+    > "$apt_log" 2>&1 &
+apt_pid=$!
+# Keep the console (and the app's progress) moving through the long download: package count
+# from dpkg's status file, 30% -> 75%; a stalled mirror is visible as a still count.
+while kill -0 "$apt_pid" 2>/dev/null; do
+    installed=$(grep -c '^Status: install ok installed' /var/lib/dpkg/status 2>/dev/null || true)
+    case $installed in ''|*[!0-9]*) installed=0 ;; esac
+    pct=$((30 + installed * 45 / 1500))
+    [ "$pct" -gt 75 ] && pct=75
+    log "$pct Installing desktop ($installed packages)"
+    sleep 15
+done
+if ! wait "$apt_pid"; then
+    tail -30 "$apt_log" > /dev/console
     fail "desktop packages"
 fi
-
-log "80 Configuring"
+log "78 Configuring"
 if ! id "$user" >/dev/null 2>&1; then
     if [ -d "/home/$user" ]; then
-        useradd -M -d "/home/$user" -s /bin/bash "$user" || fail "useradd"
+        useradd -M -d "/home/$user" -s /bin/bash -G sudo,adm "$user" || fail "useradd"
     else
-        useradd -m -s /bin/bash "$user" || fail "useradd"
+        useradd -m -s /bin/bash -G sudo,adm "$user" || fail "useradd"
     fi
 fi
+# The first desktop user is the administrator (as in the stock Ubuntu installer), also after
+# a reset that reuses an existing home.
+usermod -aG sudo,adm "$user" || fail "usermod"
+id -nG "$user" | tr ' ' '\n' | grep -qx sudo || fail "sudo group"
+log "user $user: $(id -nG "$user")"
 echo "$user:$password" | chpasswd || fail "chpasswd"
 if [ -n "$hostname" ]; then hostnamectl set-hostname "$hostname" || log "warn hostname"; fi
 if [ -n "$timezone" ]; then timedatectl set-timezone "$timezone" || log "warn timezone"; fi

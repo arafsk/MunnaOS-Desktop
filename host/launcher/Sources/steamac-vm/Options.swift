@@ -32,14 +32,14 @@ struct Options {
     var shareMount = Options.defaultShareMount
     /// Register SteamLibrary inside the share once per guest path (`steamac.share_library=1`).
     var shareLibrary = true
-    static let defaultShareMount = "/home/steamos/MacShare"
+    static let defaultShareMount = "/mnt/macshare"
     static func isReadableFolder(_ path: String) -> Bool {
         var isDir: ObjCBool = false
         return FileManager.default.fileExists(atPath: path, isDirectory: &isDir) && isDir.boolValue
             && FileManager.default.isReadableFile(atPath: path)
     }
     /// A subdirectory of the writable home, never the home itself.
-    static let shareMountRoots = ["/home/steamos/"]
+    static let shareMountRoots = ["/home/", "/mnt/"]
     /// The same check as the initramfs ("shared folder" section): a subdirectory of
     /// `shareMountRoots`, no empty, "." or ".." components, only [A-Za-z0-9/_.-].
     static func isValidShareMount(_ p: String) -> Bool {
@@ -53,12 +53,13 @@ struct Options {
     /// --selftest-settings: the validator agrees with the initramfs on what it accepts.
     static func shareMountSelfCheck() -> [String] {
         var failures: [String] = []
-        for good in ["/home/steamos/MacShare", "/home/steamos/Games/Mac-1", "/home/steamos/.cache"] where !isValidShareMount(good) {
+        for good in ["/home/steamos/MacShare", "/home/munnaos/MacShare", "/mnt/macshare", "/mnt/Games/Mac-1",
+                     "/home/munnaos/.cache"] where !isValidShareMount(good) {
             failures.append("share mount: \(good) rejected")
         }
-        for bad in ["", "/", "/home", "/home/steamos", "/home/steamos/", "/mnt", "/mnt/mac", "/media/mac", "/usr/mac", "/etc", "/home/steamos//x",
-                    "/home/steamos/../x", "/home/steamos/./x", "/home/steamos/My Games", "~/Games", "/home/steamos/x/",
-                    "/home/steamos/é", "/home/steamos/a:b", "/home/steamosx"] where isValidShareMount(bad) {
+        for bad in ["", "/", "/home", "/home/", "/mnt", "/mnt/", "/media/mac", "/usr/mac", "/etc",
+                    "/home/steamos//x", "/home/steamos/../x", "/home/steamos/./x", "/home/steamos/My Games", "~/Games",
+                    "/home/steamos/x/", "/mnt/x/", "/home/steamos/é", "/home/steamos/a:b"] where isValidShareMount(bad) {
             failures.append("share mount: \(bad) accepted")
         }
         log("selftest-settings: share mount: \(failures.isEmpty ? "ok" : "FAIL: \(failures.joined(separator: "; "))")")

@@ -21,10 +21,7 @@ enum UbuntuReset {
     /// Settings queues a reset for the running VM; the supervisor applies it once the guest is off.
     static func queue(config: UbuntuConfigDisk.Config, runDir: String) throws {
         let path = (runDir as NSString).appendingPathComponent(pendingName)
-        try UbuntuConfigDisk.data(for: config).write(to: URL(fileURLWithPath: path), options: .atomic)
-        guard chmod(path, 0o600) == 0 else {
-            throw OptionError("reset: chmod \(path): \(String(cString: strerror(errno)))")
-        }
+        try UbuntuConfigDisk.write(path: path, config: config)
     }
 
     static func pending(runDir: String) -> UbuntuConfigDisk.Config? {

@@ -49,7 +49,10 @@ for _ in $(seq 1 2400); do
     sleep 1
 done
 grep -aq 'munnaos-install: done' "$LOG" || { echo "ubuntu-install: FAIL (timeout)"; grep -a 'munnaos-install:' "$LOG" | tail -10; exit 1; }
-echo "ubuntu-install: first boot installed"
+# The first user is the administrator (sudo/adm), and the long apt phase reports progress.
+grep -a 'munnaos-install: user ' "$LOG" | grep -q sudo || { echo "ubuntu-install: FAIL (user is not in sudo)"; grep -a 'munnaos-install: user ' "$LOG"; exit 1; }
+grep -aq 'munnaos-install: [0-9]* Installing desktop' "$LOG" || { echo "ubuntu-install: FAIL (no apt progress lines)"; exit 1; }
+echo "ubuntu-install: first boot installed (user in sudo, apt progress seen)"
 kill "$pid" 2>/dev/null || true; sleep 3
 pkill -f "host/bin/gvproxy" 2>/dev/null || true
 

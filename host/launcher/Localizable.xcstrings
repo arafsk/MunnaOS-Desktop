@@ -24,18 +24,12 @@
         }
       }
     },
-    "%@ (Steam app %@) closed by itself after %lld min of play.": {
+    "%@ (%@) closed by itself after %lld min of play.": {
       "localizations": {
-        "ru": {
+        "en": {
           "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ (приложение Steam %2$@) закрылась сама после %3$lld мин игры."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@（Steam 应用 %2$@）在游玩 %3$lld 分钟后自行关闭。"
+            "state": "new",
+            "value": "%1$@ (%2$@) closed by itself after %3$lld min of play."
           }
         }
       }
@@ -998,22 +992,6 @@
         }
       }
     },
-    "Checking for Steam updates": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Поиск обновлений Steam"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在检查 Steam 更新"
-          }
-        }
-      }
-    },
     "Checking for updates…": {
       "localizations": {
         "ru": {
@@ -1048,22 +1026,7 @@
       }
     },
     "Choose a MunnaOS raw GPT disk with a root and a home partition (create one with scripts/run-ubuntu.sh --create-only), not a recovery archive or an installer.": {},
-    "Choose a SteamOS disk image": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выберите образ диска SteamOS"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "选择 SteamOS 磁盘映像"
-          }
-        }
-      }
-    },
+    "Choose a Ubuntu disk image": {},
     "Choose a computer name.": {},
     "Choose a folder to share with Ubuntu": {},
     "Choose a password.": {},
@@ -1691,22 +1654,6 @@
         }
       }
     },
-    "Downloading Steam update": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Загрузка обновления Steam"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在下载 Steam 更新"
-          }
-        }
-      }
-    },
     "Downloading Ubuntu…": {},
     "DualSense": {
       "localizations": {
@@ -1914,22 +1861,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "实验性"
-          }
-        }
-      }
-    },
-    "Extracting Steam update": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Распаковка обновления Steam"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在解压 Steam 更新"
           }
         }
       }
@@ -2175,23 +2106,6 @@
       }
     },
     "Games appear here after you play them in Ubuntu.": {},
-    "Games currently have %@ GiB of capacity. Enter a smaller home size in GiB (at least 8). Shrink refuses when the data already on /home would not fit. This rewrites the disk image; keep a backup if the games matter.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сейчас для игр доступно %@ GiB. Введите меньший размер home в GiB (не меньше 8). Если данные в /home не поместятся, уменьшение откажет. Операция переписывает образ диска; если игры важны, сделайте резервную копию."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "游戏当前有 %@ GiB 容量。请输入更小的 home 大小（GiB，至少 8）。如果 /home 中已有数据放不下，缩小会被拒绝。此操作会重写磁盘映像；如果游戏重要，请先备份。"
-          }
-        }
-      }
-    },
-    "Games currently have %@ GiB. Enter a larger home capacity in GiB (up to 4096). This never shrinks or deletes your disk. APFS / Mac OS Extended use space only as Ubuntu writes; exFAT takes the full added size immediately and needs that much free space.": {},
     "Games use DXMT only when their profile selects it. Their D3D11 and D3D10 draw through DXMT directly with the Mac's Metal using native ARM64EC Proton when installed, or Proton 10.0 (x86-64) otherwise; games with Default graphics stay on Vulkan. DXMT has compatibility gaps, including no D3D11 stream output. Allowing DXMT takes effect on the next VM start. Security risk: while on, programs in SteamOS can run code on the Mac with your user's rights. The executor runs inside the VM process and trusts the guest; a fault can stop the VM.": {
       "localizations": {
         "ru": {
@@ -2354,6 +2268,7 @@
       }
     },
     "H": {},
+    "Handheld, 16:10": {},
     "Hardware virtualization is unavailable on this system. MunnaOS Desktop needs the macOS Hypervisor framework to start SteamOS. Run the launcher directly on a supported Mac.": {
       "localizations": {
         "ru": {
@@ -2420,6 +2335,8 @@
         }
       }
     },
+    "Home currently has %@ GiB of capacity. Enter a smaller home size in GiB (at least 8). Shrink refuses when the data already on /home would not fit. This rewrites the disk image; keep a backup if the files matter.": {},
+    "Home currently has %@ GiB. Enter a larger home capacity in GiB (up to 4096). This never shrinks or deletes your disk. APFS / Mac OS Extended use space only as Ubuntu writes; exFAT takes the full added size immediately and needs that much free space.": {},
     "Home is not clean or no longer fits the shrink target. The partition table and image size were not changed on this attempt.": {
       "localizations": {
         "ru": {
@@ -2601,22 +2518,6 @@
         }
       }
     },
-    "Installing Steam update": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Установка обновления Steam"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在安装 Steam 更新"
-          }
-        }
-      }
-    },
     "Installing Ubuntu…": {},
     "Installing the Ubuntu desktop…": {},
     "Invalid report server address: %@": {
@@ -2669,22 +2570,6 @@
     },
     "Keyboard": {},
     "Keyboard layout": {},
-    "LAN Remote Play": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remote Play в локальной сети"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "局域网 Remote Play"
-          }
-        }
-      }
-    },
     "Later": {
       "localizations": {
         "ru": {
@@ -2701,7 +2586,6 @@
         }
       }
     },
-    "Let the streaming host discover this VM on the same subnet. Opens UDP 27031–27036 and TCP 27036–27037 on the Mac. Allow Local Network access; quit Mac Steam if it uses these ports.": {},
     "Little to upscale while Retina resolution is on.": {
       "localizations": {
         "ru": {
@@ -2714,22 +2598,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "开启 Retina 分辨率后，画面几乎无需再放大。"
-          }
-        }
-      }
-    },
-    "Loading Steam UI": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Загрузка интерфейса Steam"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在加载 Steam 界面"
           }
         }
       }
@@ -3333,28 +3201,7 @@
         }
       }
     },
-    "Not a usable SteamOS disk": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not a usable SteamOS disk"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Этот диск не подходит для SteamOS"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "不是可用的 SteamOS 磁盘"
-          }
-        }
-      }
-    },
+    "Not a usable Ubuntu disk": {},
     "Not a valid mount point; not saved": {
       "localizations": {
         "ru": {
@@ -3577,22 +3424,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "以全屏方式打开"
-          }
-        }
-      }
-    },
-    "Opening Steam": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открытие Steam"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在打开 Steam"
           }
         }
       }
@@ -4349,38 +4180,7 @@
         }
       }
     },
-    "Restarting Steam": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перезапуск Steam"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在重启 Steam"
-          }
-        }
-      }
-    },
-    "Restarting SteamOS…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перезапуск SteamOS…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在重启 SteamOS…"
-          }
-        }
-      }
-    },
+    "Restarting Ubuntu…": {},
     "Restarting the VM…": {
       "localizations": {
         "ru": {
@@ -4574,22 +4374,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在发送报告…"
-          }
-        }
-      }
-    },
-    "Session started": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сеанс запущен"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "会话已启动"
           }
         }
       }
@@ -4868,22 +4652,7 @@
         }
       }
     },
-    "Shrinking SteamOS home…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Уменьшение раздела home SteamOS…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在缩小 SteamOS 的 home…"
-          }
-        }
-      }
-    },
+    "Shrinking Ubuntu home…": {},
     "Shut Down SteamOS": {
       "localizations": {
         "ru": {
@@ -5055,38 +4824,6 @@
     "Start": {},
     "Start Ubuntu. It will shrink the filesystem in a one-shot boot and power off, then the launcher finishes the partition table. If anything interrupts it, the next start continues.": {},
     "Start the VM to finish growing the home partition and filesystem.": {},
-    "Starting Steam": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запуск Steam"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在启动 Steam"
-          }
-        }
-      }
-    },
-    "Starting Steam client": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запуск клиента Steam"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在启动 Steam 客户端"
-          }
-        }
-      }
-    },
     "Starting Ubuntu for the first time…": {},
     "Starting Ubuntu services…": {},
     "Starting the desktop…": {},
@@ -5139,92 +4876,6 @@
         }
       }
     },
-    "Steam Deck, 16:10": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steam Deck, 16:10"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steam Deck，16:10"
-          }
-        }
-      }
-    },
-    "Steam is ready": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steam готов"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steam 已就绪"
-          }
-        }
-      }
-    },
-    "Steam update downloaded": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Обновление Steam загружено"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steam 更新已下载"
-          }
-        }
-      }
-    },
-    "Steam update installed": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Обновление Steam установлено"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steam 更新已安装"
-          }
-        }
-      }
-    },
-    "SteamOS could not start": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SteamOS could not start"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не удалось запустить SteamOS"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SteamOS 无法启动"
-          }
-        }
-      }
-    },
     "SteamOS could not trim free blocks. See the log for details.": {
       "localizations": {
         "ru": {
@@ -5237,38 +4888,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "SteamOS 未能修剪空闲块。详情请查看日志。"
-          }
-        }
-      }
-    },
-    "SteamOS disk could not be shrunk": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не удалось уменьшить диск SteamOS"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无法缩小 SteamOS 磁盘"
-          }
-        }
-      }
-    },
-    "SteamOS is already running": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SteamOS уже запущена"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SteamOS 已在运行"
           }
         }
       }
@@ -5533,22 +5152,7 @@
         }
       }
     },
-    "Switching makes Steam and games rebuild their shader caches.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "При переключении Steam и игры создадут кэши шейдеров заново."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "切换后 Steam 和游戏将重建着色器缓存。"
-          }
-        }
-      }
-    },
+    "Switching makes games rebuild their shader caches.": {},
     "System default": {
       "localizations": {
         "ru": {
@@ -5614,28 +5218,7 @@
       }
     },
     "Text and images copied on the Mac can be pasted in Ubuntu (Ctrl+V) and the other way round; up to 1 MB of text and 16 MB images. Desktop Mode included.": {},
-    "The MunnaOS Desktop installation is incomplete: its SteamOS download tool (desync) is missing, unreadable or not executable. Download the latest DMG again and copy MunnaOS Desktop to Applications, replacing the old copy. Check security software for a blocked or removed desync file, then try again.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The MunnaOS Desktop installation is incomplete: its SteamOS download tool (desync) is missing, unreadable or not executable. Download the latest DMG again and copy MunnaOS Desktop to Applications, replacing the old copy. Check security software for a blocked or removed desync file, then try again."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Установка MunnaOS Desktop неполная: инструмент загрузки SteamOS (desync) отсутствует, недоступен для чтения или запуска. Скачайте последнюю версию DMG заново и скопируйте MunnaOS Desktop в «Программы», заменив старую копию. Проверьте, не заблокировала или не удалила ли desync защитная программа, затем повторите попытку."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MunnaOS Desktop 安装不完整：SteamOS 下载工具（desync）缺失、无法读取或无法执行。请重新下载最新的 DMG，将 MunnaOS Desktop 复制到“应用程序”并替换旧副本。请检查安全软件是否阻止或删除了 desync 文件，然后重试。"
-          }
-        }
-      }
-    },
+    "The MunnaOS Desktop installation is incomplete: its Ubuntu download tool (desync) is missing, unreadable or not executable. Download the latest DMG again and copy MunnaOS Desktop to Applications, replacing the old copy. Check security software for a blocked or removed desync file, then try again.": {},
     "The SteamOS console, this boot's system journal, coredumps, dmesg, Steam client logs and Proton logs. Steam IDs, account names and email addresses are removed where recognisable.": {
       "localizations": {
         "ru": {
@@ -5654,6 +5237,8 @@
     },
     "The VM could not start": {},
     "The VM is already running": {},
+    "The desktop install failed. Quit and start MunnaOS Desktop to retry.": {},
+    "The desktop install failed: %@. Quit and start MunnaOS Desktop to retry.": {},
     "The disk's first partition overlaps the sectors Shrink Disk needs for its recovery journal.": {
       "localizations": {
         "ru": {
@@ -5821,22 +5406,7 @@
         }
       }
     },
-    "The shrink boot finished without fitting the filesystem to the chosen size. Check the log, free space inside SteamOS, or try again.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Загрузка для уменьшения завершилась, но файловая система не вошла в выбранный размер. Проверьте журнал, освободите место внутри SteamOS или повторите попытку."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "缩小启动已结束，但文件系统没有缩到所选大小。请查看日志、释放 SteamOS 内部空间，或重试。"
-          }
-        }
-      }
-    },
+    "The shrink boot finished without fitting the filesystem to the chosen size. Check the log, free space inside Ubuntu, or try again.": {},
     "The statistics service is not reachable. Sessions waiting to be sent: %lld.": {
       "localizations": {
         "ru": {
@@ -6000,16 +5570,18 @@
         }
       }
     },
-    "Trim free blocks inside Ubuntu to reduce the sparse disk image's allocated size. Games and saves are not deleted. Capacity stays the same. This works only when the image is on APFS; clones and snapshots may retain space on the Mac. Currently %@ allocated. This can take several minutes.": {},
+    "Trim free blocks inside Ubuntu to reduce the sparse disk image's allocated size. Files and saves are not deleted. Capacity stays the same. This works only when the image is on APFS; clones and snapshots may retain space on the Mac. Currently %@ allocated. This can take several minutes.": {},
     "Try Again": {},
     "Type RESET in the confirmation field.": {},
     "Type RESET to confirm": {},
     "Ubuntu and the desktop": {},
+    "Ubuntu could not be installed": {},
     "Ubuntu could not start": {},
     "Ubuntu disk could not be shrunk": {},
     "Ubuntu disk shrunk": {},
     "Ubuntu gets a gamepad while a controller is connected.": {},
-    "Ubuntu gets the Mac's time zone and 12/24-hour format at every start, until you change each in Ubuntu or Steam.": {},
+    "Ubuntu gets the Mac's time zone and 12/24-hour format at every start, until you change each in Ubuntu.": {},
+    "Ubuntu is already running": {},
     "Ubuntu is installing its desktop": {},
     "Ubuntu is ready": {},
     "Ubuntu is trimming free blocks. Keep Ubuntu running until this finishes.": {},
@@ -6225,22 +5797,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "虚拟机进程被终止（SIGKILL — 内存压力或强制退出）"
-          }
-        }
-      }
-    },
-    "Verifying Steam installation": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверка установки Steam"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在验证 Steam 安装"
           }
         }
       }
@@ -6488,7 +6044,7 @@
         }
       }
     },
-    "When a DualSense appears as a DualSense, Ubuntu gets the controller itself: touchpad, motion sensors, lightbar, mute button and its light, rumble and adaptive triggers, as on a Steam Deck. Swap and deadzone below do not apply to it.": {},
+    "When a DualSense appears as a DualSense, Ubuntu gets the controller itself: touchpad, motion sensors, lightbar, mute button and its light, rumble and adaptive triggers, with its own rumble and adaptive triggers. Swap and deadzone below do not apply to it.": {},
     "When closing the window": {
       "localizations": {
         "ru": {

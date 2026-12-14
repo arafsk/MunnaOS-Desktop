@@ -29,6 +29,9 @@ for p in /usr/lib/systemd/systemd /usr/bin/systemctl /usr/bin/apt-get \
     "$debugfs" -R "stat $p" "$img" 2>/dev/null | grep -q 'Inode:' \
         || { echo "missing $p"; exit 1; }
 done
+installer=$("$debugfs" -R 'cat /usr/local/sbin/munnaos-desktop-install' "$img" 2>/dev/null)
+grep -q 'sudo,adm' <<<"$installer" || { echo "installer does not add the user to sudo"; exit 1; }
+grep -q 'Acquire::Retries=3' <<<"$installer" || { echo "installer apt has no retries"; exit 1; }
 fstab=$("$debugfs" -R 'cat /etc/fstab' "$img" 2>/dev/null)
 grep -q 'LABEL=home' <<<"$fstab" || { echo "fstab lacks home"; exit 1; }
 grep -q 'LABEL=munnaos-root' <<<"$fstab" || { echo "fstab lacks root"; exit 1; }

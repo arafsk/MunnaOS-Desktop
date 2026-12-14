@@ -433,7 +433,7 @@ private struct GeneralTab: View {
             Section {
                 Toggle(isOn: $settings.followMacTime) {
                     Label2(title: "Use the Mac's time zone and clock format",
-                           detail: String(localized: "Ubuntu gets the Mac's time zone and 12/24-hour format at every start, until you change each in Ubuntu or Steam."),
+                           detail: String(localized: "Ubuntu gets the Mac's time zone and 12/24-hour format at every start, until you change each in Ubuntu."),
                            now: false, key: .followMacTime)
                 }
                 Toggle(isOn: $settings.followMacKeyboard) {
@@ -755,7 +755,7 @@ private struct ControllerTab: View {
                 .disabled(!settings.virtualPad)
                 Toggle(isOn: $settings.dualSensePassthrough) {
                     Label2(title: "Pass a DualSense through",
-                           detail: String(localized: "When a DualSense appears as a DualSense, Ubuntu gets the controller itself: touchpad, motion sensors, lightbar, mute button and its light, rumble and adaptive triggers, as on a Steam Deck. Swap and deadzone below do not apply to it."),
+                           detail: String(localized: "When a DualSense appears as a DualSense, Ubuntu gets the controller itself: touchpad, motion sensors, lightbar, mute button and its light, rumble and adaptive triggers, with its own rumble and adaptive triggers. Swap and deadzone below do not apply to it."),
                            now: true)
                 }
                 .disabled(!settings.virtualPad)
@@ -1135,12 +1135,6 @@ private struct AdvancedTab: View {
                     Label2(title: "Network", detail: String(localized: "Off: no virtio-net / gvproxy (offline guest, also no SSH)."),
                            now: false, key: .network)
                 }
-                Toggle(isOn: $settings.lanRemotePlay) {
-                    Label2(title: "LAN Remote Play",
-                           detail: String(localized: "Let the streaming host discover this VM on the same subnet. Opens UDP 27031–27036 and TCP 27036–27037 on the Mac. Allow Local Network access; quit Mac Steam if it uses these ports."),
-                           now: false, key: .lanRemotePlay)
-                }
-                .disabled(!settings.network)
             }
             Section {
                 VStack(alignment: .leading, spacing: 6) {
@@ -1239,7 +1233,7 @@ private struct AdvancedTab: View {
             alert.messageText = String(localized: "Grow Ubuntu Disk")
             let running = context.diskPath == path && context.restart != nil
             let capacity = String(format: "%.1f", current)
-            alert.informativeText = String(localized: "Games currently have \(capacity) GiB. Enter a larger home capacity in GiB (up to 4096). This never shrinks or deletes your disk. APFS / Mac OS Extended use space only as Ubuntu writes; exFAT takes the full added size immediately and needs that much free space.")
+            alert.informativeText = String(localized: "Home currently has \(capacity) GiB. Enter a larger home capacity in GiB (up to 4096). This never shrinks or deletes your disk. APFS / Mac OS Extended use space only as Ubuntu writes; exFAT takes the full added size immediately and needs that much free space.")
                 + " " + (running ? String(localized: "Ubuntu will shut down normally, the image will be enlarged while it is stopped, then restart.")
                    : String(localized: "Ubuntu must be stopped. The partition and filesystem grow on its next boot."))
             let field = NSTextField(string: String(min(4096, Int(ceil(current)) + 64)))
@@ -1280,7 +1274,7 @@ private struct AdvancedTab: View {
             alert.messageText = String(localized: "Shrink Ubuntu Disk")
             let running = context.diskPath == path && context.restart != nil
             let capacity = String(format: "%.1f", current)
-            alert.informativeText = String(localized: "Games currently have \(capacity) GiB of capacity. Enter a smaller home size in GiB (at least 8). Shrink refuses when the data already on /home would not fit. This rewrites the disk image; keep a backup if the games matter.")
+            alert.informativeText = String(localized: "Home currently has \(capacity) GiB of capacity. Enter a smaller home size in GiB (at least 8). Shrink refuses when the data already on /home would not fit. This rewrites the disk image; keep a backup if the files matter.")
                 + " " + (running
                    ? String(localized: "Ubuntu will shut down, run a one-shot boot to shrink the filesystem if needed, then truncate the image and restart.")
                    : String(localized: "Ubuntu must be stopped. A one-shot boot shrinks the filesystem when needed, then the image is truncated."))
@@ -1340,7 +1334,7 @@ private struct AdvancedTab: View {
         let before = DiskCompact.allocatedBytes(path).map(DiskCompact.gb) ?? "?"
         let confirm = NSAlert()
         confirm.messageText = String(localized: "Reclaim Disk Space")
-        confirm.informativeText = String(localized: "Trim free blocks inside Ubuntu to reduce the sparse disk image's allocated size. Games and saves are not deleted. Capacity stays the same. This works only when the image is on APFS; clones and snapshots may retain space on the Mac. Currently \(before) allocated. This can take several minutes.")
+        confirm.informativeText = String(localized: "Trim free blocks inside Ubuntu to reduce the sparse disk image's allocated size. Files and saves are not deleted. Capacity stays the same. This works only when the image is on APFS; clones and snapshots may retain space on the Mac. Currently \(before) allocated. This can take several minutes.")
         confirm.addButton(withTitle: String(localized: "Reclaim"))
         confirm.addButton(withTitle: String(localized: "Cancel"))
         DiskCompactAlert.present(confirm, for: parent) { response in

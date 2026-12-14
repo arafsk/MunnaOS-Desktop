@@ -179,6 +179,13 @@ final class InstallerModel: ObservableObject {
     func consoleLine(_ line: String) {
         guard case .firstBoot = phase, let range = line.range(of: "munnaos-install: ") else { return }
         let rest = line[range.upperBound...].trimmingCharacters(in: .whitespaces)
+        if rest.hasPrefix("failed") {
+            let reason = rest.dropFirst("failed".count).trimmingCharacters(in: .whitespaces)
+            phase = .failed(reason.isEmpty
+                ? String(localized: "The desktop install failed. Quit and start MunnaOS Desktop to retry.")
+                : String(localized: "The desktop install failed: \(reason). Quit and start MunnaOS Desktop to retry."))
+            return
+        }
         if rest == "done" {
             firstBootFraction = 0.95
             firstBootText = String(localized: "Starting the desktop…")

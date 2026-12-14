@@ -144,7 +144,7 @@ enum Supervisor {
             if let busy = o.disks.first(where: { !$0.readOnly && DiskLock.inUse($0.path) }) {
                 let error = DiskLock.InUse(path: busy.path)
                 log("error: \(error)")
-                MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("SteamOS is already running", error.localizedDescription) }
+                MainActor.assumeIsolated { AppBundle.alertIfLaunchedFromFinder("Ubuntu is already running", error.localizedDescription) }
                 cleanup()
                 exit(1)
             }
@@ -195,7 +195,7 @@ enum Supervisor {
             }
             // No disk yet (app bundle first run): the VM process shows the first-run sheet instead.
             gvproxy = nil
-            if o.network && !o.needsDisk {
+            if Supervisor.networkProxyEnabled(network: o.network, needsDisk: o.needsDisk) {
                 guard let bin = Gvproxy.locate(explicit: o.gvproxyPath) else {
                     log("error: gvproxy not found (run host/launcher/fetch-gvproxy.sh, pass --gvproxy PATH, or --no-net)")
                     cleanup()
@@ -255,8 +255,8 @@ enum Supervisor {
                 let reason = failure.map(DiskShrinker.displayFailure)
                 do {
                     if try DiskShrinker.finishGuestPass(disks: o.disks, checkedByGuest: result == "done", failure: failure) == .idle {
-                        let detail = reason.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "The shrink boot finished without fitting the filesystem to the chosen size. Check the log, free space inside SteamOS, or try again.")
-                        log("shrink-disk: \(detail); starting SteamOS with the original partition table")
+                        let detail = reason.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "The shrink boot finished without fitting the filesystem to the chosen size. Check the log, free space inside Ubuntu, or try again.")
+                        log("shrink-disk: \(detail); starting Ubuntu with the original partition table")
                         MainActor.assumeIsolated {
                             AppBundle.alertIfLaunchedFromFinder("Disk could not be shrunk", detail)
                         }
@@ -298,6 +298,12 @@ enum Supervisor {
             cleanup()
             exit(status)
         }
+    }
+
+    /// Whether this boot gets gvproxy: the first run needs it too, because the installer boots
+    /// the VM that installs the desktop.
+    static func networkProxyEnabled(network: Bool, needsDisk: Bool) -> Bool {
+        network
     }
 
     /// Reboot-marker contents written by the first-run sheet (not a reboot: boot number unchanged).

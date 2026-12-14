@@ -5,7 +5,7 @@ import Security
 import UniformTypeIdentifiers
 
 /// Running inside "MunnaOS Desktop.app" (build.sh / bundle.sh): the kernel, initramfs, layer
-/// disk, gvproxy, desync and Valve's RAUC CA are bundled in Contents/Resources; the SteamOS disk
+/// disk, gvproxy, desync and Valve's RAUC CA are bundled in Contents/Resources; the Ubuntu disk
 /// comes from Settings > Advanced "Disk image", else the default locations below. Never copied
 /// anywhere: the user picks an existing image or creates a new one (DiskCreator).
 enum AppBundle {
@@ -25,10 +25,10 @@ enum AppBundle {
     struct InstallationFailure: LocalizedError, CustomStringConvertible {
         let diagnostics: [String: String]
         var description: String {
-            "The MunnaOS Desktop installation is incomplete: its SteamOS download tool (desync) is missing, unreadable or not executable. Download the latest DMG again and copy MunnaOS Desktop to Applications, replacing the old copy. Check security software for a blocked or removed desync file, then try again. " + Self.reopenGuidance
+            "The MunnaOS Desktop installation is incomplete: its Ubuntu download tool (desync) is missing, unreadable or not executable. Download the latest DMG again and copy MunnaOS Desktop to Applications, replacing the old copy. Check security software for a blocked or removed desync file, then try again. " + Self.reopenGuidance
         }
         var errorDescription: String? {
-            String(localized: "The MunnaOS Desktop installation is incomplete: its SteamOS download tool (desync) is missing, unreadable or not executable. Download the latest DMG again and copy MunnaOS Desktop to Applications, replacing the old copy. Check security software for a blocked or removed desync file, then try again.")
+            String(localized: "The MunnaOS Desktop installation is incomplete: its Ubuntu download tool (desync) is missing, unreadable or not executable. Download the latest DMG again and copy MunnaOS Desktop to Applications, replacing the old copy. Check security software for a blocked or removed desync file, then try again.")
                 + " " + String(localized: "Quit MunnaOS Desktop completely before replacing or moving it, then open the copy in Applications.")
         }
         private static let reopenGuidance = "Quit MunnaOS Desktop completely before replacing or moving it, then open the copy in Applications."
@@ -140,7 +140,7 @@ enum AppBundle {
     }
 
     /// A MunnaOS disk: one GPT with a `root` partition followed by the last `home`
-    /// partition. Readable files that are not that shape (archives, installers, SteamOS
+    /// partition. Readable files that are not that shape (archives, installers, Ubuntu
     /// images) cannot boot.
     static func isDiskImage(_ path: String) -> Bool {
         var directory: ObjCBool = false
@@ -159,7 +159,7 @@ enum AppBundle {
     static func acceptDiskSelection(_ path: String) -> Bool {
         guard isDiskImage(path) else {
             let alert = NSAlert()
-            alert.messageText = String(localized: "Not a usable SteamOS disk")
+            alert.messageText = String(localized: "Not a usable Ubuntu disk")
             alert.informativeText = (path as NSString).abbreviatingWithTildeInPath + "\n\n" + invalidDiskMessage
             alert.runModal()
             return false
@@ -167,10 +167,10 @@ enum AppBundle {
         return true
     }
 
-    /// "Choose a SteamOS disk image" panels (first run, Settings > Advanced): files only, no
+    /// "Choose a Ubuntu disk image" panels (first run, Settings > Advanced): files only, no
     /// packages (public.data excludes bundles and folders; a raw image of any name conforms).
     static func configureDiskPanel(_ panel: NSOpenPanel) {
-        panel.title = String(localized: "Choose a SteamOS disk image")
+        panel.title = String(localized: "Choose a Ubuntu disk image")
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false

@@ -64,25 +64,7 @@ final class BootProgress {
 
     /// The guest agent's fixed stage texts (guest/progress-agent/src/main.rs) in the UI language;
     /// any other text it sends is shown as sent.
-    static func localizedGuestText(_ text: String) -> String {
-        switch text {
-        case "Session started": return String(localized: "Session started")
-        case "Starting Steam client": return String(localized: "Starting Steam client")
-        case "Starting Steam": return String(localized: "Starting Steam")
-        case "Restarting Steam": return String(localized: "Restarting Steam")
-        case "Verifying Steam installation": return String(localized: "Verifying Steam installation")
-        case "Checking for Steam updates": return String(localized: "Checking for Steam updates")
-        case "Downloading Steam update": return String(localized: "Downloading Steam update")
-        case "Steam update downloaded": return String(localized: "Steam update downloaded")
-        case "Extracting Steam update": return String(localized: "Extracting Steam update")
-        case "Installing Steam update": return String(localized: "Installing Steam update")
-        case "Steam update installed": return String(localized: "Steam update installed")
-        case "Loading Steam UI": return String(localized: "Loading Steam UI")
-        case "Opening Steam": return String(localized: "Opening Steam")
-        case "Steam is ready": return String(localized: "Steam is ready")
-        default: return text
-        }
-    }
+    static func localizedGuestText(_ text: String) -> String { text }
 
     /// The first-boot installer's stage texts (guest/integration/usr/local/sbin/munnaos-desktop-install).
     static func localizedInstallText(_ text: String) -> String {
@@ -149,14 +131,14 @@ final class BootProgress {
         isShrinking = shrinking
         if shrinking {
             state.stageId = "shrink"
-            state.title = String(localized: "Shrinking SteamOS home…")
-            state.logTitle = "Shrinking SteamOS home…"
+            state.title = String(localized: "Shrinking Ubuntu home…")
+            state.logTitle = "Shrinking Ubuntu home…"
             state.detail = String(localized: "Keep the launcher open. Quit, restart and updates are unavailable until the disk is ready.")
             state.logDetail = "Keep the launcher open until the disk is ready."
             state.indeterminate = true
         } else if restarting {
-            state.title = String(localized: "Restarting SteamOS…")
-            state.logTitle = "Restarting SteamOS…"
+            state.title = String(localized: "Restarting Ubuntu…")
+            state.logTitle = "Restarting Ubuntu…"
         }
     }
 
@@ -189,7 +171,7 @@ final class BootProgress {
             shutdownConsoleLine(line)
             return
         }
-        if !consoleReady, !isShrinking,
+        if !consoleReady, !isShrinking, state.stageId != "boot-failed",
            line.contains("Graphical Interface")
            || line.contains("Multi-User System")
            || line.contains("munnaos login:") {
@@ -215,6 +197,19 @@ final class BootProgress {
         if let r = line.range(of: "munnaos-install: ") {
             let rest = line[r.upperBound...].trimmingCharacters(in: .whitespaces)
             let parts = rest.split(separator: " ", maxSplits: 1).map(String.init)
+            if parts.first == "failed" {
+                let reason = parts.count > 1 ? parts[1] : "the install failed"
+                var failed = state
+                failed.stageId = "boot-failed"
+                failed.title = String(localized: "Ubuntu could not be installed")
+                failed.logTitle = "Ubuntu could not be installed"
+                failed.detail = reason
+                failed.logDetail = reason
+                failed.indeterminate = false
+                publish(failed)
+                onBootFailure?(reason)
+                return
+            }
             if parts.first == "done" {
                 set(stage: "graphical", title: "Starting the desktop…",
                     localizedTitle: String(localized: "Starting the desktop…"), percent: 0, indeterminate: true)
@@ -229,14 +224,14 @@ final class BootProgress {
         if let r = line.range(of: "munnaos: switching to ") {
             set(stage: "init", title: "Mounting the system…",
                 localizedTitle: String(localized: "Mounting the system…"), percent: 100)
-        } else if line.contains("Welcome to SteamOS") || line.contains("Welcome to Ubuntu") {
+        } else if line.contains("Welcome to Ubuntu") || line.contains("Welcome to Ubuntu") {
             okLines = 0
             set(stage: "systemd", title: "Starting Ubuntu services…", localizedTitle: String(localized: "Starting Ubuntu services…"), percent: 0)
         } else if line.contains("Graphical Interface") {
             set(stage: "graphical", title: "Starting the desktop…", localizedTitle: String(localized: "Starting the desktop…"), percent: 0, indeterminate: true)
         } else if state.stageId == "systemd", let text = BootProgress.okText(line) {
             okLines += 1
-            // ~120 [ OK ] lines on a SteamOS boot; approach 95% of the stage asymptotically.
+            // ~120 [ OK ] lines on a Ubuntu boot; approach 95% of the stage asymptotically.
             let p = 95 * (1 - exp(-Double(okLines) / 45))
             set(stage: "systemd", title: state.logTitle, localizedTitle: state.title, percent: p, detail: text)
         }
@@ -272,8 +267,8 @@ final class BootProgress {
             var s = state
             s.phase = .running
             s.stageId = "ready"
-            s.title = String(localized: "Steam is ready")
-            s.logTitle = "Steam is ready"
+            s.title = String(localized: "Ubuntu is ready")
+            s.logTitle = "Ubuntu is ready"
             s.fraction = 1
             s.indeterminate = false
             s.detail = ""
@@ -390,8 +385,8 @@ final class BootProgress {
             s.title = String(localized: "Finishing disk shrink…")
             s.logTitle = "Finishing disk shrink…"
         } else {
-            s.title = String(localized: "SteamOS disk could not be shrunk")
-            s.logTitle = "SteamOS disk could not be shrunk"
+            s.title = String(localized: "Ubuntu disk could not be shrunk")
+            s.logTitle = "Ubuntu disk could not be shrunk"
             if !reason.isEmpty { s.detail = DiskShrinker.displayFailure(reason); s.logDetail = s.detail }
         }
         publish(s)
