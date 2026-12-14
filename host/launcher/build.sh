@@ -116,6 +116,9 @@ for lproj in "$HERE/.build/l10n"/*.lproj; do
     rm -rf "$OUT/$(basename "$lproj")"
     cp -R "$lproj" "$OUT/"
 done
+# The bare dev binary finds the pinned base-image manifest next to itself
+# (UbuntuImage.pinnedManifest); the .app gets it from bundle.sh.
+cp "$HERE/Resources/UbuntuImage.json" "$OUT/UbuntuImage.json"
 # Sparkle.framework (SwiftPM binary target, linked by every build): the dev binary loads it from
 # work/out/Frameworks; bundle.sh embeds this copy.
 rm -rf "$OUT/Frameworks/Sparkle.framework"

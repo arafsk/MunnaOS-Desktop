@@ -52,6 +52,17 @@ done
 python3 "$ROOT/scripts/guest-artifacts.py" check-bundle "$SRC/Contents/Resources"
 # Releases ship every UI string in every language (build.sh only warns).
 python3 "$HERE/l10n.py" check --strict
+# The app pins the base image it installs: refuse a missing, malformed or stale manifest.
+python3 - "$HERE/Resources/UbuntuImage.json" <<'PY'
+import json, re, sys
+m = json.load(open(sys.argv[1]))
+assert re.fullmatch(r"26\.04\.\d+", m.get("release", "")), "release"
+assert m.get("url", "").startswith("https://github.com/arafsk/MunnaOS-Desktop/releases/download/"), "url"
+assert re.fullmatch(r"[0-9a-f]{64}", m.get("sha256", "")), "sha256"
+assert isinstance(m.get("bytes"), int) and m["bytes"] > 0, "bytes"
+PY
+cmp -s "$HERE/Resources/UbuntuImage.json" "$SRC/Contents/Resources/UbuntuImage.json" \
+    || die "the app's UbuntuImage.json differs from the pinned manifest (rebuild with host/launcher/build.sh)"
 
 # Valid identities only, as "<SHA-1> <name>".
 valid=$(security find-identity -v -p codesigning \

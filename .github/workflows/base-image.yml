@@ -6,24 +6,45 @@ on:
       - "scripts/**"
       - "guest/integration/**"
       - ".github/workflows/base-image.yml"
+  tags:
+    - "m*"
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   base:
     runs-on: ubuntu-24.04-arm
+    env:
+      MUNNAOS_RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'm3' }}
+      MUNNAOS_PIN: "1"
     steps:
       - uses: actions/checkout@v4
+      - name: Install zstd
+        run: sudo apt-get update && sudo apt-get install -y zstd
+      - name: Fetch the patched Mesa tree (the base image ships its Venus ICD)
+        run: ./guest/mesa/build.sh fetch aarch64
       - name: Build the Ubuntu base image
         run: ./scripts/build-image.sh builder base
       - name: Check the image contents
         run: bash tests/ubuntu-image.sh
-      - name: Compress and hash
-        run: |
-          zstd -19 -T0 -o munnaos-base.img.zst work/out/munnaos-base.img
-          sha256sum munnaos-base.img.zst > munnaos-base.img.zst.sha256
+      - name: Compress, hash and pin the manifest
+        run: ./scripts/release-image.sh
+      - name: Check the manifest
+        run: bash scripts/test/ubuntu-manifest.sh
       - uses: actions/upload-artifact@v4
         with:
           name: munnaos-base
           path: |
-            munnaos-base.img.zst
-            munnaos-base.img.zst.sha256
+            work/out/munnaos-base-26.04.img.zst
+            work/out/munnaos-base-26.04.img.zst.sha256
+            work/out/UbuntuImage.json
+      - name: Attach the image and manifest to the tag's release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            work/out/munnaos-base-26.04.img.zst
+            work/out/munnaos-base-26.04.img.zst.sha256
+            work/out/UbuntuImage.json
