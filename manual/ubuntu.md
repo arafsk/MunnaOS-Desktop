@@ -75,7 +75,15 @@ writes `munnaos-base-26.04.img.zst`, its `.sha256`, and
 
 `MUNNAOS_PIN=1 ./scripts/release-image.sh` also copies it to
 `host/launcher/Resources/UbuntuImage.json`; `bundle.sh` ships that file inside
-the app, and `dist.sh` refuses a missing, malformed or stale copy. The CI
+the app, and `dist.sh` refuses a missing, malformed or stale copy.
+
+The manifest hashes the compressed release asset, so it belongs to the build
+that published it. When CI builds a tag, adopt the `UbuntuImage.json` it uploads
+(do not re-pin from a local rebuild: the base image is not byte-reproducible).
+`bash scripts/test/ubuntu-manifest.sh --release` downloads the published asset
+and checks the pinned SHA; without `--release` the test checks a fresh local
+`release-image.sh` run. The `m3` tag's source tree predates the uploaded pin;
+`main` after the tag carries the matching manifest. The CI
 workflow `.github/workflows/base-image.yml` fetches the patched Mesa tree, builds
 the base image, pins the manifest, checks it, keeps the artifact for branch
 builds and attaches the image, its `.sha256` and the manifest to every `m*` tag's
