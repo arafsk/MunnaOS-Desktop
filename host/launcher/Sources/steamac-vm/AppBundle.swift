@@ -249,16 +249,3 @@ enum AppBundle {
         alert.runModal()
     }
 }
-
-/// First start without a usable disk image. The in-app Ubuntu installer arrives in
-/// M3; until then the dev path is scripts/run-ubuntu.sh --create-only.
-enum FirstRun {
-    static func run(settings: LauncherSettings) -> Never {
-        log("first run: no usable disk image (\(settings.diskImage.isEmpty ? "none found" : settings.diskImage))")
-        MainActor.assumeIsolated {
-            AppBundle.alertIfLaunchedFromFinder("No Ubuntu disk yet",
-                "The in-app installer arrives in M3. For now create a disk with scripts/run-ubuntu.sh --create-only, then choose it in Settings.")
-        }
-        exit(0)
-    }
-}

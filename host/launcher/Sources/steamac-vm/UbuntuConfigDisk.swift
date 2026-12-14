@@ -63,10 +63,25 @@ enum UbuntuConfigDisk {
             throw OptionError("config disk: bad length")
         }
         let json = raw.subdata(in: header..<(header + size))
-        guard let object = try JSONSerialization.jsonObject(with: json) as? [String: String],
-              let user = object["user"], !user.isEmpty,
-              let password = object["password"], !password.isEmpty else {
+        guard let object = try JSONSerialization.jsonObject(with: json) as? [String: String] else {
             throw OptionError("config disk: invalid JSON")
+        }
+        return try config(from: object)
+    }
+
+    /// The CLI passes the same JSON inline (`--config`); it never touches the config disk.
+    static func parse(json: String) throws -> Config {
+        guard let data = json.data(using: .utf8),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: String] else {
+            throw OptionError("config: invalid JSON")
+        }
+        return try config(from: object)
+    }
+
+    private static func config(from object: [String: String]) throws -> Config {
+        guard let user = object["user"], !user.isEmpty,
+              let password = object["password"], !password.isEmpty else {
+            throw OptionError("config: user and password are required")
         }
         return Config(user: user,
                       password: password,

@@ -75,6 +75,18 @@ if let path = options.createUbuntuDisk {
         exit(1)
     }
 }
+if let path = options.installUbuntu {
+    do {
+        try UbuntuInstall.install(path: path, manifestPath: options.ubuntuImageManifest,
+                                  configJSON: options.installConfig,
+                                  rootGiB: options.ubuntuRootGiB, homeGiB: options.ubuntuHomeGiB,
+                                  force: options.force)
+        exit(0)
+    } catch {
+        FileHandle.standardError.write("install-ubuntu: \(error)\n".data(using: .utf8)!)
+        exit(1)
+    }
+}
 if let disk = options.growDisk {
     do {
         guard options.explicit.contains("--home-gib") else { throw OptionError("--grow-disk requires --home-gib N") }
@@ -112,7 +124,34 @@ if let reason = hostEnvironment.rejection {
 if !Supervisor.isChild {
     Supervisor.run { try Options.resolve(CommandLine.arguments, settings: LauncherSettings()).0 }
 }
-if options.needsDisk { FirstRun.run(settings: settings) }
+/// The in-app installer (first run without a disk): kept for first-boot progress and cleanup.
+var installer: InstallerWindowController?
+var installedConfigDisk: String?
+
+if options.needsDisk {
+    let manifest: UbuntuImageManifest
+    do {
+        manifest = try UbuntuImage.pinnedManifest()
+    } catch {
+        log("first run: \(error)")
+        MainActor.assumeIsolated {
+            AppBundle.alertIfLaunchedFromFinder("MunnaOS Desktop cannot install Ubuntu", error.localizedDescription)
+        }
+        exit(1)
+    }
+    let controller = InstallerWindowController(manifest: manifest)
+    guard let installed = controller.run() else {
+        log("first run: the installer was closed")
+        exit(0)
+    }
+    installer = controller
+    installedConfigDisk = installed.config
+    settings.diskImage = installed.disk
+    options.disks = [DiskSpec(path: installed.disk, readOnly: false),
+                     DiskSpec(path: installed.config, readOnly: true)]
+    options.needsDisk = false
+    log("first run: installed \(installed.disk) (config \(installed.config))")
+}
 settings.noteBoot(overrides: settingsOverrides, autoCapture: options.autoCapture)
 
 // After a guest reboot, keep the window's size only if the guest display follows the window;
@@ -379,6 +418,13 @@ do {
     console.onLine = { line in
         RollingLog.console.append(BootProgress.stripANSI(line))
         progress.consoleLine(line)
+        installer?.consoleLine(line)
+        // The transient config disk carries the password: delete it once the guest installed.
+        if line.contains("munnaos-install: done"), let config = installedConfigDisk {
+            try? FileManager.default.removeItem(atPath: config)
+            installedConfigDisk = nil
+            log("install: first boot done; the config disk is removed")
+        }
         CrashReporting.consoleLine(line)
         GameSessionTracker.consoleLine(line)
     }
@@ -417,6 +463,8 @@ do {
         log("guest is rebooting: the VM will be restarted")
     }
     progress.onGameName = { id, name in settings.setGameName(name, for: id) }
+    // The in-app installer's window shows "Ready" once the guest reaches GDM, then hides.
+    progress.onReady = { installer?.finish() }
     // `appid` tag of crash/error reports (the window and GamePause chain their handlers after this).
     progress.onFocus = { focus in
         CrashReporting.focusedGame(focus)
@@ -726,7 +774,8 @@ do {
     console.start()
     vm.start()
     withExtendedLifetime((presenter, gamepad, progressPort, keyboardLayouts, supervisorWatch, perfSubscription, gamePause, suspender, clipboard,
-                          gameStats, streamCapture, streamInput, streamHost, streamPrompt, streamSubscription, streamStatusSubscription)) {
+                          gameStats, streamCapture, streamInput, streamHost, streamPrompt, streamSubscription, streamStatusSubscription,
+                          installer)) {
         app.run()
     }
 } catch let error as DiskLock.InUse {

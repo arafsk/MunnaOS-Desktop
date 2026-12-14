@@ -58,6 +58,7 @@ final class BootProgress {
         "vm": (0, 3), "kernel": (3, 7), "provision": (3, 7), "init": (10, 0), "systemd": (10, 20), "graphical": (30, 0),
         "session": (30, 5), "steam-check": (35, 5), "steam-download": (40, 45),
         "steam-install": (85, 10), "steam-start": (95, 5),
+        "munnaos-install": (30, 60),
     ]
     static let guestStages: Set<String> = ["session", "steam-check", "steam-download", "steam-install", "steam-start"]
 
@@ -79,6 +80,17 @@ final class BootProgress {
         case "Loading Steam UI": return String(localized: "Loading Steam UI")
         case "Opening Steam": return String(localized: "Opening Steam")
         case "Steam is ready": return String(localized: "Steam is ready")
+        default: return text
+        }
+    }
+
+    /// The first-boot installer's stage texts (guest/integration/usr/local/sbin/munnaos-desktop-install).
+    static func localizedInstallText(_ text: String) -> String {
+        switch text {
+        case "Preparing": return String(localized: "Preparing the install…")
+        case "Installing desktop": return String(localized: "Installing the Ubuntu desktop…")
+        case "Configuring": return String(localized: "Configuring the system…")
+        case "Finalizing": return String(localized: "Finishing the install…")
         default: return text
         }
     }
@@ -198,6 +210,20 @@ final class BootProgress {
             failed.indeterminate = false
             publish(failed)
             onBootFailure?(failed.detail)
+            return
+        }
+        if let r = line.range(of: "munnaos-install: ") {
+            let rest = line[r.upperBound...].trimmingCharacters(in: .whitespaces)
+            let parts = rest.split(separator: " ", maxSplits: 1).map(String.init)
+            if parts.first == "done" {
+                set(stage: "graphical", title: "Starting the desktop…",
+                    localizedTitle: String(localized: "Starting the desktop…"), percent: 0, indeterminate: true)
+            } else if let pct = Int(parts.first ?? "") {
+                let text = parts.count > 1 ? parts[1] : "Installing the Ubuntu desktop…"
+                set(stage: "munnaos-install", title: text,
+                    localizedTitle: BootProgress.localizedInstallText(text),
+                    percent: Double(max(0, min(100, pct))))
+            }
             return
         }
         if let r = line.range(of: "munnaos: switching to ") {

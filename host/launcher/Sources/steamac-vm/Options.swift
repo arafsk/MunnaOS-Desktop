@@ -149,6 +149,11 @@ struct Options {
     /// --create-ubuntu-disk PATH --base-image PATH (no VM): write a MunnaOS GPT disk.
     var createUbuntuDisk: String?
     var ubuntuBaseImage: String?
+    /// --install-ubuntu PATH --image-manifest FILE --config JSON (no VM): download, verify and
+    /// write a fresh disk plus its transient first-boot config disk, then exit.
+    var installUbuntu: String?
+    var ubuntuImageManifest: String?
+    var installConfig: String?
     var ubuntuRootGiB = 32
     var ubuntuHomeGiB = 64
     var force = false
@@ -283,7 +288,10 @@ struct Options {
                            image and exit (no VM)
       --ubuntu-root-gib N  root partition size in GiB (default 32)
       --ubuntu-home-gib N  home partition size in GiB (default 64)
-      --force              replace an existing --create-ubuntu-disk target
+      --force              replace an existing --create-ubuntu-disk or --install-ubuntu target
+      --install-ubuntu PATH --image-manifest FILE --config JSON
+                           download and verify the pinned base image, write a fresh sparse disk
+                           and the first-boot config disk, print install: <pct> and exit (no VM)
       --grow-disk PATH     grow an existing disk's home capacity to --home-gib N (grow only).
                            The VM must be stopped; partition and filesystem grow on its next boot.
       --shrink-disk PATH   shrink home capacity to --home-gib N (VM stopped). Refuses when used
@@ -473,6 +481,9 @@ struct Options {
             case "--selftest-game-layers": o.selftestGameLayers = true
             case "--create-ubuntu-disk": o.createUbuntuDisk = try value(a)
             case "--base-image": o.ubuntuBaseImage = try value(a)
+            case "--install-ubuntu": o.installUbuntu = try value(a)
+            case "--image-manifest": o.ubuntuImageManifest = try value(a)
+            case "--config": o.installConfig = try value(a)
             case "--ubuntu-root-gib":
                 guard let n = Int(try value(a)), n >= 8, n <= 4096 else { throw OptionError("--ubuntu-root-gib must be 8..4096") }
                 o.ubuntuRootGiB = n
@@ -515,6 +526,7 @@ struct Options {
             || selftestMetalCache || selftestPointer || selftestGameLayers || selftestStream || selftestUbuntuDisk || selftestUbuntuConfig
             || selftestUbuntuImage
             || createUbuntuDisk != nil
+            || installUbuntu != nil
             || growDisk != nil
             || shrinkDisk != nil
     }

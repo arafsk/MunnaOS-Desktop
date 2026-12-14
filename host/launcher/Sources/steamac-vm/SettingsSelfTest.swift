@@ -4,7 +4,8 @@ import SwiftUI
 /// `--selftest-settings [--selftest-out DIR]`: open the Settings window without a VM, write
 /// DIR/settings-<tab>.png for every tab (command-line overrides of this run are shown as in a
 /// real run), then DIR/settings-create-disk.png of the "Create New Disk…" window,
-/// DIR/settings-first-run*.png of the first-run setup assistant's steps, DIR/settings-what-is-sent.png (the crash
+/// DIR/settings-first-run*.png of the first-run setup assistant's steps, DIR/settings-installer-*.png
+/// of the in-app installer (Welcome, Form, Download, First boot, Failure), DIR/settings-what-is-sent.png (the crash
 /// reports popover), DIR/settings-display-presets.png (window size popup open; screen capture),
 /// DIR/settings-display-custom.png (Custom… fields) and DIR/settings-advanced-custom.png (custom VM
 /// size with its warnings), and check that each capture has content.
@@ -161,7 +162,7 @@ enum SettingsSelfTest {
         settings.padType = savedPadType
         var tabs = SettingsWindowController.Tab.allCases[...]
 
-        func capture(_ name: String, _ rep: NSBitmapImageRep?) {
+        func capture(_ name: String, _ rep: NSBitmapImageRep?, minimumColours: Int = 8) {
             let path = "\(dir)/settings-\(name).png"
             guard let rep, let png = rep.representation(using: .png, properties: [:]) else {
                 failures.append("\(name): no capture")
@@ -177,7 +178,7 @@ enum SettingsSelfTest {
                         | UInt32(($0.blueComponent * 255).rounded()) } ?? 0
                 })
                 log("selftest-settings: \(path) \(rep.pixelsWide)x\(rep.pixelsHigh), \(distinct.count) distinct sample colours")
-                if distinct.count < 8 { failures.append("\(name): blank capture") }
+                if distinct.count < minimumColours { failures.append("\(name): blank capture") }
             } catch {
                 failures.append("\(name): \(error)")
             }
@@ -282,6 +283,35 @@ enum SettingsSelfTest {
                 }
             }
             step()
+        }
+
+        /// In-app installer: Welcome, Form, Download, First boot and Failure states
+        /// (settings-installer-*.png), and no Steam/Valve words in its labels.
+        func installerShots(then done: @escaping () -> Void) {
+            for text in InstallerModel.allStrings {
+                if text.localizedCaseInsensitiveContains("steam") || text.localizedCaseInsensitiveContains("valve") {
+                    failures.append("installer: Steam/Valve string \(text)")
+                }
+            }
+            var shots: [(String, InstallerModel.Phase)] = [
+                ("welcome", .welcome), ("form", .form), ("download", .working(.download)),
+                ("first-boot", .firstBoot), ("failure", .failed("The download could not be completed.")),
+            ]
+            let installer = InstallerWindowController(preview: .welcome)
+            installer.window.orderFront(nil)
+            func next() {
+                guard !shots.isEmpty else {
+                    installer.window.orderOut(nil)
+                    return done()
+                }
+                let (name, phase) = shots.removeFirst()
+                installer.preview(phase)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    capture("installer-\(name)", installer.snapshot(), minimumColours: 20)
+                    next()
+                }
+            }
+            next()
         }
 
         func compactAlerts(then done: @escaping () -> Void) {
@@ -503,7 +533,8 @@ enum SettingsSelfTest {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     capture("what-is-sent", SettingsWindowController.snapshot(w))
                     w.orderOut(nil)
-                    compactAlerts { displayPresets { advancedCustom { backgroundMute(then: finish) } } }
+                    compactAlerts { displayPresets { advancedCustom { backgroundMute {
+                        installerShots(then: finish) } } } }
                 }
                 return
             }
