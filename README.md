@@ -3,12 +3,22 @@
 A macOS app that runs a full Ubuntu LTS desktop in a lightweight virtual machine
 on Apple silicon.
 
-> **Status: M2 — accelerated desktop.** Ubuntu 26.04 boots to GDM and GNOME runs
-> on the Mac's GPU through Venus (zink → patched Venus ICD → MoltenVK). The
-> in-app installer, first-boot desktop setup and reset flow are M3. Use the dev
-> scripts below until then.
+> **Status: M3 — install, first boot and reset.** First launch downloads the
+> pinned Ubuntu base image, writes a sparse disk and boots; the first boot
+> installs the Ubuntu desktop with visible progress. Reset rebuilds the system
+> and keeps `/home`. Preview builds are ad-hoc signed (see *Gatekeeper*).
 
-## What works in M1
+## What works in M3
+
+- **In-app install:** a download from the project's GitHub release, verified
+  against the pinned `UbuntuImage.json` (SHA256) before any disk write, then a
+  sparse GPT disk (32 GiB root + growable home) and a transient config disk.
+- **First boot:** `ubuntu-desktop-minimal` plus the M2 Venus pieces install
+  inside the guest with `munnaos-install:` progress in the window; the transient
+  config disk (the only place the password lives) is deleted when it finishes.
+- **Reset System (keep files):** rebuilds root from the cached base image; the
+  GPT, its PARTUUIDs and the whole `home` partition stay untouched.
+- **CLI:** `--install-ubuntu` / `--reset-ubuntu` do the same work without a VM.
 
 - Ubuntu 26.04.1 LTS arm64, built from the official base tarball with a pinned
   snapshot package set.
@@ -58,8 +68,10 @@ otherwise it falls back to llvmpipe.
 ./scripts/run-ubuntu.sh --reset   # recreate the disk (asks first)
 ```
 
-The app bundle is assembled at `work/out/MunnaOS Desktop.app`. The in-app
-installer arrives in M3; first launch with no disk shows a placeholder.
+The app bundle is assembled at `work/out/MunnaOS Desktop.app` (the base-image
+manifest is copied into `Contents/Resources/UbuntuImage.json`). First launch
+without a disk opens the in-app installer; **Settings → Advanced → Reset
+System (keep files)…** rebuilds Ubuntu while keeping `/home`.
 
 Tests:
 
@@ -71,6 +83,12 @@ bash scripts/test/ubuntu-boot.sh    # boot to a login prompt
 bash scripts/test/ubuntu-gdm.sh     # desktop flavour reaches GDM
 bash scripts/test/ubuntu-venus.sh   # Virtio Venus device + zink in the greeter
 bash tests/ubuntu-desktop-image.sh # desktop image ships the patched ICD
+bash scripts/test/ubuntu-image.sh   # download/verify/sparse-write selftests
+bash scripts/test/ubuntu-install-cli.sh   # CLI install (SLOW=1 for the full boot)
+bash scripts/test/ubuntu-installer-ui.sh  # installer screens + branding
+bash scripts/test/ubuntu-reset.sh         # reset keeps home (SLOW=1 boots)
+bash scripts/test/ubuntu-manifest.sh      # the pinned manifest matches the image
+./work/out/steamac-vm --selftest-ubuntu-image   # and -disk, -config, --selftest-settings
 ```
 
 ## Design and plan
