@@ -6,8 +6,8 @@ on:
       - "scripts/**"
       - "guest/integration/**"
       - ".github/workflows/base-image.yml"
-  tags:
-    - "m*"
+    tags:
+      - "m*"
   workflow_dispatch:
 
 permissions:
