@@ -121,6 +121,8 @@ for f in Image initramfs.cpio.gz; do
 done
 cp "$OUT/host/bin/gvproxy" "$TMP/Contents/Resources/gvproxy"
 chmod 755 "$TMP/Contents/Resources/gvproxy"
+# The pinned base-image manifest the installer downloads from (UbuntuImage.pinnedManifest).
+cp "$HERE/Resources/UbuntuImage.json" "$TMP/Contents/Resources/UbuntuImage.json"
 mkdir -p "$TMP/Contents/Resources/licenses"
 cp -R "$OUT/licenses/." "$TMP/Contents/Resources/licenses/"
 for lproj in "$HERE/.build/l10n"/*.lproj; do

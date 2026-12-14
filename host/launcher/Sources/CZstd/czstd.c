@@ -26,9 +26,56 @@
 #include "zstd/decompress/zstd_decompress.c"
 #include "zstd/decompress/zstd_decompress_block.c"
 
+#include <stdlib.h>
+
 #include "czstd.h"
 
 long czstd_decompress(void *dst, size_t dst_capacity, const void *src, size_t src_size) {
     size_t n = ZSTD_decompress(dst, dst_capacity, src, src_size);
     return ZSTD_isError(n) ? -1 : (long)n;
+}
+
+// UbuntuImage streams a multi-GiB disk image through one 1 MiB block at a time; the decoder
+// state is a ZSTD_DStream (created without a header ZSTD_DStream.h in the stripped build).
+struct czstd_stream {
+    ZSTD_DStream *ds;
+};
+
+czstd_stream *czstd_stream_open(void) {
+    czstd_stream *s = malloc(sizeof(*s));
+    if (!s) return NULL;
+    s->ds = ZSTD_createDStream();
+    if (!s->ds) {
+        free(s);
+        return NULL;
+    }
+    ZSTD_initDStream(s->ds);
+    return s;
+}
+
+void czstd_stream_close(czstd_stream *s) {
+    if (!s) return;
+    ZSTD_freeDStream(s->ds);
+    free(s);
+}
+
+void czstd_stream_reset(czstd_stream *s) {
+    if (s) ZSTD_initDStream(s->ds);
+}
+
+long czstd_stream_feed(czstd_stream *s, const void *src, size_t src_size, size_t *src_used,
+                       void *dst, size_t dst_capacity, size_t *dst_used, int *finished) {
+    ZSTD_inBuffer in = {src, src_size, 0};
+    ZSTD_outBuffer out = {dst, dst_capacity, 0};
+    size_t r = ZSTD_decompressStream(s->ds, &out, &in);
+    *src_used = in.pos;
+    *dst_used = out.pos;
+    *finished = (r == 0);
+    return ZSTD_isError(r) ? -1 : (long)out.pos;
+}
+
+long long czstd_frame_content_size(const void *src, size_t src_size) {
+    unsigned long long n = ZSTD_getFrameContentSize(src, src_size);
+    if (n == ZSTD_CONTENTSIZE_ERROR || n == ZSTD_CONTENTSIZE_UNKNOWN) return -1;
+    return (long long)n;
 }
