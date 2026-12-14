@@ -278,6 +278,22 @@
       }
     },
     "%lld%% downloaded": {},
+    "%lld%% rebuilt": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% перестроено"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% 已重建"
+          }
+        }
+      }
+    },
     "%lld%% written": {},
     "%lld/%lld · %lld%%": {
       "localizations": {
@@ -1009,6 +1025,22 @@
       }
     },
     "Checking the download…": {},
+    "Choose": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择"
+          }
+        }
+      }
+    },
     "Choose Folder…": {
       "localizations": {
         "ru": {
@@ -1029,10 +1061,58 @@
     "Choose a Ubuntu disk image": {},
     "Choose a computer name.": {},
     "Choose a folder to share with Ubuntu": {},
+    "Choose a locale.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите локаль."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择区域设置。"
+          }
+        }
+      }
+    },
     "Choose a password.": {},
     "Choose a user name.": {},
     "Choose the user name to recreate.": {},
+    "Choose where to keep the disk": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите место для диска"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择磁盘的存放位置"
+          }
+        }
+      }
+    },
     "Choose where to keep the disk.": {},
+    "Choose…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择…"
+          }
+        }
+      }
+    },
     "Click or press a key or controller button to wake it": {
       "localizations": {
         "ru": {
@@ -1655,6 +1735,22 @@
       }
     },
     "Downloading Ubuntu…": {},
+    "Downloading the Ubuntu image…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скачивание образа Ubuntu…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下载 Ubuntu 镜像…"
+          }
+        }
+      }
+    },
     "DualSense": {
       "localizations": {
         "ru": {
@@ -1861,6 +1957,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "实验性"
+          }
+        }
+      }
+    },
+    "Files in /home are kept.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлы в /home сохраняются."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留 /home 中的文件。"
           }
         }
       }
@@ -2598,6 +2710,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "开启 Retina 分辨率后，画面几乎无需再放大。"
+          }
+        }
+      }
+    },
+    "Locale": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Локаль"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "区域设置"
           }
         }
       }
@@ -3672,6 +3800,22 @@
     },
     "Preparing the disk…": {},
     "Preparing the install…": {},
+    "Preparing the reset…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подготовка сброса…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在准备还原…"
+          }
+        }
+      }
+    },
     "Quit": {},
     "Quit MunnaOS Desktop": {
       "localizations": {
@@ -3717,6 +3861,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "退出 MunnaOS Desktop 会关闭 SteamOS：它会先恢复运行，再正常关机。挂起状态（以及正在运行的游戏中未保存的进度）不会保留。"
+          }
+        }
+      }
+    },
+    "Rebuilding the system…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перестройка системы…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在重建系统…"
           }
         }
       }
@@ -4062,6 +4222,22 @@
     },
     "Reset and Restart": {},
     "Reset the system and keep your files?": {},
+    "Resetting Ubuntu…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сброс Ubuntu…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在还原 Ubuntu…"
+          }
+        }
+      }
+    },
     "Restart": {
       "localizations": {
         "ru": {
@@ -5424,6 +5600,22 @@
       }
     },
     "The system could not be reset": {},
+    "The system is rebuilt from the base image while your files in /home are kept.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Система перестраивается из базового образа, а файлы в /home сохраняются."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统将从基础镜像重建，同时保留 /home 中的文件。"
+          }
+        }
+      }
+    },
     "The system was not reset": {},
     "The virtual machine ended without being asked to (%@).": {
       "localizations": {

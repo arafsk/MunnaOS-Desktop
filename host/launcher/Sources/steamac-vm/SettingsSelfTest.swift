@@ -303,14 +303,33 @@ enum SettingsSelfTest {
             ]
             let installer = InstallerWindowController(preview: .welcome)
             installer.window.orderFront(nil)
+            func textPlaceholders(in view: NSView?) -> [String] {
+                guard let view else { return [] }
+                var found = (view as? NSTextField).flatMap { $0.placeholderString }.map { [$0] } ?? []
+                for sub in view.subviews { found += textPlaceholders(in: sub) }
+                return found
+            }
+            func resetShot() {
+                let reset = ResetProgressWindowController(previewFraction: 0.2)
+                reset.window.orderFront(nil)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    capture("reset-progress", reset.snapshot(), minimumColours: 20)
+                    reset.window.orderOut(nil)
+                    done()
+                }
+            }
             func next() {
                 guard !shots.isEmpty else {
                     installer.window.orderOut(nil)
-                    return done()
+                    return resetShot()
                 }
                 let (name, phase) = shots.removeFirst()
                 installer.preview(phase)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if name == "form",
+                       !textPlaceholders(in: installer.window.contentView).contains("Locale") {
+                        failures.append("installer form: no Locale field")
+                    }
                     capture("installer-\(name)", installer.snapshot(), minimumColours: 20)
                     next()
                 }

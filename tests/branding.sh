@@ -41,7 +41,7 @@ if [[ -n $plist_words ]]; then say "Steam words in permission strings:"; echo "$
 # --- Settings copy -------------------------------------------------------------
 # The Settings/installer/reset UI speaks Ubuntu: no inherited product vocabulary.
 hits=$(grep -nE '(String\(localized: "[^"]*(SteamOS|Steam|DXMT)|Text\("[^"]*(SteamOS|Steam|DXMT))' \
-    host/launcher/Sources/steamac-vm/{SettingsWindow,Settings,InstallWindow,ResetWindow,main,Supervisor,Progress,AppBundle,Window}.swift \
+    host/launcher/Sources/steamac-vm/{SettingsWindow,Settings,InstallWindow,ResetWindow,ResetProgressWindow,main,Supervisor,Progress,AppBundle,Window}.swift \
     | grep -v 'Steam Controller' || true)
 if [[ -n $hits ]]; then say "Steam/Moonlight/DXMT in visible UI copy:"; echo "$hits"; fi
 

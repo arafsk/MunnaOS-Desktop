@@ -62,6 +62,12 @@ struct Options {
                     "/home/steamos/x/", "/mnt/x/", "/home/steamos/é", "/home/steamos/a:b"] where isValidShareMount(bad) {
             failures.append("share mount: \(bad) accepted")
         }
+        // --help must describe the real default and mount roots, not the old SteamOS paths.
+        let help = Options.usage
+        if !help.contains("/mnt/macshare") { failures.append("share mount: --help does not show the default /mnt/macshare") }
+        if help.contains("/home/steamos/MacShare") || help.contains("a subdirectory of /home/steamos/") {
+            failures.append("share mount: --help still shows the stale /home/steamos/ paths")
+        }
         log("selftest-settings: share mount: \(failures.isEmpty ? "ok" : "FAIL: \(failures.joined(separator: "; "))")")
         return failures
     }
@@ -209,7 +215,7 @@ struct Options {
                            (default: Settings > Advanced "Shared folder", none unless chosen). virtio-fs does
                            not confine the guest to DIR: root in Ubuntu may reach what this Mac user can read
       --share-mount PATH   where Ubuntu mounts the shared folder (default: Settings > Advanced "Mount point in
-                           Ubuntu", /home/steamos/MacShare): a subdirectory of /home/steamos/;
+                           Ubuntu", /mnt/macshare): a subdirectory of /home/ or /mnt/;
                            kernel cmdline steamac.share=PATH, the initramfs creates a mount unit for it on every boot
       --no-share           no shared folder this run
       --share-library      create SteamLibrary in the shared folder on next start and register it in Steam

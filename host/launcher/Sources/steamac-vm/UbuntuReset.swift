@@ -5,6 +5,9 @@ import Foundation
 /// the user (with the same password) over the existing home.
 enum UbuntuReset {
     static let pendingName = "reset.disk"
+    /// Overall progress share spent downloading (when the cached base image is missing or stale);
+    /// the rest is the root rebuild.
+    static let downloadShare = 0.45
 
     /// Rebuild a stopped disk. The base image is reused from `<disk>.zst` when it still matches
     /// the pinned manifest.
@@ -12,9 +15,11 @@ enum UbuntuReset {
                       progress: ((Double) -> Void)? = nil) throws {
         let base = disk + ".zst"
         let image = try blockingAwait {
-            try await UbuntuImage.download(manifest: manifest, to: base) { progress?($0 * 0.45) }
+            try await UbuntuImage.download(manifest: manifest, to: base) { progress?($0 * downloadShare) }
         }
-        try UbuntuDisk.resetRoot(path: disk, baseImage: image.path) { progress?(0.45 + $0 * 0.55) }
+        try UbuntuDisk.resetRoot(path: disk, baseImage: image.path) {
+            progress?(downloadShare + $0 * (1 - downloadShare))
+        }
         try UbuntuConfigDisk.write(path: disk + ".config", config: config)
     }
 

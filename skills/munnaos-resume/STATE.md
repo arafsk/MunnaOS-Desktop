@@ -1,8 +1,8 @@
 # MunnaOS Desktop — working state
 
-Updated: 2026-12-14 (end of M3 delivery; project skills added under `skills/`,
-stale `scripts/test/ubuntu-image.sh` references in README/manual corrected)
-Branch: `main` @ `2b9c203` (clean) · tag `m3` → `ab510e2` (the asset-building commit)
+Updated: 2026-12-15 (M4 hardening on `main`: installer/reset/help known defects fixed;
+project skills landed in `f02ff4d` before this work — `STATE.md` hash had drifted from `2b9c203`)
+Branch: `main` on top of `f02ff4d` · tag `m3` → `ab510e2` (the asset-building commit)
 Remote: `origin` = `git@github.com:arafsk/MunnaOS-Desktop.git`
 
 > **Keep this file current.** After every session or completed task, update the
@@ -17,7 +17,7 @@ Remote: `origin` = `git@github.com:arafsk/MunnaOS-Desktop.git`
 | M1 | Ubuntu 26.04 arm64 base image, initramfs, boot to console and GDM (llvmpipe) | Done — tag `m1` |
 | M2 | Venus acceleration (patched ICD only), GNOME on zink, generator | Done — tag `m2` |
 | M3 | In-app installer, first-boot desktop install, reset (keep `/home`), settings cleanup, release CI | Done — tag `m3` |
-| M4 | Production: signing/notarization, Sparkle updates, CI/DMG, docs, security & licence review, upgrade paths | **Not started — next** |
+| M4 | Production: signing/notarization, Sparkle updates, CI/DMG, docs, security & licence review, upgrade paths | **Next — scope with owner; hardening fixes started** |
 
 v1.0 = public repo, tagged release, DMG, website/README, support policy.
 
@@ -46,6 +46,20 @@ v1.0 = public repo, tagged release, DMG, website/README, support policy.
   `munnaos-base-26.04.img.zst`, its `.sha256` and `UbuntuImage.json` to the
   release. Published at <https://github.com/arafsk/MunnaOS-Desktop/releases/tag/m3>.
 
+## M4 hardening done 2026-12-15
+
+- `--help`: `--share-mount` now says `/mnt/macshare` and roots `/home/`, `/mnt/`
+  (no stale `/home/steamos/...`); `Options.shareMountSelfCheck` asserts the help text.
+- Installer form: disk path has a "Choose…" save panel; Locale row added and
+  validated; form selftest checks the Locale field and validation.
+- Reset progress: supervisor shows `ResetProgressWindow` while the queued reset
+  downloads a missing `<disk>.zst` and rebuilds root (headless skips the window);
+  progress uses `UbuntuReset.downloadShare = 0.45`; selftest covers states and
+  `ubuntu-installer-ui.sh` checks `settings-reset-progress.png`.
+- New UI strings synced to `Localizable.xcstrings` with ru/zh-Hans translations
+  (catalog kept in compact formatting; `l10n.py check` baseline still 244 missing
+  keys from earlier milestones).
+
 ## Verified at M3 close
 
 - Slow gates: `ubuntu-install.sh` PASS (user in `sudo`, apt progress, GDM);
@@ -64,30 +78,33 @@ v1.0 = public repo, tagged release, DMG, website/README, support policy.
 2. Release hardening: the manifest hashes the compressed asset, which is not
    byte-reproducible. Either keep adopting CI's uploaded `UbuntuImage.json`
    (documented) or move the pin to the logical image hash.
-3. Fix the small known defects listed below (cheap, user-visible):
-   stale `--help` share-mount text, installer "Choose…" button + locale row,
-   reset progress when `<disk>.zst` must be re-downloaded.
-4. Add the missing failure-path tests from the design §13 (no network, mirror
+3. Add the missing failure-path tests from the design §13 (no network, mirror
    failure mid-install, retry, cancellation).
-5. Then the M4 checklist: signing/notarized DMG, Sparkle appcast, CI for the
+4. Then the M4 checklist: signing/notarized DMG, Sparkle appcast, CI for the
    app, manual/docs refresh, licence audit, security review, upgrade tests.
 
 ## Known defects and deferred items
 
-- `--help` still prints the old share default/roots (`/home/steamos/MacShare`,
-  `/home/steamos/`) in the `--share-mount` text in `Options.swift`; the code
-  default is `/mnt/macshare` and roots are `/home/`, `/mnt/`.
-- Installer form has no “Choose…” browser next to the disk path and no locale row.
-- Reset with a missing cached `<disk>.zst` re-downloads inside the headless
-  supervisor without a progress window.
 - Pre-existing, not introduced by M3: `--selftest-settings` fails 5
   `disk shrink` checks (reproduces on `m2`); display-presets check is
   intermittent.
+- `l10n.py check` reports 244 missing ru/zh-Hans translations from earlier
+  milestone strings (not errors; new 2026-12-15 keys are translated).
 - Inherited `--ssh-port` does nothing: the base image has no `sshd`.
 - The `m3` tag tree has the pre-CI local pin; `main` after the tag carries the
   CI pin (`2b9c203`). Do not move `m3` — that would rebuild/overwrite the asset.
 - Dead engine files (`Stream*.swift`, `GameProfile*.swift`, `ShaderStore.swift`,
   `GameStats.swift`) are kept by decision; hide surfaces, don't delete.
+
+## Verified 2026-12-15 (hardening)
+
+- Build OK (`host/launcher/build.sh`, dev binary + app bundle + l10n).
+- `--selftest-settings`: only the 5 known disk-shrink failures.
+- `bash tests/branding.sh` PASS; `bash scripts/test/ubuntu-installer-ui.sh`
+  PASS (5 installer states + reset progress, no Steam words).
+- `bash scripts/test/ubuntu-reset.sh` fast PASS;
+  `--selftest-ubuntu-disk`, `--selftest-ubuntu-config`, `--selftest-ubuntu-image`
+  PASS.
 
 ## Rulings that must not be silently reversed
 

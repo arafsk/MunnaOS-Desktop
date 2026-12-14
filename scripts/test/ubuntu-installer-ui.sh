@@ -27,6 +27,8 @@ for state in welcome form download first-boot failure; do
     grep -aq "settings-installer-$state.png .* distinct sample colours" "$LOG" \
         || { echo "installer-ui: FAIL ($state did not render)"; grep -a "installer-" "$LOG" | tail -5; exit 1; }
 done
+grep -aq "settings-reset-progress.png .* distinct sample colours" "$LOG" \
+    || { echo "installer-ui: FAIL (reset progress did not render)"; grep -a "reset-progress" "$LOG" | tail -5; exit 1; }
 if grep -aq "installer-.*blank capture" "$LOG"; then
     echo "installer-ui: FAIL (blank installer state)"; exit 1
 fi

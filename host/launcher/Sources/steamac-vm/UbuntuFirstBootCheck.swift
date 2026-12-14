@@ -37,6 +37,33 @@ enum UbuntuFirstBootSelfCheck {
         if Supervisor.networkProxyEnabled(network: false, needsDisk: true) {
             failures.append("supervisor: network proxy starts when networking is off")
         }
+
+        // Reset progress: the window distinguishes downloading a missing base image from the
+        // root rebuild, and shows the percentage of the current stage.
+        var reset = ResetProgressState()
+        if reset.phase != .preparing || reset.fraction != 0 {
+            failures.append("reset progress: initial state is \(reset.phase)")
+        }
+        reset.apply(0.2)
+        if reset.phase != .downloading || reset.fraction != 0.2 || !reset.detail.hasPrefix("44%") {
+            failures.append("reset progress: download state is \(reset.phase) \(reset.detail)")
+        }
+        reset.apply(0.45 + 0.55 * 0.5)
+        if reset.phase != .rebuilding || abs(reset.fraction - 0.725) > 1e-9 || !reset.detail.hasPrefix("50%") {
+            failures.append("reset progress: rebuild state is \(reset.phase) \(reset.detail)")
+        }
+        let resetModel = ResetProgressModel()
+        resetModel.update(0.1)
+        if resetModel.state.phase != .downloading { failures.append("reset progress: model did not update") }
+
+        // The installer form validates the locale field it shows.
+        let form = InstallerModel(preview: .form)
+        form.password = "secret"
+        form.confirmPassword = "secret"
+        form.locale = "   "
+        if form.validation != String(localized: "Choose a locale.") {
+            failures.append("installer: an empty locale is not rejected (\(form.validation ?? "nil"))")
+        }
         return failures
     }
 }

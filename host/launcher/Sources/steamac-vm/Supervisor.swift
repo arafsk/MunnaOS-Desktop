@@ -166,7 +166,13 @@ enum Supervisor {
                     }
                     let manifest = try UbuntuImage.pinnedManifest()
                     log("reset: rebuilding \(disk.path) from the base image; /home is kept")
-                    try UbuntuReset.reset(disk: disk.path, manifest: manifest, config: config) { _ in }
+                    if o.headless {
+                        try UbuntuReset.reset(disk: disk.path, manifest: manifest, config: config) { _ in }
+                    } else {
+                        try ResetProgressWindowController.run { update in
+                            try UbuntuReset.reset(disk: disk.path, manifest: manifest, config: config, progress: update)
+                        }
+                    }
                     let configPath = disk.path + ".config"
                     if !o.disks.contains(where: { $0.path == configPath }) {
                         o.disks.append(DiskSpec(path: configPath, readOnly: true))

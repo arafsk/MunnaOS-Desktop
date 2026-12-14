@@ -110,7 +110,24 @@ final class InstallerModel: ObservableObject {
         if hostname.trimmingCharacters(in: .whitespaces).isEmpty { return String(localized: "Choose a computer name.") }
         if !(8...4096).contains(homeGiB) { return String(localized: "Home storage must be 8–4096 GiB.") }
         if diskPath.trimmingCharacters(in: .whitespaces).isEmpty { return String(localized: "Choose where to keep the disk.") }
+        if locale.trimmingCharacters(in: .whitespaces).isEmpty { return String(localized: "Choose a locale.") }
         return nil
+    }
+
+    /// "Choose…" next to the disk path: a save panel to pick a folder and file name for the disk.
+    func chooseDisk() {
+        let panel = NSSavePanel()
+        panel.title = String(localized: "Choose where to keep the disk")
+        panel.prompt = String(localized: "Choose")
+        panel.canCreateDirectories = true
+        let name = (diskPath as NSString).lastPathComponent
+        panel.nameFieldStringValue = name.isEmpty ? "munnaos.img" : name
+        let directory = (diskPath as NSString).deletingLastPathComponent
+        if !directory.isEmpty {
+            try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+            panel.directoryURL = URL(fileURLWithPath: directory, isDirectory: true)
+        }
+        if panel.runModal() == .OK, let url = panel.url { diskPath = url.path }
     }
 
     func start(manifest: UbuntuImageManifest) {
@@ -263,7 +280,10 @@ struct InstallerView: View {
             Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 10) {
                 GridRow {
                     Text("Disk")
-                    TextField("Disk image", text: $model.diskPath).textFieldStyle(.roundedBorder)
+                    HStack(spacing: 8) {
+                        TextField("Disk image", text: $model.diskPath).textFieldStyle(.roundedBorder)
+                        Button("Choose…") { model.chooseDisk() }
+                    }
                 }
                 GridRow {
                     Text("Home storage")
@@ -293,6 +313,10 @@ struct InstallerView: View {
                 GridRow {
                     Text("Time zone")
                     TextField("Time zone", text: $model.timezone).textFieldStyle(.roundedBorder)
+                }
+                GridRow {
+                    Text("Locale")
+                    TextField("Locale", text: $model.locale).textFieldStyle(.roundedBorder)
                 }
                 GridRow {
                     Text("Keyboard")
@@ -457,6 +481,7 @@ extension InstallerModel {
         "Install MunnaOS Desktop",
         "Downloading Ubuntu…", "Checking the download…", "Preparing the disk…",
         "Continue", "Install", "Cancel", "Quit", "Try Again", "Start",
+        "Choose…", "Locale",
         "Ubuntu is installing its desktop", "Ubuntu is ready",
     ]
 }
