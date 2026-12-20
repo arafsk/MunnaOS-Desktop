@@ -8,7 +8,7 @@ This folder is a ready-made workspace for an AI coding agent (such as **opencode
 1. **Unzip** this folder anywhere on your Apple Silicon Mac (for example Documents).
 2. **Open Terminal**, go into the folder, and start the agent:
    ```
-   cd "$HOME/Documents/MunnaOS Desktop"
+   cd "$HOME/Documents/MunnaOS-Desktop"
    opencode
    ```
    (If opencode is not installed yet, see https://opencode.ai — install it, then connect an AI provider inside it with `/connect`.)
