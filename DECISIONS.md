@@ -39,6 +39,10 @@
 - Workflow ran on `arafsk/munnaos-images`: debootstrap completed ("Base system installed successfully"), then failed at `base-image/build-ubuntu-arm64.sh` line 123 with `g: unbound variable`. Cause: `<<CHROOT` was unquoted, so the outer shell expanded `$g` in the chroot script. Cleanup also printed busy-mount errors for `/boot/efi` and `/sys/kernel/warn_count`.
 - Fixed: chroot heredoc is now quoted `<<'CHROOT'` and `DESKTOP_PKG`, `GUEST_USER`, `GUEST_PASSWORD` are passed via `env`; cleanup checks `mountpoint` and unmounts `/sys`, `/dev/pts`, `/dev`, `/proc`, `/boot/efi` deepest-first with `umount -R` and lazy-unmount fallback before `rm -rf`. `bash -n` and `scripts/verify.sh` pass; next Actions run will verify.
 
+## 2026-12-20 — Second GitHub Actions image build
+- Workflow passed the full base-image build (debootstrap, chroot package install, bootloader/initramfs) then failed in "Build overlay template": `truncate: cannot open 'out/overlay-template.img' for writing: Permission denied`. Cause: `sudo ./base-image/build-ubuntu-arm64.sh` created `out/` owned by root, and the next step runs as the runner user.
+- Fixed in `.github/workflows/build-base-image.yml`: after the sudo build, `sudo chown -R "$(id -u):$(id -g)" out` so the runner can write the overlay template and release files. `scripts/verify.sh` passes; next Actions run will verify.
+
 ## 2026-12-20 — Verification status
 - `scripts/verify.sh` rewritten to work on both Linux and macOS: shell syntax, JSON, plist parsing (Python `plistlib`), manifest tests, required files, `swift test`; on macOS additionally `plutil -lint`, `swift build`, `scripts/build_app.sh` (with entitlement check). Linux run: 6 PASS, `ALL CHECKS PASSED` (16 Swift tests, 4 Python tests).
 - `scripts/make_dmg.sh` fixed (macOS guard, trap cleanup, output existence check); not run on Linux.

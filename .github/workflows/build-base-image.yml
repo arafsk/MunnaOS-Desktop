@@ -54,7 +54,11 @@ jobs:
         run: python3 base-image/test_make_manifest.py
 
       - name: Build base image
-        run: sudo ./base-image/build-ubuntu-arm64.sh
+        run: |
+          sudo ./base-image/build-ubuntu-arm64.sh
+          # The build runs as root and creates out/ owned by root; hand it back
+          # so later non-root steps can write the overlay template and release files.
+          sudo chown -R "$(id -u):$(id -g)" out
 
       - name: Build overlay template
         run: ./base-image/make-overlay-template.sh
