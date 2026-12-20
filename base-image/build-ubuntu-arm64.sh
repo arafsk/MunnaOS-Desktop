@@ -31,11 +31,16 @@ done
 cleanup() {
   set +e
   if [ -n "${ROOT:-}" ]; then
-    for d in dev/pts dev proc sys; do umount "$ROOT/$d" 2>/dev/null; done
-    umount -R "$ROOT" 2>/dev/null
+    # Unmount deepest mounts first; /sys is a recursive bind mount.
+    for d in sys dev/pts dev proc boot/efi; do
+      if mountpoint -q "$ROOT/$d" 2>/dev/null; then
+        umount -R "$ROOT/$d" 2>/dev/null || umount -l -R "$ROOT/$d" 2>/dev/null
+      fi
+    done
+    umount "$ROOT" 2>/dev/null || umount -l "$ROOT" 2>/dev/null
   fi
   if [ -n "$LOOP" ]; then losetup -d "$LOOP" 2>/dev/null; fi
-  rm -rf "$WORK"
+  rm -rf "$WORK" 2>/dev/null
 }
 trap cleanup EXIT
 
@@ -120,12 +125,14 @@ mount -t proc proc "$ROOT/proc"
 mount --rbind /sys "$ROOT/sys"
 
 log "Installing packages in chroot (this takes a while)..."
-chroot "$ROOT" /usr/bin/env DEBIAN_FRONTEND=noninteractive /bin/bash -euxo pipefail <<CHROOT
+chroot "$ROOT" /usr/bin/env DEBIAN_FRONTEND=noninteractive \
+  DESKTOP_PKG="$DESKTOP_PKG" GUEST_USER="$GUEST_USER" GUEST_PASSWORD="$GUEST_PASSWORD" \
+  /bin/bash -euxo pipefail <<'CHROOT'
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 apt-get update
 apt-get install -y \
     linux-image-generic grub-efi-arm64 initramfs-tools \
-    $DESKTOP_PKG overlayroot spice-vdagent network-manager \
+    "$DESKTOP_PKG" overlayroot spice-vdagent network-manager \
     openssh-client zram-tools sudo e2fsprogs
 
 # Default desktop user, auto-login (personal VM).

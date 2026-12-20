@@ -35,6 +35,10 @@
 ## 2026-12-20 — Phase 0 on the owner's Mac
 - Owner ran `scripts/bootstrap.sh` on Apple Silicon with macOS 27.3, Xcode tools, Swift 6.4.4, git and gh: printed `READY`. It also printed `df: invalid option -- 'g'`; macOS `df` lacks `-g`. Fixed to `df -Pk "$HOME" | awk 'NR==2{printf "%.0f", $4/1048576}'` (portable 1K blocks; tested on Linux, value computed correctly, `verify.sh` passes). Needs one re-run on the Mac to confirm the fixed line.
 
+## 2026-12-20 — First GitHub Actions image build
+- Workflow ran on `arafsk/munnaos-images`: debootstrap completed ("Base system installed successfully"), then failed at `base-image/build-ubuntu-arm64.sh` line 123 with `g: unbound variable`. Cause: `<<CHROOT` was unquoted, so the outer shell expanded `$g` in the chroot script. Cleanup also printed busy-mount errors for `/boot/efi` and `/sys/kernel/warn_count`.
+- Fixed: chroot heredoc is now quoted `<<'CHROOT'` and `DESKTOP_PKG`, `GUEST_USER`, `GUEST_PASSWORD` are passed via `env`; cleanup checks `mountpoint` and unmounts `/sys`, `/dev/pts`, `/dev`, `/proc`, `/boot/efi` deepest-first with `umount -R` and lazy-unmount fallback before `rm -rf`. `bash -n` and `scripts/verify.sh` pass; next Actions run will verify.
+
 ## 2026-12-20 — Verification status
 - `scripts/verify.sh` rewritten to work on both Linux and macOS: shell syntax, JSON, plist parsing (Python `plistlib`), manifest tests, required files, `swift test`; on macOS additionally `plutil -lint`, `swift build`, `scripts/build_app.sh` (with entitlement check). Linux run: 6 PASS, `ALL CHECKS PASSED` (16 Swift tests, 4 Python tests).
 - `scripts/make_dmg.sh` fixed (macOS guard, trap cleanup, output existence check); not run on Linux.
