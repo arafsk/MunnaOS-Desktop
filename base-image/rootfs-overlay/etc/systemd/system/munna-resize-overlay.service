@@ -1,0 +1,14 @@
+[Unit]
+Description=Grow the MunnaOS overlay filesystem to fill its disk file
+After=local-fs.target
+ConditionPathExists=/dev/vdb
+
+[Service]
+Type=oneshot
+# The overlay filesystem is mounted read-write by overlayroot before systemd starts;
+# ext4 supports growing online. Ignore failures so a damaged overlay never blocks boot.
+ExecStart=-/usr/sbin/resize2fs /dev/vdb
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=Shared folder from the Mac (virtiofs tag macshare)
+After=local-fs.target
+
+[Mount]
+What=macshare
+Where=/mnt/macshare
+Type=virtiofs
+Options=rw,nosuid,nodev
+
+[Install]
+WantedBy=multi-user.target

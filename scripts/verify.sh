@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Runs every check. Prints PASS/FAIL per step; exits non-zero if any fail.
+cd "$(dirname "$0")/.." || exit 1
+fail=0
+LOG="${TMPDIR:-/tmp}/munna-verify.log"
+step() { local name="$1"; shift; if "$@" >"$LOG" 2>&1; then echo "PASS: $name"; else echo "FAIL: $name"; tail -n 25 "$LOG"; fail=1; fi; }
+
+step "scripts are valid shell" bash -c 'for f in scripts/*.sh base-image/*.sh; do bash -n "$f" || exit 1; done'
+
+step "JSON files are valid" bash -c 'python3 -c "import json; [json.load(open(f)) for f in [\"opencode.json\"]]"'
+
+step "plist files are valid" python3 -c '
+import plistlib
+for f in ["packaging/Info.plist", "packaging/Entitlements.plist"]:
+    with open(f, "rb") as fh:
+        data = plistlib.load(fh)
+    assert isinstance(data, dict), f
+'
+
+step "base image manifest tests" python3 base-image/test_make_manifest.py
+
+step "required base image files exist" bash -c '
+for f in base-image/build-ubuntu-arm64.sh base-image/make-overlay-template.sh \
+         base-image/make_manifest.py base-image/rootfs-overlay/etc/systemd/system/munna-macshare.mount \
+         base-image/rootfs-overlay/etc/systemd/system/munna-resize-overlay.service; do
+  [ -f "$f" ] || { echo "missing $f"; exit 1; }
+done
+'
+
+if [ "$(uname -s)" = "Darwin" ]; then
+  step "plutil lint" plutil -lint packaging/Info.plist packaging/Entitlements.plist
+  step "swift build" swift build
+  step "swift test" swift test
+  step "app bundle builds and signs" scripts/build_app.sh
+else
+  if command -v swift >/dev/null 2>&1; then
+    step "swift test (MunnaCore, Linux)" swift test
+  else
+    echo "SKIP: Swift tests (swift not installed on this Linux machine)"
+  fi
+fi
+
+[ "$fail" = 0 ] && echo "ALL CHECKS PASSED" || { echo "SOME CHECKS FAILED"; exit 1; }

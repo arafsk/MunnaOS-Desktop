@@ -1,0 +1,9 @@
+.build/
+dist/
+out/
+*.img
+*.img.gz
+*.part-*
+.DS_Store
+*.xcuserstate
+.swiftpm/
