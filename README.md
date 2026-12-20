@@ -26,7 +26,7 @@ Type `/status` at any time for a plain-English progress summary.
 |---|---|
 | `AGENTS.md` | The agent's instructions, including the BUILD trigger |
 | `STATUS.md`, `DECISIONS.md` | Progress and decisions (the agent keeps these updated) |
-| `docs/` | Vision, architecture, step-by-step plan, overlay design, performance notes, references, risks, testing |
+| `docs/` | Vision, architecture, step-by-step plan, overlay design, performance notes, references, risks, testing, user guide (`09-USER-GUIDE.md`), troubleshooting (`10-TROUBLESHOOTING.md`) |
 | `Package.swift`, `Sources/`, `Tests/` | Swift code for the Mac app and core library (core library unit-tested on Linux; the Mac app must be built on a Mac) |
 | `base-image/`, `.github/workflows/` | Scripts that build the Linux image on GitHub (manifest tool tested; full image build runs in GitHub Actions) |
 | `scripts/`, `packaging/` | Check, build, sign and package the app |
@@ -36,3 +36,15 @@ Type `/status` at any time for a plain-English progress summary.
 - Apple Silicon Macs only (M1 or newer), macOS 13 or newer.
 - The first real run downloads several GB. The agent will tell you before big downloads.
 - The core library has been fixed and unit-tested; building and running the Mac app, the GitHub image build and the first real boot need a Mac and GitHub sign-in (see `STATUS.md` for exactly what is done and what the owner must do next).
+- Plain-English instructions are in `docs/09-USER-GUIDE.md`, and fixes for common problems are in `docs/10-TROUBLESHOOTING.md`.
+
+## Publishing an app update
+The in-app **Check for Updates…** menu item asks GitHub Releases for the newest release whose tag starts with `app-` (for example `app-v0.2.0`) and that is not a draft or pre-release. To publish one on the Mac after `scripts/make_dmg.sh`:
+
+```
+git tag app-v0.2.0
+git push origin app-v0.2.0
+gh release create app-v0.2.0 "dist/MunnaOS-Desktop.dmg" --title "MunnaOS Desktop 0.2.0"
+```
+
+Bump `CFBundleShortVersionString` in `packaging/Info.plist` to match the tag. The update check sends only the app version.

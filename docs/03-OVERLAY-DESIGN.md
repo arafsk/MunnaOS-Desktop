@@ -15,6 +15,10 @@ Ubuntu has a package called **overlayroot**. It makes the root filesystem read-o
 ## Why the file "grows over time"
 A sparse file reports a big logical size but uses disk space only for blocks that were actually written. APFS supports this. Check with `ls -ls` (allocated blocks) vs `ls -l` (logical size) or `du -h`.
 
+## Guest desktop details
+- The guest desktop uses the **X11** session (`WaylandEnable=false` in `/etc/gdm3/custom.conf`, with `xserver-xorg` installed) because `spice-vdagent` clipboard sharing and automatic display resizing are reliable there; Wayland would need 3D acceleration Virtualization.framework does not provide.
+- The shared folder mount unit must be named `mnt-macshare.mount` (systemd derives the unit name from the mount point `/mnt/macshare`; `munna-macshare.mount` would be ignored). The build script also creates `/mnt/macshare` because git does not keep empty folders. `scripts/verify.sh` checks the name matches `Where=`.
+
 ## Things the agent must handle
 - **Does not shrink.** Deleting files in Linux does not shrink the file on the Mac by itself. Phase 6: enable discard/TRIM if Virtualization.framework passes it through (test); otherwise offer "Reset system" and an optional "export my home folder, reset, re-import".
 - **Base updates.** An overlay only matches the base it was made with. Store the base image id in `profile.json`. When a newer base exists: pin by default; offer "Upgrade (keeps your home folder only)" which creates a fresh overlay and copies `/home` over via the shared folder.

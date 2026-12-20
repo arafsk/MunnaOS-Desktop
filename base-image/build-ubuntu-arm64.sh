@@ -76,6 +76,9 @@ if [ -f "$KEYRING" ]; then DBOOT+=(--keyring="$KEYRING"); fi
 
 # Files that ship inside the image (systemd units etc.)
 cp -a "$HERE/rootfs-overlay/." "$ROOT/"
+# The mount unit needs the mount point to exist (git does not keep empty folders).
+mkdir -p "$ROOT/mnt/macshare"
+# The unit file name must match its mount point: /mnt/macshare -> mnt-macshare.mount.
 sed -i "s|/dev/vdb|$OVERLAY_DEV|g" "$ROOT/etc/systemd/system/munna-resize-overlay.service"
 
 # DNS inside the chroot for apt.
@@ -132,7 +135,7 @@ export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 apt-get update
 apt-get install -y \
     linux-image-generic grub-efi-arm64 initramfs-tools \
-    "$DESKTOP_PKG" overlayroot spice-vdagent network-manager \
+    "$DESKTOP_PKG" xserver-xorg overlayroot spice-vdagent network-manager \
     openssh-client zram-tools sudo e2fsprogs
 
 # Default desktop user, auto-login (personal VM).
@@ -146,10 +149,14 @@ echo "$GUEST_USER:$GUEST_PASSWORD" | chpasswd
 echo "$GUEST_USER ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/90-$GUEST_USER"
 chmod 0440 "/etc/sudoers.d/90-$GUEST_USER"
 mkdir -p /etc/gdm3
+# Use the X11 session: spice-vdagent clipboard + automatic display resize are
+# reliable there, while Wayland needs 3D acceleration Virtualization.framework
+# does not provide. xserver-xorg is installed above for this.
 cat > /etc/gdm3/custom.conf <<GDM
 [daemon]
 AutomaticLoginEnable=true
 AutomaticLogin=$GUEST_USER
+WaylandEnable=false
 GDM
 
 # Locale and timezone.
@@ -164,7 +171,7 @@ update-initramfs -u -k all
 
 # Services.
 systemctl set-default graphical.target
-for unit in NetworkManager gdm3 spice-vdagentd munna-resize-overlay.service munna-macshare.mount; do
+for unit in NetworkManager gdm3 spice-vdagentd munna-resize-overlay.service mnt-macshare.mount; do
   systemctl enable "$unit"
 done
 systemctl disable --now apt-daily.timer apt-daily-upgrade.timer 2>/dev/null || true

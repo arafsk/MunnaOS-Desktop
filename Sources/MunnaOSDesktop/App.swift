@@ -22,6 +22,9 @@ struct MunnaOSDesktopApp: App {
                 Button("Reset System…") { model.requestReset() }
                     .disabled(model.vm.isRunning)
                 Button("Open Shared Folder") { model.openSharedFolder() }
+                Divider()
+                Button("Check for Updates…") { model.checkForUpdates(userInitiated: true) }
+                    .disabled(model.isCheckingForUpdates)
             }
         }
     }

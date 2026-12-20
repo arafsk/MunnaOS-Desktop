@@ -1,4 +1,5 @@
 import Foundation
+import MunnaCore
 
 /// Settings shared by the app.
 enum AppConfig {
@@ -22,6 +23,21 @@ enum AppConfig {
               !defaultManifestURLString.contains("/REPO/"),
               let url = URL(string: defaultManifestURLString) else { return nil }
         return url
+    }
+
+    /// App version from the bundle's Info.plist (e.g. "0.1.0").
+    static var appVersion: String {
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.1.0"
+    }
+
+    /// Where the update check asks GitHub for the list of releases.
+    /// Environment override for testing: MUNNA_RELEASES_URL=https://...
+    static var releasesURL: URL {
+        if let env = ProcessInfo.processInfo.environment["MUNNA_RELEASES_URL"],
+           !env.isEmpty, let url = URL(string: env) {
+            return url
+        }
+        return UpdateChecker.defaultReleasesURL
     }
 
     static let profileName = "default"

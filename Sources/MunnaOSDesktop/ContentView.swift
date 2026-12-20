@@ -35,6 +35,11 @@ struct ContentView: View {
             }
         }
         .frame(minWidth: 960, minHeight: 600)
+        .alert("MunnaOS Desktop Updates", isPresented: $model.showUpdateInfo) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(model.updateInfoText)
+        }
     }
 
     private var desktopView: some View {
@@ -56,6 +61,20 @@ struct ContentView: View {
             }
             .padding(8)
             Divider()
+            if let update = model.availableUpdate {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .foregroundStyle(.blue)
+                    Text("A new version of MunnaOS Desktop (\(update.version.description)) is available.")
+                        .font(.callout)
+                    Spacer()
+                    Button("Download") { model.openUpdateDownload() }
+                    Button("Dismiss") { model.availableUpdate = nil }
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                Divider()
+            }
             if let error = model.errorMessage {
                 HStack(spacing: 8) {
                     Image(systemName: "exclamationmark.triangle.fill")

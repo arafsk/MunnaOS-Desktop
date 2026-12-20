@@ -18,13 +18,20 @@ final class AppModel: ObservableObject {
     @Published var progressFraction: Double?
     @Published var errorMessage: String?
     @Published var showResetConfirmation = false
+    @Published var availableUpdate: AppUpdate?
+    @Published var isCheckingForUpdates = false
+    @Published var showUpdateInfo = false
+    @Published var updateInfoText = ""
 
     let vm = VMController()
     let profileName = AppConfig.profileName
     private var installTask: Task<Void, Never>?
+    private var updateTask: Task<Void, Never>?
 
     init() {
         refresh()
+        // Quiet check at launch; failures are ignored (e.g. offline).
+        checkForUpdates(userInitiated: false)
     }
 
     var manifestURL: URL? { AppConfig.manifestURL }
@@ -150,6 +157,48 @@ final class AppModel: ObservableObject {
         NSWorkspace.shared.open(url)
     }
 
+    // MARK: Update check (GitHub Releases)
+
+    func checkForUpdates(userInitiated: Bool) {
+        guard !isCheckingForUpdates else { return }
+        isCheckingForUpdates = true
+        let current = AppConfig.appVersion
+        let url = AppConfig.releasesURL
+        updateTask?.cancel()
+        updateTask = Task { [weak self] in
+            do {
+                let result = try await UpdateChecker.checkForUpdate(currentVersion: current, releasesURL: url)
+                guard let self, !Task.isCancelled else { return }
+                self.isCheckingForUpdates = false
+                switch result {
+                case .updateAvailable(let update):
+                    self.availableUpdate = update
+                    if userInitiated {
+                        self.updateInfoText = "Version \(update.version) is available. Click Download to get it from GitHub."
+                        self.showUpdateInfo = true
+                    }
+                case .upToDate:
+                    if userInitiated {
+                        self.updateInfoText = "MunnaOS Desktop \(current) is the newest version."
+                        self.showUpdateInfo = true
+                    }
+                }
+            } catch {
+                guard let self, !Task.isCancelled else { return }
+                self.isCheckingForUpdates = false
+                if userInitiated {
+                    self.updateInfoText = "Could not check for updates. \(Self.friendlyMessage(for: error))"
+                    self.showUpdateInfo = true
+                }
+            }
+        }
+    }
+
+    func openUpdateDownload() {
+        guard let update = availableUpdate, let url = update.downloadURL else { return }
+        NSWorkspace.shared.open(url)
+    }
+
     static func friendlyMessage(for error: Error) -> String {
         if let urlError = error as? URLError {
             switch urlError.code {
@@ -159,6 +208,10 @@ final class AppModel: ObservableObject {
             default:
                 return "Could not reach GitHub: \(urlError.localizedDescription)"
             }
+        }
+        if let downloadError = error as? DownloadError,
+           case .badStatus(let code) = downloadError, code == 403 || code == 429 {
+            return "GitHub is busy or the request limit was reached. Please try again later."
         }
         if let localized = error as? LocalizedError, let description = localized.errorDescription {
             return description
