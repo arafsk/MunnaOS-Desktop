@@ -7,8 +7,8 @@ Legend: [ ] todo · [x] done with evidence · [~] done but UNVERIFIED (say why)
   - Owner ran `bash scripts/bootstrap.sh` on their Mac: OK Apple Silicon, macOS 27.3, Xcode developer tools, Swift 6.4.4, git, gh → READY. One bug found: `df -g` is not supported by macOS df, so free space showed `?`; changed to portable `df -Pk` (syntax-checked and value computed on Linux) — needs a quick re-run on the Mac to confirm the fixed free-space line.
 
 ## Phase 1 — Prove a Linux VM boots from our own app
-- [~] Swift package builds
-  - `MunnaCore` builds and 25 unit tests pass on Linux ARM64 with Swift 6.0.3 (`swift test` → `Executed 25 tests, with 0 failures`), including 9 new update-checker tests. On the owner's Mac (2026-12-20, Swift 6.4.4) `bash scripts/verify.sh` printed `PASS: swift build` and `PASS: app bundle builds and signs`, but `FAIL: swift test`: 25 tests, 3 failures (1 unexpected). Which tests failed was not yet shown (log tail cut them off); `verify.sh` now prints failing test names/assertions. Needs the failing lines from the Mac to fix.
+- [x] Swift package builds
+  - `MunnaCore` builds and 25 unit tests pass on Linux ARM64 with Swift 6.0.3. On the owner's Mac (2026-12-20, macOS 27.3, Swift 6.4.4) `bash scripts/verify.sh` now prints `ALL CHECKS PASSED`: all 11 checks pass, including `PASS: swift test` (25 tests, 0 failures) and `PASS: app bundle builds and signs`. The macOS-only failure was in `MockURLProtocol` (Downloads test): calling `didFailWithError` synchronously right after `didLoad` made Darwin's URLSession discard the already-loaded bytes, so the retry saw an empty partial file; the mock now sends the failure on a later turn, matching real network behavior.
 - [~] App is signed with the virtualization entitlement and opens a window
   - `scripts/build_app.sh` fixed and verifies the entitlement after signing; owner's Mac run printed `PASS: app bundle builds and signs` (2026-12-20). Opening the window / first run still unverified.
 - [ ] An ARM64 Ubuntu desktop ISO boots inside the window (throw-away test)
@@ -60,23 +60,12 @@ Legend: [ ] todo · [x] done with evidence · [~] done but UNVERIFIED (say why)
   - `docs/09-USER-GUIDE.md` and `docs/10-TROUBLESHOOTING.md` written in plain English (install, first run, desktop features, buttons/menu, file locations, uninstall, every error message + fix, updates, shared folder, reset). `README.md` updated with both docs and "Publishing an app update". `scripts/verify.sh` now also checks the mount unit name matches its `Where=` path and that the new source/doc files exist; Linux run passes: 8 checks including 25 Swift tests and 4 Python manifest tests → `ALL CHECKS PASSED`. Final macOS `verify.sh` (which builds and signs the app) still pending.
 
 ## NEEDS HUMAN
-1. **Rename the GitHub repository to `MunnaOS-Desktop`** (you asked for "MunnaOS Desktop"; GitHub doesn't allow spaces). The repo is already public — thank you. Open https://github.com/arafsk/munnaos-images/settings, **General → Repository name**, type `MunnaOS-Desktop`, click **Rename**. Then in Terminal in the "MunnaOS Desktop" folder on your Mac run:
-   ```
-   git remote set-url origin https://github.com/arafsk/MunnaOS-Desktop.git
-   git push origin main
-   ```
-   (This pushes the latest source, licence and renamed links.)
-2. **Build and test the app on your Mac.** In Terminal in the "MunnaOS Desktop" folder run:
-   ```
-   bash scripts/verify.sh
-   bash scripts/build_app.sh
-   ```
-   (optional: `bash scripts/make_dmg.sh` to create the installer DMG in `dist/`).
-   `verify.sh` previously failed 3 of 25 tests; it now prints the exact failing test lines — copy those lines into the chat and type `BUILD` again so I can fix them. Ignore `PASS: swift build` / `PASS: app bundle builds and signs` only if a `FAIL` is shown.
-3. **First real run**: open `dist/MunnaOS Desktop.app`, click **Get Ubuntu**, and wait. This downloads **about 3.41 GiB (3.66 GB)** — more than 1 GB, so this is the notice — and then unpacks a 12 GB image; 40 GB free disk is recommended. When it finishes, tell me whether the Linux desktop appears in the window (a screenshot or yes/no), and whether the shared folder, copy/paste, window resize and sound work.
-4. Optional quick re-check from earlier: run `bash scripts/bootstrap.sh` on the Mac once to confirm the fixed free-space line shows a number (not `?`).
+1. **First real run**: open `dist/MunnaOS Desktop.app`, click **Get Ubuntu**, and wait. This downloads **about 3.41 GiB (3.66 GB)** — more than 1 GB, so this is the notice — and then unpacks a 12 GB image; 40 GB free disk is recommended. When it finishes, tell me whether the Linux desktop appears in the window (a screenshot or yes/no), and whether the shared folder, copy/paste, window resize and sound work.
+2. Optional: run `bash scripts/bootstrap.sh` on the Mac once to confirm the fixed free-space line shows a number (not `?`).
+3. Optional: `bash scripts/make_dmg.sh` to create the installer DMG in `dist/`.
 
 ## Log (newest first)
+- 2026-12-20: Mac `bash scripts/verify.sh` failure was only `testDownloaderRetriesAfterDroppedConnection` because the mock called `didFailWithError` synchronously after `didLoad`; Darwin's URLSession dropped the loaded bytes so the retry saw an empty partial. Fixed the mock to fail on a later queue turn; Mac `bash scripts/verify.sh` now prints `ALL CHECKS PASSED` (11 PASS, 25 tests 0 failures, app signed). Need first real run.
 - 2026-12-20: Owner made the repo public, pushed `247715e`, and asked to rename it to "MunnaOS Desktop". GitHub forbids spaces, so owner chose `MunnaOS-Desktop`; updated manifest URL, update-check URL, docs and test mocks to `arafsk/MunnaOS-Desktop`, and local `origin`. `verify.sh` now prints failing Swift test names/assertion lines. Owner's Mac `verify.sh`: `swift build` and app signing PASS, `swift test` fails 3 of 25 (details needed; asked owner to rerun).
 - 2026-12-20: Owner confirmed workflow run succeeded (release `munnaos-desktop-base-20261220-2`) and chose **Apache-2.0** (`LICENSE` added, README + DECISIONS updated). Real `manifest.json` validated with `BaseImageManifest.decode` (2 parts, 12 GiB image, 262032-byte overlay template, 3.41 GiB download). Found repo is still private: permanent manifest/part URLs return 404 without login (signed URL from the owner expires and is not stored). App still needs its first macOS build and first run on the owner's Mac.
 - 2026-12-20: Phase 8 update check: `MunnaCore.UpdateChecker` + 9 mock-network tests (25 Swift tests pass), app menu/banner/launch check wired (syntax-checked only). Phase 9: wrote `docs/09-USER-GUIDE.md` and `docs/10-TROUBLESHOOTING.md`, updated README/docs. Base image review fixes: renamed invalid systemd mount unit to `mnt-macshare.mount`, create `/mnt/macshare` in the build script, added `xserver-xorg` + `WaylandEnable=false` (X11 desktop for clipboard/resize). `scripts/verify.sh` → 8 PASS, `ALL CHECKS PASSED` on Linux.

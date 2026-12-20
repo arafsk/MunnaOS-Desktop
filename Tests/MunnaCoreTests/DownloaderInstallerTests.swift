@@ -31,7 +31,13 @@ final class MockURLProtocol: URLProtocol {
             client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
             if let failAfter = stub.failAfter, failAfter < stub.body.count {
                 client?.urlProtocol(self, didLoad: stub.body.prefix(failAfter))
-                client?.urlProtocol(self, didFailWithError: URLError(.networkConnectionLost))
+                // Deliver the failure on a later turn: on macOS, failing
+                // synchronously right after didLoad discards the loaded bytes
+                // instead of passing them to the URLSessionDataDelegate.
+                let client = self.client
+                DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) {
+                    client?.urlProtocol(self, didFailWithError: URLError(.networkConnectionLost))
+                }
                 return
             }
             if !stub.body.isEmpty {
