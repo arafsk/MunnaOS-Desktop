@@ -23,7 +23,7 @@ final class UpdateCheckerTests: XCTestCase {
         }.joined(separator: ",")
         return """
         {"tag_name":"\(tag)","name":"Release \(tag)","body":"Notes for \(tag)",
-         "html_url":"https://github.com/arafsk/munnaos-images/releases/tag/\(tag)",
+         "html_url":"https://github.com/arafsk/MunnaOS-Desktop/releases/tag/\(tag)",
          "draft":\(draft),"prerelease":\(prerelease),"assets":[\(assetJSON)]}
         """
     }
@@ -73,7 +73,7 @@ final class UpdateCheckerTests: XCTestCase {
         XCTAssertEqual(update.notes, "Notes for app-v0.10.0")
         XCTAssertEqual(update.downloadURL?.absoluteString, "https://example.com/MunnaOS-Desktop.dmg")
         XCTAssertEqual(update.pageURL?.absoluteString,
-                       "https://github.com/arafsk/munnaos-images/releases/tag/app-v0.10.0")
+                       "https://github.com/arafsk/MunnaOS-Desktop/releases/tag/app-v0.10.0")
     }
 
     func testLatestAppUpdateFallsBackToReleasePageWithoutDMG() throws {
@@ -81,7 +81,7 @@ final class UpdateCheckerTests: XCTestCase {
         let releases = try JSONDecoder().decode([GitHubRelease].self, from: data)
         let update = try XCTUnwrap(UpdateChecker.latestAppUpdate(in: releases))
         XCTAssertEqual(update.downloadURL?.absoluteString,
-                       "https://github.com/arafsk/munnaos-images/releases/tag/app-v0.3.0")
+                       "https://github.com/arafsk/MunnaOS-Desktop/releases/tag/app-v0.3.0")
     }
 
     func testLatestAppUpdateIgnoresBaseImageReleasesOnly() throws {
@@ -100,7 +100,7 @@ final class UpdateCheckerTests: XCTestCase {
             seenRequest = request
             return MockURLProtocol.Stub(status: 200, headers: [:], body: body)
         }
-        let url = URL(string: "https://api.github.com/repos/arafsk/munnaos-images/releases?per_page=30")!
+        let url = URL(string: "https://api.github.com/repos/arafsk/MunnaOS-Desktop/releases?per_page=30")!
         let result = try await UpdateChecker.checkForUpdate(currentVersion: "0.1.0",
                                                            releasesURL: url,
                                                            retry: RetryPolicy(maxAttempts: 1),
@@ -118,7 +118,7 @@ final class UpdateCheckerTests: XCTestCase {
     }
 
     func testCheckForUpdateUpToDateAndNoAppReleases() async throws {
-        let url = URL(string: "https://api.github.com/repos/arafsk/munnaos-images/releases?per_page=30")!
+        let url = URL(string: "https://api.github.com/repos/arafsk/MunnaOS-Desktop/releases?per_page=30")!
         MockURLProtocol.handler = { _ in
             MockURLProtocol.Stub(status: 200, headers: [:],
                                  body: self.releasesData([self.releaseJSON(tag: "app-v0.1.0")]))
@@ -147,7 +147,7 @@ final class UpdateCheckerTests: XCTestCase {
     }
 
     func testCheckForUpdateErrors() async throws {
-        let url = URL(string: "https://api.github.com/repos/arafsk/munnaos-images/releases?per_page=30")!
+        let url = URL(string: "https://api.github.com/repos/arafsk/MunnaOS-Desktop/releases?per_page=30")!
         MockURLProtocol.handler = { _ in
             MockURLProtocol.Stub(status: 403, headers: [:], body: Data("{\"message\":\"rate limited\"}".utf8))
         }
@@ -195,7 +195,7 @@ final class UpdateCheckerTests: XCTestCase {
             }
             return MockURLProtocol.Stub(status: 200, headers: [:], body: body)
         }
-        let url = URL(string: "https://api.github.com/repos/arafsk/munnaos-images/releases?per_page=30")!
+        let url = URL(string: "https://api.github.com/repos/arafsk/MunnaOS-Desktop/releases?per_page=30")!
         let result = try await UpdateChecker.checkForUpdate(currentVersion: "0.1.0",
                                                            releasesURL: url,
                                                            retry: RetryPolicy(maxAttempts: 3, initialDelay: 0, maxDelay: 0),

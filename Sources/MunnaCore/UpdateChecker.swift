@@ -146,7 +146,7 @@ public enum UpdateCheckError: Error, Equatable, LocalizedError {
 /// Privacy: the only thing sent is the app version, in the HTTP User-Agent header.
 /// No account, device name or identifier is sent.
 public enum UpdateChecker {
-    public static let defaultReleasesURL = URL(string: "https://api.github.com/repos/arafsk/munnaos-images/releases?per_page=30")!
+    public static let defaultReleasesURL = URL(string: "https://api.github.com/repos/arafsk/MunnaOS-Desktop/releases?per_page=30")!
     public static let appTagPrefix = "app-"
 
     /// Extracts the version from a release tag such as `app-v0.2.0` -> 0.2.0.

@@ -5,7 +5,7 @@ import MunnaCore
 enum AppConfig {
     /// GitHub owner/repo chosen by the owner (see DECISIONS.md).
     /// The special placeholders "OWNER"/"REPO" mean "not configured yet".
-    static let defaultManifestURLString = "https://github.com/arafsk/munnaos-images/releases/latest/download/manifest.json"
+    static let defaultManifestURLString = "https://github.com/arafsk/MunnaOS-Desktop/releases/latest/download/manifest.json"
 
     /// Environment override for testing: MUNNA_MANIFEST_URL=https://...
     /// User override: the "Advanced" field on the welcome screen (stored in UserDefaults).

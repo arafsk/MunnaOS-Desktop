@@ -14,7 +14,7 @@ overlay-template.img.gz
 manifest.json
 SHA256SUMS
 ```
-Part suffixes are `-aa` through `-zz` (676 parts maximum). The exact filenames come from the `id` passed to `make_manifest.py`; URLs in `manifest.json` point at `https://github.com/arafsk/munnaos-images/releases/download/TAG/<file>`.
+Part suffixes are `-aa` through `-zz` (676 parts maximum). The exact filenames come from the `id` passed to `make_manifest.py`; URLs in `manifest.json` point at `https://github.com/arafsk/MunnaOS-Desktop/releases/download/TAG/<file>`.
 
 ## manifest.json schema (the app and the build script must agree)
 ```json
@@ -24,7 +24,7 @@ Part suffixes are `-aa` through `-zz` (676 parts maximum). The exact filenames c
   "version": "24.04",
   "arch": "arm64",
   "compression": "gzip",
-  "parts": [ { "url": "https://github.com/arafsk/munnaos-images/releases/download/TAG/FILE", "sha256": "...", "size": 1900000000 } ],
+  "parts": [ { "url": "https://github.com/arafsk/MunnaOS-Desktop/releases/download/TAG/FILE", "sha256": "...", "size": 1900000000 } ],
   "imageSha256": "sha256 of the decompressed .img",
   "imageSize": 12884901888,
   "overlayDevice": "/dev/vdb",

@@ -8,15 +8,16 @@ Legend: [ ] todo · [x] done with evidence · [~] done but UNVERIFIED (say why)
 
 ## Phase 1 — Prove a Linux VM boots from our own app
 - [~] Swift package builds
-  - `MunnaCore` builds and 25 unit tests pass on Linux ARM64 with Swift 6.0.3 (`swift test` → `Executed 25 tests, with 0 failures`), including 9 new update-checker tests. The SwiftUI app target is macOS-only (`Package.swift` `#if os(macOS)`), so it cannot be compiled here; all app sources pass `swiftc -parse` (syntax only). Needs a real `swift build` on the Mac.
+  - `MunnaCore` builds and 25 unit tests pass on Linux ARM64 with Swift 6.0.3 (`swift test` → `Executed 25 tests, with 0 failures`), including 9 new update-checker tests. On the owner's Mac (2026-12-20, Swift 6.4.4) `bash scripts/verify.sh` printed `PASS: swift build` and `PASS: app bundle builds and signs`, but `FAIL: swift test`: 25 tests, 3 failures (1 unexpected). Which tests failed was not yet shown (log tail cut them off); `verify.sh` now prints failing test names/assertions. Needs the failing lines from the Mac to fix.
 - [~] App is signed with the virtualization entitlement and opens a window
-  - `scripts/build_app.sh` fixed and now verifies the entitlement after signing; never run on macOS. UNVERIFIED.
+  - `scripts/build_app.sh` fixed and verifies the entitlement after signing; owner's Mac run printed `PASS: app bundle builds and signs` (2026-12-20). Opening the window / first run still unverified.
 - [ ] An ARM64 Ubuntu desktop ISO boots inside the window (throw-away test)
   - Needs the Mac app to build first and a >1 GB download (agent will tell the owner before downloading).
 
 ## Phase 2 — Base image pipeline (GitHub)
 - [x] Decide GitHub owner/repo (see DECISIONS.md)
-  - Owner chose `arafsk/munnaos-images` (https://github.com/arafsk/munnaos-images.git); app manifest URL updated to `https://github.com/arafsk/munnaos-images/releases/latest/download/manifest.json`.
+  - Owner initially chose `arafsk/munnaos-images`, then asked on 2026-12-20 to rename it to `MunnaOS Desktop`. GitHub does not allow spaces in repository names, so the owner chose **`MunnaOS-Desktop`**; local folder is already "MunnaOS Desktop". App manifest URL and update-check URL, tests and docs updated to `arafsk/MunnaOS-Desktop`; local git remote updated too. GitHub must still be renamed by the owner (Settings → General → Repository name); GitHub redirects the old URLs automatically.
+  - The repo is now **public**: verified from this sandbox 2026-12-20 (`git ls-remote` returned HEAD `247715e`, matching local; repo page HTTP 200), so the app can download without a GitHub login.
 - [x] build-ubuntu-arm64.sh works in GitHub Actions (arm64 runner)
   - Script fixed: installs `overlayroot` and writes `/etc/overlayroot.local.conf`, proper chroot mounts, debootstrap keyring handling, default `munna` user + GDM auto-login, per-unit `systemctl enable`. Workflow fixed: disk cleanup, tag validation, manifest-tool test step, `ubuntu-24.04-arm` runner, `chown` of `out/` after the sudo build. Third Actions run (2026-12-20, owner confirmed step 2 done) succeeded end to end and published release `munnaos-desktop-base-20261220-2`; its real `manifest.json` was fetched and decoded by the actual `BaseImageManifest.decode` (see next item). Review fixes included in that run: mount unit renamed to `mnt-macshare.mount`, `/mnt/macshare` created, `xserver-xorg` + `WaylandEnable=false` (X11 desktop).
 - [x] Release contains split image parts + manifest.json + overlay template
@@ -59,16 +60,24 @@ Legend: [ ] todo · [x] done with evidence · [~] done but UNVERIFIED (say why)
   - `docs/09-USER-GUIDE.md` and `docs/10-TROUBLESHOOTING.md` written in plain English (install, first run, desktop features, buttons/menu, file locations, uninstall, every error message + fix, updates, shared folder, reset). `README.md` updated with both docs and "Publishing an app update". `scripts/verify.sh` now also checks the mount unit name matches its `Where=` path and that the new source/doc files exist; Linux run passes: 8 checks including 25 Swift tests and 4 Python manifest tests → `ALL CHECKS PASSED`. Final macOS `verify.sh` (which builds and signs the app) still pending.
 
 ## NEEDS HUMAN
-1. **Make the GitHub repository public** (the app downloads without a GitHub login; private releases answer 404). Open https://github.com/arafsk/munnaos-images/settings, scroll to **Danger Zone** → **Change visibility** → **Change to public** → confirm. Also push the latest local commits to GitHub (`git push origin main` in the "MunnaOS Desktop" folder) so the source and `LICENSE` are on GitHub.
-2. **Build the app on your Mac** (it has never been compiled on macOS). In Terminal in the "MunnaOS Desktop" folder run:
-   `bash scripts/verify.sh`
-   `bash scripts/build_app.sh`
+1. **Rename the GitHub repository to `MunnaOS-Desktop`** (you asked for "MunnaOS Desktop"; GitHub doesn't allow spaces). The repo is already public — thank you. Open https://github.com/arafsk/munnaos-images/settings, **General → Repository name**, type `MunnaOS-Desktop`, click **Rename**. Then in Terminal in the "MunnaOS Desktop" folder on your Mac run:
+   ```
+   git remote set-url origin https://github.com/arafsk/MunnaOS-Desktop.git
+   git push origin main
+   ```
+   (This pushes the latest source, licence and renamed links.)
+2. **Build and test the app on your Mac.** In Terminal in the "MunnaOS Desktop" folder run:
+   ```
+   bash scripts/verify.sh
+   bash scripts/build_app.sh
+   ```
    (optional: `bash scripts/make_dmg.sh` to create the installer DMG in `dist/`).
-   If any line says FAIL or shows a Swift compile error, copy the text into the chat and type `BUILD` again.
+   `verify.sh` previously failed 3 of 25 tests; it now prints the exact failing test lines — copy those lines into the chat and type `BUILD` again so I can fix them. Ignore `PASS: swift build` / `PASS: app bundle builds and signs` only if a `FAIL` is shown.
 3. **First real run**: open `dist/MunnaOS Desktop.app`, click **Get Ubuntu**, and wait. This downloads **about 3.41 GiB (3.66 GB)** — more than 1 GB, so this is the notice — and then unpacks a 12 GB image; 40 GB free disk is recommended. When it finishes, tell me whether the Linux desktop appears in the window (a screenshot or yes/no), and whether the shared folder, copy/paste, window resize and sound work.
 4. Optional quick re-check from earlier: run `bash scripts/bootstrap.sh` on the Mac once to confirm the fixed free-space line shows a number (not `?`).
 
 ## Log (newest first)
+- 2026-12-20: Owner made the repo public, pushed `247715e`, and asked to rename it to "MunnaOS Desktop". GitHub forbids spaces, so owner chose `MunnaOS-Desktop`; updated manifest URL, update-check URL, docs and test mocks to `arafsk/MunnaOS-Desktop`, and local `origin`. `verify.sh` now prints failing Swift test names/assertion lines. Owner's Mac `verify.sh`: `swift build` and app signing PASS, `swift test` fails 3 of 25 (details needed; asked owner to rerun).
 - 2026-12-20: Owner confirmed workflow run succeeded (release `munnaos-desktop-base-20261220-2`) and chose **Apache-2.0** (`LICENSE` added, README + DECISIONS updated). Real `manifest.json` validated with `BaseImageManifest.decode` (2 parts, 12 GiB image, 262032-byte overlay template, 3.41 GiB download). Found repo is still private: permanent manifest/part URLs return 404 without login (signed URL from the owner expires and is not stored). App still needs its first macOS build and first run on the owner's Mac.
 - 2026-12-20: Phase 8 update check: `MunnaCore.UpdateChecker` + 9 mock-network tests (25 Swift tests pass), app menu/banner/launch check wired (syntax-checked only). Phase 9: wrote `docs/09-USER-GUIDE.md` and `docs/10-TROUBLESHOOTING.md`, updated README/docs. Base image review fixes: renamed invalid systemd mount unit to `mnt-macshare.mount`, create `/mnt/macshare` in the build script, added `xserver-xorg` + `WaylandEnable=false` (X11 desktop for clipboard/resize). `scripts/verify.sh` → 8 PASS, `ALL CHECKS PASSED` on Linux.
 - 2026-12-20: Fixed and unit-tested `MunnaCore` on Linux ARM64 (Swift 6.0.3): cross-platform SHA-256, resumable downloader with retries/progress, manifest validation, installer pipeline (join + gunzip + verify + read-only + cleanup), profiles and Reset. 16 Swift tests + 4 Python manifest tests pass; `scripts/verify.sh` passes on Linux.

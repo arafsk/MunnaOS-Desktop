@@ -13,7 +13,7 @@ Make sure you have macOS 13 or newer on an Apple Silicon Mac. Rebuild with `scri
 ## First-run download
 **"The GitHub download location is not set up yet."**
 The built-in address is not filled in. Open **Advanced** on the welcome screen and paste the full address of `manifest.json`, or set `MUNNA_MANIFEST_URL`. For this project the address is
-`https://github.com/arafsk/munnaos-images/releases/latest/download/manifest.json`.
+`https://github.com/arafsk/MunnaOS-Desktop/releases/latest/download/manifest.json`.
 
 **"The download server answered with an error (HTTP 404)."**
 No release with `manifest.json` exists yet on GitHub. Build and publish the base image from the repository's **Actions** tab (workflow `build-base-image`, or push a tag like `base-20261220-1`), then try again.
