@@ -38,6 +38,9 @@ Type `/status` at any time for a plain-English progress summary.
 - The core library has been fixed and unit-tested; building and running the Mac app, the GitHub image build and the first real boot need a Mac and GitHub sign-in (see `STATUS.md` for exactly what is done and what the owner must do next).
 - Plain-English instructions are in `docs/09-USER-GUIDE.md`, and fixes for common problems are in `docs/10-TROUBLESHOOTING.md`.
 
+## Licence
+Apache License 2.0 — see `LICENSE`.
+
 ## Publishing an app update
 The in-app **Check for Updates…** menu item asks GitHub Releases for the newest release whose tag starts with `app-` (for example `app-v0.2.0`) and that is not a draft or pre-release. To publish one on the Mac after `scripts/make_dmg.sh`:
 

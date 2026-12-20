@@ -38,7 +38,7 @@ grep -q "^What=macshare$" "$unit" || { echo "What= is not macshare"; exit 1; }
 
 step "required source and doc files exist" bash -c '
 for f in Sources/MunnaCore/UpdateChecker.swift Sources/MunnaOSDesktop/AppModel.swift \
-         docs/09-USER-GUIDE.md docs/10-TROUBLESHOOTING.md; do
+         docs/09-USER-GUIDE.md docs/10-TROUBLESHOOTING.md LICENSE; do
   [ -s "$f" ] || { echo "missing or empty: $f"; exit 1; }
 done
 '

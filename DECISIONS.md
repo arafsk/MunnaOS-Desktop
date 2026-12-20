@@ -5,7 +5,7 @@
 - First distro: Ubuntu 24.04 LTS ARM64 (it ships an `overlayroot` package that matches our design).
 - Base image hosting: GitHub Releases, split into parts under 2 GB each.
 - GitHub owner/repo: DECIDED — `arafsk/munnaos-images` (owner created https://github.com/arafsk/munnaos-images.git on 2026-12-20).
-- Licence for app code: NOT DECIDED YET — recommend Apache-2.0 (matches UTM); confirm with owner.
+- Licence for app code: DECIDED — Apache-2.0 (owner confirmed on 2026-12-20; `LICENSE` added at the repo root, same licence as UTM).
 
 ## 2026-12-20 — Linux build environment and core library
 - Environment: this agent session runs on Linux ARM64 (Debian 13 container), not macOS. Installed `python3` 3.13.5, `e2fsprogs` 1.47.2 and Debian `swiftlang` 6.0.3 via apt (downloading Swift from download.swift.org was blocked by sandbox host approval, so Debian's package was used). Confirmed `swift --version` = Swift 6.0.3 and `swift test` works for `MunnaCore`.
@@ -68,3 +68,9 @@
 ## 2026-12-20 — User guide and troubleshooting (Phase 9)
 - Added `docs/09-USER-GUIDE.md` (plain-English install, first run, desktop features, buttons/menu, file locations, uninstall, advanced overrides) and `docs/10-TROUBLESHOOTING.md` (every user-facing error message and fix, start/display/clipboard/shared folder/sound/reset/update issues). Updated `README.md`, `docs/03-OVERLAY-DESIGN.md`, `docs/08-TESTING.md` (25 tests, manual update check). `scripts/verify.sh` checks both docs exist and passes on Linux.
 - Environment note: this session started in a fresh Linux ARM64 Debian 13 container (previous tools were gone); reinstalled `python3` 3.13.5, Debian `swiftlang` 6.0.3 and `e2fsprogs` 1.47.2 with apt. `scripts/verify.sh` passes (8 PASS checks including 25 Swift tests and 4 Python manifest tests).
+
+## 2026-12-20 — Base image release published; licence chosen; repo still private
+- Owner ran the GitHub Actions workflow successfully (release tag `munnaos-desktop-base-20261220-2` per the manifest asset URLs) and chose **Apache-2.0**; added Apache-2.0 `LICENSE` (copyright "arafsk"), updated README and DECISIONS.
+- Fetched the real `manifest.json` through the temporary signed asset URL the owner pasted (`release-assets.githubusercontent.com/...`). Validated it with the actual `BaseImageManifest.decode`: id `ubuntu-24.04-arm64-desktop-20261220`, 2 parts (1,992,294,400 and 1,670,779,877 bytes; total 3,664,073,777 bytes = 3.41 GiB), image 12,884,901,888 bytes, overlay template 262,032 bytes. Asset URLs point at the same release tag. The signed URL expires and contains a token; it was not saved in the repo and the app keeps using the permanent `releases/latest/download/manifest.json` address.
+- Checked the permanent URL and the release page from this sandbox: both return 404 (also `raw.githubusercontent.com/.../main/README.md` 404), so `arafsk/munnaos-images` is still **private**. The app's downloader has no GitHub login, so the owner must switch the repo to public (Settings → Danger Zone → Change visibility) before the app can download. Recorded in STATUS.md NEEDS HUMAN.
+- Next unverified steps: first `swift build` / `scripts/build_app.sh` on the Mac, then first run downloading the 3.41 GiB image and booting the overlay desktop (Phase 1/3/5 acceptance).
